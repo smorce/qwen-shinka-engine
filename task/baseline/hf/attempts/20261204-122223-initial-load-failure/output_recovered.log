@@ -1,0 +1,30 @@
+  File "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/kernels/_internals/layer/layer.py", line 690, in kernelize_layer
+    layer = _get_layer_memoize(repo, module_class)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/kernels/_internals/layer/layer.py", line 822, in _get_layer_memoize
+    layer = repo.load()
+            ^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/kernels/_internals/layer/layer.py", line 148, in load
+    kernel = get_kernel(
+             ^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/kernels/_internals/load.py", line 194, in get_kernel
+    return get_kernel_with_resolver(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/kernels/_internals/load.py", line 114, in get_kernel_with_resolver
+    tree = resolve_kernel_tree(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/kernels/_internals/deps.py", line 115, in resolve_kernel_tree
+    location = resolver.resolve(api=api, backend=backend, kernel=kernel) if resolver else None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/kernels/_internals/resolver.py", line 293, in resolve
+    location = resolver.resolve(api=api, backend=backend, kernel=kernel)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/kernels/_internals/resolver.py", line 387, in resolve
+    revision = resolve_kernel_version(kernel.repo_id, kernel.version, local_files_only=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/kernels/_internals/_versions.py", line 214, in resolve_kernel_version
+    version_ref = resolve_version_spec_as_ref(repo_id, version.version, local_files_only=local_files_only)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/kernels/_internals/_versions.py", line 79, in resolve_version_spec_as_ref
+    raise ValueError(
+ValueError: Version 3 of 'kernels-community/fla' is not available in the local cache and Hugging Face Hub is in offline mode. Download the kernel while online first, or pass an explicit `revision=<commit>`.

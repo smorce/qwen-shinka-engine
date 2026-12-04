@@ -1,0 +1,9 @@
+$ ./setup_hf.sh  (2026-12-04T15:06:52+09:00)
+Using Python 3.12.3 environment at: .venv-hf
+Audited 54 packages in 4ms
+torch 2.7.1+cu118 cuda 11.8 available True
+transformers 5.26.0
+HF_HOME /home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/hf-home token file: False
+Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]Fetching 13 files: 100%|██████████| 13/13 [03:21<00:00, 15.51s/it]Fetching 13 files: 100%|██████████| 13/13 [03:21<00:00, 15.51s/it]
+snapshot /home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/hf-home/hub/models--Qwen--Qwen3.5-0.8B/snapshots/2fc06364715b967f1860aea9cf38778875588b17 revision 2fc06364715b967f1860aea9cf38778875588b17
+EXIT=0

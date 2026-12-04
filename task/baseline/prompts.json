@@ -1,0 +1,7 @@
+{
+  "description": "固定ベンチマークプロンプト。prefix + filler（必要なトークン数まで先頭から切り出し、足りなければ繰り返す）+ suffix を実トークナイザで厳密に目標トークン長へ整形する（common.build_prompt）。chat template・特殊トークンは付けない（add_special_tokens=False）。",
+  "version": 1,
+  "prefix": "Read the following technical notes carefully. A question follows at the end.\n\n",
+  "filler": "Note on the river station. The northern river station measures water level, temperature, and flow rate every ten minutes. Each reading is stored with a timestamp, a sensor identifier, and a quality flag. When the quality flag is zero the reading is trusted; when it is one the reading was interpolated from neighbours; when it is two the sensor reported a fault. Engineers visit the station once a month to clean the intake filter, replace the desiccant in the logger box, and compare the pressure transducer against a manual staff gauge. During the spring melt the flow rate can rise by a factor of eight within two days, so the logger switches to a two-minute interval whenever the level climbs faster than five centimetres per hour. The solar panel charges a twelve-volt battery that powers the logger, the modem, and a small heater that keeps the electronics above freezing in winter. Data are transmitted to the regional office every hour, where an automatic script checks for gaps, spikes, and drifts before publishing the values on the public dashboard.\n\n",
+  "suffix": "\n\nQuestion: Summarize, in plain words, what the station measures, how often it measures, and how the data quality is controlled.\nAnswer:"
+}
