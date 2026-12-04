@@ -1,0 +1,46 @@
+{
+  "results_dir": "logs/smoke/claude/results",
+  "total_programs": 2,
+  "evolved_programs": 1,
+  "valid_mutations": 1,
+  "best_valid_mutation_score": 0.9999999999999303,
+  "seed_score": 0.1045206624370383,
+  "programs": [
+    {
+      "id": "af0d5e0b-8401-4298-bd05-164633e51813",
+      "generation": 0,
+      "parent_id": null,
+      "correct": true,
+      "combined_score": 0.1045206624370383,
+      "public_metrics": {
+        "score": 0.1045206624370383,
+        "mean_abs_error": 0.9478811196364102,
+        "rmse": 1.3564733974108873,
+        "max_abs_error": 3.141592653589793
+      },
+      "embedding_len": 0,
+      "patch_type": "init",
+      "patch_name": "initial_program",
+      "model_name": null,
+      "api_costs": 0.0
+    },
+    {
+      "id": "1828f6ae-ce50-44f0-9ba8-8e5d5774e252",
+      "generation": 1,
+      "parent_id": "af0d5e0b-8401-4298-bd05-164633e51813",
+      "correct": true,
+      "combined_score": 0.9999999999999303,
+      "public_metrics": {
+        "score": 0.9999999999999303,
+        "mean_abs_error": 2.203090110305705e-15,
+        "rmse": 6.989342094187905e-15,
+        "max_abs_error": 4.163336342344337e-14
+      },
+      "embedding_len": 0,
+      "patch_type": "diff",
+      "patch_name": "minimax_sin_taylor_horner",
+      "model_name": "headless/claude",
+      "api_costs": 0.13403299999999999
+    }
+  ]
+}

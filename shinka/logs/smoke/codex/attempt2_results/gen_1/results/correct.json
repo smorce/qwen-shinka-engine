@@ -1,0 +1,4 @@
+{
+  "correct": false,
+  "error": "blocked direct sine implementation: from math import sin"
+}

@@ -1,0 +1,31 @@
+# headless/codex 煙試験用の設定（shinka_run --config-fname で読み込む）。
+# Shinka のコアファイル・examples は変更せず、本ファイルで設定を上書きする。
+# 注意: headless の codex 既定モデル gpt-5.5 は ChatGPT アカウント認証では拒否される（attempt1_gpt-5.5_failed.log 参照）。
+# そのため ~/.codex/config.toml のモデル（gpt-6.1-sol）を明示的に固定する。
+evo:
+  llm_models: ["headless/codex@gpt-6.1-sol"]
+  llm_dynamic_selection: fixed
+  # この example には task_sys_msg が無く、既定プロンプトでは evaluate.py が
+  # math.sin / numpy.sin を拒否することが伝わらない。指定しないと両エージェントとも
+  # math.sin(x) を返した（attempt3_no_task_sys_msg_0valid.log 参照）。設定の上書きのみで対応する。
+  task_sys_msg: >-
+    You are improving a Python function approximate(x) that approximates sin(x)
+    for x in [-pi, pi]. The evaluator REJECTS any source containing math.sin,
+    cmath.sin, numpy.sin, np.sin, "from math import sin" or "import sin" (the
+    program is then marked incorrect). Compute the approximation yourself, e.g.
+    with a polynomial / Taylor / minimax series using only arithmetic. Outputs
+    must be finite with |output| <= 10. Score = 1 / (1 + 4*rmse + max_abs_error).
+  embedding_model: null
+  patch_types: ["full", "diff"]
+  patch_type_probs: [0.5, 0.5]
+  max_patch_resamples: 1
+  max_patch_attempts: 2
+  max_novelty_attempts: 1
+  max_api_costs: null
+db:
+  num_islands: 1
+  archive_size: 8
+  num_archive_inspirations: 1
+  num_top_k_inspirations: 1
+job:
+  time: "00:03:00"
