@@ -1,0 +1,36 @@
+$ task/qwen/.venv/bin/python - (copied evaluator and invariant rejection)
+Model: Qwen/Qwen3.5-0.8B; program: /tmp/qwen-invariants-cg8ll4it/outside_change.py
+metrics.json: {
+  "combined_score": 0.0,
+  "public": {
+    "decode_tok_s": 0.0,
+    "token_match_rate": null,
+    "ref_ppl": null,
+    "cand_ppl": null,
+    "ppl_ratio": null,
+    "vram_peak_mib": null
+  }
+}
+correct.json: {
+  "correct": false,
+  "error": "Source outside the EVOLVE-BLOCK differs from initial.py."
+}
+Evaluation wall time: 0.000 s
+Model: Qwen/Qwen3.5-0.8B; program: /tmp/qwen-invariants-cg8ll4it/duplicate_marker.py
+metrics.json: {
+  "combined_score": 0.0,
+  "public": {
+    "decode_tok_s": 0.0,
+    "token_match_rate": null,
+    "ref_ppl": null,
+    "cand_ppl": null,
+    "ppl_ratio": null,
+    "vram_peak_mib": null
+  }
+}
+correct.json: {
+  "correct": false,
+  "error": "Expected exactly one ordered pair of EVOLVE-BLOCK markers."
+}
+Evaluation wall time: 0.000 s
+EXIT=0

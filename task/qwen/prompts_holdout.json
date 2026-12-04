@@ -1,0 +1,21 @@
+{
+  "max_new_tokens": 64,
+  "prompts": [
+    {
+      "id": "field-notes",
+      "text": "Summarize this field report for a town council member who has two minutes before a meeting. On the north side of the footbridge, reeds have grown through a shallow shelf of gravel deposited after the spring flood. The gravel narrows the channel during ordinary flow, but high water still passes over the shelf. Volunteers measured the stream every Wednesday for six weeks, always at the painted mark on the bridge pier. The readings rose slowly after three days of rain and fell to their usual level within two days. A trail camera recorded herons feeding near the gravel shelf before sunrise on four separate mornings. No one has measured sediment farther upstream, so the group cannot tell whether the shelf is new material or gravel moved from another bend. Public works wants to clear an opening before autumn, while the bird survey team asks to wait until it finishes its August counts. State the evidence, the uncertainty, and one feasible next step.\n\nSummary:"
+    },
+    {
+      "id": "warehouse-sql",
+      "text": "A warehouse exports its inventory movements to a database with this schema:\n\nCREATE TABLE movements (\n    movement_id INTEGER PRIMARY KEY,\n    warehouse_id INTEGER NOT NULL,\n    sku TEXT NOT NULL,\n    moved_at TEXT NOT NULL,\n    delta_units INTEGER NOT NULL\n);\n\nEach movement is an addition or removal. The same SKU may be stored in two warehouses, and multiple movements may have exactly the same moved_at timestamp. movement_id is unique and is the tie breaker for deciding which movement happened first. All timestamps are written in UTC in the same sortable format. The database is SQLite and supports window functions. The report needs a row for each movement including the balance after that movement, starting each warehouse and SKU at zero. It also needs an outer ordering that makes the output suitable for a CSV diff. Use one SELECT statement that can be run as-is and explain the ordering in one sentence.\n\nSQL:\n"
+    },
+    {
+      "id": "route-reasoning",
+      "text": "Three crates need to reach a hillside observatory before sunset. The main road takes twenty minutes per trip and has a gate that opens ten minutes before each hour and closes five minutes after it. A bicycle can avoid the gate on a forest track that takes thirty minutes each way, but its basket holds just one crate. The small truck can carry all three crates on the road but cannot use the track. The truck starts at the loading shed at 15:32. It needs twelve minutes to load all three crates and the gate lies eight minutes after the shed. A worker and a bicycle are available at the shed from 15:32 and loading one crate onto the bicycle takes four minutes. Sunset is at 16:17. Assume the road is otherwise clear and unloading takes no time. Explain whether all crates can arrive before sunset, giving a timetable and stating how you interpret crossing the gate at the end of its opening window.\n\nAnswer:"
+    },
+    {
+      "id": "translation",
+      "text": "Translate the dispatch into Spanish for residents. Keep all times in 24-hour format and preserve the distinction between the two locations.\n\nOn Thursday, the library reading room will open at 13:00 because staff are testing an alarm before lunch. The book return slot on Mill Street will remain available all morning. A separate delivery entrance on King Street will be used by contractors, and we ask visitors to keep that doorway clear. Anyone booked for the 11:00 conversation group can go to the community center opposite the market, where the same facilitator will meet the group. The 15:30 session on repairing books will take place in the library as planned. People who need to collect a reserved item in the morning can ask for it at the community center between 10:00 and 12:30 if they call by Wednesday evening. The street closest to the bus stop will remain open throughout the work.\n\nSpanish translation:"
+    }
+  ]
+}
