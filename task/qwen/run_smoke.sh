@@ -12,15 +12,23 @@ if [[ $# != 1 || ! "$1" =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]*$ ]]; then
 fi
 out="$task_dir/results/$1"
 /usr/bin/mkdir -p -- "$task_dir/results"
+if [[ -d "$out" ]]; then
+    /usr/bin/mkdir -p -- "$out/reruns"
+    out="$out/reruns/$(/usr/bin/date -u +%Y%m%dT%H%M%S%NZ)"
+fi
 /usr/bin/mkdir -- "$out"
 exec > >( /usr/bin/tee "$out/run.log" ) 2>&1
 
 server="$root/task/embedding/run_server.sh"
 server_started=0
+runtime=
 finish() {
     local status=$?
     if (( server_started )); then
         /bin/bash "$server" stop || { if (( status == 0 )); then status=1; fi; }
+    fi
+    if [[ -n "$runtime" ]]; then
+        /usr/bin/rm -rf -- "$runtime"
     fi
     printf '%s\n' "$status" > "$out/EXIT"
     printf 'EXIT=%s\n' "$status"
@@ -37,6 +45,8 @@ required_unset=(
     GEMINI_API_KEY GOOGLE_API_KEY GOOGLE_APPLICATION_CREDENTIALS
     CLAUDE_CODE_USE_BEDROCK CLAUDE_CODE_USE_VERTEX CLAUDE_CODE_USE_FOUNDRY
     AWS_PROFILE ANTHROPIC_CUSTOM_HEADERS HF_TOKEN HEADLESS_CLAUDE_AUTH
+    CLAUDE_CONFIG_DIR CLOUDSDK_CONFIG GOOGLE_CLOUD_PROJECT GOOGLE_CLOUD_LOCATION
+    GOOGLE_GENAI_USE_VERTEXAI
 )
 pattern='^(AWS_|ANTHROPIC_|AZURE_OPENAI_|OPENAI_|LOCAL_OPENAI_|GEMINI_|GOOGLE_GENAI_|CLOUDSDK_AUTH_|CLAUDE_CODE_(USE_|OAUTH|SKIP_.*AUTH|ENABLE_GATEWAY)|HEADLESS_.*AUTH)|(^((GOOGLE|CODEX|HF|HUGGING_?FACE)_).*(KEY|TOKEN|ENDPOINT|BASE_URL))|(_API_?KEY|_ACCESS_TOKEN|_AUTH_TOKEN|_OAUTH_TOKEN|_BEARER_TOKEN|_CLIENT_SECRET)$'
 unset "${required_unset[@]}"
@@ -70,6 +80,7 @@ for directory in "$out" "$root/task/embedding" "$root/shinka"; do
 done
 
 python="$task_dir/.venv/bin/python"
+shinka_python="$task_dir/.venv/shinka/bin/python"
 runner="$task_dir/.venv/shinka/bin/shinka_run"
 codex=/home/smorce/.npm-global/bin/codex
 claude=/home/smorce/.npm-global/bin/claude
@@ -77,14 +88,15 @@ export SHINKA_ANTIGRAVITY_BINARY=/home/smorce/.local/bin/agy
 export SHINKA_HEADLESS_COMMAND='/usr/bin/npx --offline -y @roberttlange/headless@0.6.1'
 export SHINKA_HEADLESS_TIMEOUT=180
 for file in "$task_dir"/{evaluate.py,initial.py,prompts_evolve.json,prompts_holdout.json} \
-    "$root/task/embedding/dedup.py" "$server" "$task_dir/results/verify_smoke.py"; do
+    "$root/task/embedding/dedup.py" "$server" "$task_dir/run_smoke.sh" \
+    "$task_dir/results/"{verify_smoke.py,check_billing.py}; do
     if [[ ! -s "$file" || ! -r "$file" ]]; then
         printf 'Missing input: %s\n' "$file" >&2
         exit 1
     fi
     /usr/bin/sha256sum "$file"
 done > "$out/inputs.sha256"
-for executable in "$python" "$runner" "$root/task/embedding/.venv/bin/python" \
+for executable in "$python" "$shinka_python" "$runner" "$root/task/embedding/.venv/bin/python" \
     "$codex" "$claude" "$SHINKA_ANTIGRAVITY_BINARY" /usr/bin/npx; do
     if [[ ! -x "$executable" ]]; then
         printf 'Missing executable: %s\n' "$executable" >&2
@@ -105,8 +117,11 @@ evo:
     seed: 12
   task_sys_msg: >-
     Optimize Qwen3.5-0.8B greedy decoding throughput in CUDA BF16.
-    Make one local speed optimization and return the SEARCH/REPLACE patch.
-    Use a short, unique SEARCH block copied verbatim from the current source.
+    Make one local speed optimization and return one SEARCH/REPLACE block.
+    Limit SEARCH to one to four contiguous lines copied from the selected
+    current program in the user message. Before answering, check that this
+    exact text appears once inside its EVOLVE-BLOCK. Preserve indentation
+    and all spaces. Use the exact markers without a Markdown code fence.
     Avoid changing the decode algorithm or introducing CUDA graph capture.
     Edit only inside the EVOLVE-BLOCK; preserve the markers and all bytes
     outside them. Preserve the model, dtype, token outputs, logits, KV cache,
@@ -147,21 +162,8 @@ for name in ("prompts_evolve.json", "prompts_holdout.json"):
         sys.exit(f"No usable prompts in {name}.")
 PY
 /usr/lib/wsl/lib/nvidia-smi --query-gpu=name,memory.free --format=csv
-"$codex" login status </dev/null 2>&1 | /usr/bin/awk '/Logged in using ChatGPT/ {print; ok=1} END {exit !ok}'
-"$claude" auth status --json </dev/null | "$python" -c '
-import json, sys
-auth = json.load(sys.stdin)
-fields = ("loggedIn", "authMethod", "apiProvider", "subscriptionType")
-print(json.dumps({key: auth.get(key) for key in fields}))
-sys.exit(not (auth.get("loggedIn") is True and auth.get("authMethod") == "claude.ai"
-              and auth.get("apiProvider") == "firstParty" and auth.get("subscriptionType") == "pro"))
-'
-"$SHINKA_ANTIGRAVITY_BINARY" usage --json </dev/null | "$python" -c '
-import json, sys
-usage = json.load(sys.stdin)
-print(json.dumps({"antigravity_usage_status": usage.get("status")}))
-sys.exit(usage.get("status") != "SUCCESS")
-'
+"$shinka_python" "$task_dir/results/check_billing.py" \
+    "$out" "$codex" "$claude" "$SHINKA_ANTIGRAVITY_BINARY" </dev/null
 
 # headless がプロンプト用に開いた stdin を引数へ移し、実 CLI は /dev/null で起動する。
 # ラッパーの stdout にも元のストリームを渡し、headless の応答処理を保つ。
@@ -174,7 +176,8 @@ args=("$@")
 if [[ "${args[-1]:-}" == - ]]; then
     args[-1]="$(</dev/stdin)"
 fi
-/home/smorce/.npm-global/bin/codex "${args[@]}" </dev/null \
+/home/smorce/.npm-global/bin/codex -c 'forced_login_method="chatgpt"' \
+    -c 'model_provider="openai"' "${args[@]}" </dev/null \
     2> >(/usr/bin/tee -a "$SMOKE_LOG_DIR/codex.stderr.log" >&2) \
     | /usr/bin/tee -a "$SMOKE_LOG_DIR/codex.jsonl"
 CODEX
@@ -183,13 +186,14 @@ CODEX
 set -euo pipefail
 args=("$@")
 if [[ " $* " == *' -p '* ]]; then
-    args+=(--effort low)
+    args+=(--effort low --setting-sources '' --strict-mcp-config --tools '' --disable-slash-commands)
 fi
 /usr/bin/timeout --kill-after=5s 150s /home/smorce/.npm-global/bin/claude "${args[@]}" \
     2> >(/usr/bin/tee -a "$SMOKE_LOG_DIR/claude.stderr.log" >&2) \
     | /usr/bin/tee -a "$SMOKE_LOG_DIR/claude.jsonl"
 CLAUDE
 /usr/bin/chmod +x "$runtime/codex" "$runtime/claude"
+/usr/bin/sha256sum "$runtime/codex" "$runtime/claude" > "$out/wrappers.sha256"
 export PATH="$runtime:$PATH"
 export CLAUDE_CODE_BIN="$runtime/claude"
 

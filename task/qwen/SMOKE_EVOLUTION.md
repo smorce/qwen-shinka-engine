@@ -1,6 +1,16 @@
 # Qwen 5世代煙試験
 
-2026-12-04 に RTX 4090 上で `run_smoke.sh attempt_1` を実行した。Shinka は世代番号 0〜4 を使い切って終了コード `0` を返した。採点できたのは 3 世代、全系統に有効変異があるという条件は未達。煙試験のスクリプト全体は検証結果を反映して `1` を返した。 [実行ログ](results/attempt_1/run.log)・[集計 JSON](results/attempt_1/summary.json)
+## 差し戻し後の再実行
+
+2026-12-04 16:36（日本時間）に提出版の `run_smoke.sh attempt_1` を起動した。Antigravity の `agy usage --json` は Gemini の週次枠の残量 **0%**、回復予定 **2026-12-08 15:19:30（日本時間）** を返した。煙試験は事前確認で終了コード `1` を返した。Shinka の起動と変異生成はこの段階で止まったため、新しい採点や Shinka 終了コードはない。 [事前確認の JSON](results/attempt_1/reruns/20261204T073620319963306Z/billing_preflight.json)・[実行ログ](results/attempt_1/reruns/20261204T073620319963306Z/run.log)・[終了コード](results/attempt_1/reruns/20261204T073620319963306Z/EXIT)
+
+実行前の照会で Codex は ChatGPT Plus、追加クレジット残高 0、通常枠使用可を確認した。Claude は Pro の first-party 認証で、`/usage` に `Usage credits are off` と表示された。Antigravity は個人 OAuth 認証で、AI クレジットの設定は CLI 既定のオフだった。指定したキー類はすべて unset と記録した。 [環境ログ](results/attempt_1/reruns/20261204T073620319963306Z/environment.log)・[Antigravity CLI の設定仕様](https://antigravity.google/docs/cli/reference)
+
+再実行時の設定には、編集可能範囲内に一度だけ現れる 1〜4 行を `SEARCH` にそのまま使う指示を保存した。Claude の低推論設定と CLI の 150 秒制限はスクリプトに組み込んである。枠の回復後に必要な確認は、5 世代すべての採点、Shinka の終了コード `0`、各系統の `correct=true` の変異 1 件以上。 [実行時設定](results/attempt_1/reruns/20261204T073620319963306Z/config.yaml)・[実行スクリプト](run_smoke.sh)
+
+## 前回の実行結果
+
+2026-12-04 に RTX 4090 上で実行した。Shinka は世代番号 0〜4 を使い切って終了コード `0` を返した。採点できたのは 3 世代で、煙試験全体は検証結果を反映して `1` を返した。 [実行ログ](results/attempt_1/run.log)・[集計 JSON](results/attempt_1/summary.json)
 
 ## スコアと系統
 
