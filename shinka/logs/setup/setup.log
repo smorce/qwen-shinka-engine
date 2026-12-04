@@ -1432,3 +1432,125 @@ $ git worktree remove --force /tmp/t1r-repro/wt && rm -rf /tmp/t1r-repro && git 
 EXIT=1
 
 # NOTE: 直前の EXIT=1 は grep -c が一致 0 件（=一時 worktree が残っていない）のときに返す終了コード。worktree の削除自体は成功している。
+
+# Re-run (差し戻し2回目対応)  date: 2026-12-04T11:07:14+09:00
+# Re-run [C]: タスク開始時点のチェックアウト (main e981f3f) から SETUP.md「再現手順 1」を実行し、shinka/.gitkeep が残らないことを確認
+# cwd: /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T1
+
+$ git rev-parse main && git ls-tree -r --name-only e981f3f -- shinka/
+e981f3f18a0036c4b170c85f59e7f619a36f7de5
+shinka/.gitkeep
+EXIT=0
+
+$ rm -rf /tmp/t1r2 && mkdir -p /tmp/t1r2 && git worktree add --detach /tmp/t1r2/wt e981f3f && ls -A /tmp/t1r2/wt/shinka
+Preparing worktree (detached HEAD e981f3f)
+HEAD is now at e981f3f Merge swarm task T2: T1-5a ローカル埋め込みサーバ構築と固定ペア比較
+.gitkeep
+EXIT=0
+
+$ git clone https://github.com/SakanaAI/ShinkaEvolve.git /tmp/t1r2/ShinkaEvolve
+Cloning into '/tmp/t1r2/ShinkaEvolve'...
+EXIT=0
+
+$ git -C /tmp/t1r2/ShinkaEvolve checkout --detach 0f1ae6832551d8d0c8e74cdc6b019943cbcd0784 && git -C /tmp/t1r2/ShinkaEvolve rev-parse HEAD
+HEAD is now at 0f1ae68 docs: document search hint speedup and lock refresh
+0f1ae6832551d8d0c8e74cdc6b019943cbcd0784
+EXIT=0
+
+$ rm -rf /tmp/t1r2/ShinkaEvolve/.git && rm -f /tmp/t1r2/wt/shinka/.gitkeep && cp -a /tmp/t1r2/ShinkaEvolve/. /tmp/t1r2/wt/shinka/ && test ! -e /tmp/t1r2/wt/shinka/.git && echo "shinka/.git: absent" && test ! -e /tmp/t1r2/wt/shinka/.gitkeep && echo "shinka/.gitkeep: absent"
+shinka/.git: absent
+shinka/.gitkeep: absent
+EXIT=0
+
+$ sed -n '/^# --- qwen-shinka-engine additions (T1R) ---$/,$p' shinka/.gitignore > /tmp/t1r2/t1r-block.txt && { echo; cat /tmp/t1r2/t1r-block.txt; } >> /tmp/t1r2/wt/shinka/.gitignore && tail -n 13 /tmp/t1r2/wt/shinka/.gitignore
+
+# --- qwen-shinka-engine additions (T1R) ---
+# Keep project setup docs and logs tracked (upstream ignores *.log).
+!/SETUP.md
+!/logs/
+!/logs/**
+# Required local-env / cache ignores. These come AFTER the negations above
+# so that they also apply under logs/ (later rules win in .gitignore).
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+EXIT=0
+
+$ cd /tmp/t1r2/wt && git add -A shinka && git status --porcelain shinka/.gitkeep shinka/.gitignore && git diff --cached --name-status -- shinka/.gitkeep && git ls-files shinka/ | grep -c . && (git ls-files shinka/ | grep -E "^shinka/(\.gitkeep|\.git/|\.venv/)" || echo "no .gitkeep/.git/.venv in index")
+A  shinka/.gitignore
+D  shinka/.gitkeep
+D	shinka/.gitkeep
+464
+no .gitkeep/.git/.venv in index
+EXIT=0
+
+$ diff -r --exclude=.venv --exclude=__pycache__ --exclude="*.egg-info" --exclude=.pytest_cache --exclude=logs --exclude=SETUP.md /tmp/t1r2/wt/shinka shinka && echo "identical (excluding SETUP.md, logs/, generated files)"
+identical (excluding SETUP.md, logs/, generated files)
+EXIT=0
+
+$ git worktree remove --force /tmp/t1r2/wt && rm -rf /tmp/t1r2 && (git worktree list | grep t1r2 || echo "temp worktree removed")
+temp worktree removed
+EXIT=0
+
+# Re-run [D]: 更新後の shinka/.gitignore を shinka/logs/x/ 配下で検証（5種類の生成物が無視され、.log と .json が追跡対象になること）
+# cwd: /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T1
+
+$ test ! -e shinka/logs/x && mkdir -p shinka/logs/x/.venv/bin shinka/logs/x/__pycache__ shinka/logs/x/pkg.egg-info shinka/logs/x/.pytest_cache && touch shinka/logs/x/.venv/bin/python shinka/logs/x/__pycache__/m.cpython-312.pyc shinka/logs/x/m.pyc shinka/logs/x/pkg.egg-info/PKG-INFO shinka/logs/x/.pytest_cache/README.md && echo log > shinka/logs/x/run.log && echo "{}" > shinka/logs/x/result.json && find shinka/logs/x | sort
+shinka/logs/x
+shinka/logs/x/.pytest_cache
+shinka/logs/x/.pytest_cache/README.md
+shinka/logs/x/.venv
+shinka/logs/x/.venv/bin
+shinka/logs/x/.venv/bin/python
+shinka/logs/x/__pycache__
+shinka/logs/x/__pycache__/m.cpython-312.pyc
+shinka/logs/x/m.pyc
+shinka/logs/x/pkg.egg-info
+shinka/logs/x/pkg.egg-info/PKG-INFO
+shinka/logs/x/result.json
+shinka/logs/x/run.log
+EXIT=0
+
+$ git status --porcelain --ignored --untracked-files=all shinka/logs/x/
+?? shinka/logs/x/result.json
+?? shinka/logs/x/run.log
+!! shinka/logs/x/.pytest_cache/README.md
+!! shinka/logs/x/.venv/bin/python
+!! shinka/logs/x/__pycache__/m.cpython-312.pyc
+!! shinka/logs/x/m.pyc
+!! shinka/logs/x/pkg.egg-info/PKG-INFO
+EXIT=0
+
+$ git check-ignore -v --no-index shinka/logs/x/.venv/bin/python shinka/logs/x/__pycache__/m.cpython-312.pyc shinka/logs/x/m.pyc shinka/logs/x/pkg.egg-info/PKG-INFO shinka/logs/x/.pytest_cache/README.md
+shinka/.gitignore:206:.venv/	shinka/logs/x/.venv/bin/python
+shinka/.gitignore:207:__pycache__/	shinka/logs/x/__pycache__/m.cpython-312.pyc
+shinka/.gitignore:208:*.pyc	shinka/logs/x/m.pyc
+shinka/.gitignore:209:*.egg-info/	shinka/logs/x/pkg.egg-info/PKG-INFO
+shinka/.gitignore:210:.pytest_cache/	shinka/logs/x/.pytest_cache/README.md
+EXIT=0
+
+$ git check-ignore -v --no-index shinka/logs/x/run.log shinka/logs/x/result.json; echo "check-ignore exit=$? (1 = none of the paths are ignored)"
+shinka/.gitignore:203:!/logs/**	shinka/logs/x/run.log
+shinka/.gitignore:203:!/logs/**	shinka/logs/x/result.json
+check-ignore exit=0 (1 = none of the paths are ignored)
+EXIT=0
+
+$ git add --dry-run shinka/logs/x/
+add 'shinka/logs/x/result.json'
+add 'shinka/logs/x/run.log'
+EXIT=0
+
+$ rm -rf shinka/logs/x && test ! -e shinka/logs/x && echo "shinka/logs/x removed" && git ls-files shinka/.gitkeep | grep -c . ; git status --porcelain shinka/
+shinka/logs/x removed
+0
+ M shinka/logs/setup/setup.log
+EXIT=0
+
+# NOTE: 直前の check-ignore -v は否定パターン（!/logs/**）に一致した行も表示して exit 0 を返す。表示された一致ルールは否定（=追跡対象に戻す）である。-v なしで「無視されるか」だけを判定し直した記録が次。
+
+$ mkdir -p shinka/logs/x && echo log > shinka/logs/x/run.log && echo "{}" > shinka/logs/x/result.json && git check-ignore --no-index shinka/logs/x/run.log shinka/logs/x/result.json; echo "check-ignore exit=$? (1 = none of the paths are ignored)"; rm -rf shinka/logs/x; test ! -e shinka/logs/x && echo "shinka/logs/x removed"
+check-ignore exit=1 (1 = none of the paths are ignored)
+shinka/logs/x removed
+EXIT=0
