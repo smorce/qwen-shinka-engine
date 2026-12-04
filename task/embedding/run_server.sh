@@ -32,9 +32,16 @@ case "$command" in
             exit 1
         fi
         mkdir -p -- "$log_dir"
+        # Hugging Face Hub へ認証情報を送らない: トークン環境変数を外し、暗黙送信を無効化し、
+        # 保存済みトークン（~/.cache/huggingface/token 等）を参照しない専用 HF_HOME を使う。
+        unset HF_TOKEN HUGGING_FACE_HUB_TOKEN HF_TOKEN_PATH HF_HUB_CACHE HUGGINGFACE_HUB_CACHE TRANSFORMERS_CACHE HF_MODULES_CACHE
+        export HF_HUB_DISABLE_IMPLICIT_TOKEN=1
+        export HF_HOME="${EMBEDDING_HF_HOME:-$app_dir/.venv/hf-home}"
         log_file="$(mktemp "$log_dir/server-$port-${model##*/}-XXXXXXXX.log")"
-        printf 'model=%s\nport=%s\nthreads=%s\nCUDA_VISIBLE_DEVICES=""\nmodel_dir=%s\n' \
-            "$model" "$port" "$threads" "${EMBEDDING_MODEL_DIR:-auto (venv snapshot or Hugging Face Hub)}" > "$log_file"
+        printf 'model=%s\nport=%s\nthreads=%s\nCUDA_VISIBLE_DEVICES=""\nmodel_dir=%s\nHF_HOME=%s\nHF_HUB_DISABLE_IMPLICIT_TOKEN=%s\nHF_TOKEN=%s\nHF_TOKEN_PATH=%s\nHF_HOME/token=%s\n' \
+            "$model" "$port" "$threads" "${EMBEDDING_MODEL_DIR:-auto (venv snapshot or Hugging Face Hub)}" \
+            "$HF_HOME" "$HF_HUB_DISABLE_IMPLICIT_TOKEN" "${HF_TOKEN-<unset>}" "${HF_TOKEN_PATH-<unset>}" \
+            "$([[ -e "$HF_HOME/token" ]] && echo present || echo absent)" > "$log_file"
         CUDA_VISIBLE_DEVICES="" nohup "$python" -u "$server" \
             --model "$model" --port "$port" --threads "$threads" >> "$log_file" 2>&1 < /dev/null 9>&- &
         pid=$!

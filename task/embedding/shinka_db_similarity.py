@@ -3,8 +3,8 @@
 shinka/.venv の Python で実行する。結果 DB は一時ディレクトリへコピーしてから開く（元ファイルは変更しない）。
 
     shinka/.venv/bin/python task/embedding/shinka_db_similarity.py \
-        --db task/logs/embedding_shinka/sine/results/programs.sqlite \
-        --out task/logs/embedding_shinka/sine_db_similarity.json
+        --db <sine 実行の出力先>/results/programs.sqlite \
+        --out <新しい出力先>/sine_db_similarity.json  # 提出済みログを上書きしないこと（sine/run.sh は自動で実行する）
 """
 
 from __future__ import annotations

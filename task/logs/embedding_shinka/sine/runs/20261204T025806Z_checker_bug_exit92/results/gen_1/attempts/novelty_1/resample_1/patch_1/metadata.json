@@ -1,0 +1,15 @@
+{
+  "generation": 1,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "horner_taylor_sine",
+  "patch_description": "Replaces the trivial identity function with a high-accuracy Taylor series approximation of sin(x) evaluated via Horner's method on x\u00b2. Since sin is odd, we factor out x and evaluate the even-power polynomial P(x\u00b2) so that sin(x) = x\u00b7P(x\u00b2). Using 11 terms (up to x^21) gives near machine-precision accuracy on [-\u03c0, \u03c0]. Horner's method minimizes multiplications and improves numerical stability compared to naive power summation.",
+  "error_msg": null,
+  "timestamp": "2026-12-04T11:58:40.495770",
+  "llm_cost": 0.103798,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/logs/embedding_shinka/sine/runs/20261204T025806Z/results/gen_1/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

@@ -1,0 +1,176 @@
+$ echo "# 差し戻し対応: 初回起動（server-18080-CodeRankEmbed-IZ6MuzTO.log）は既定 HF_HOME の保存済み OAuth トークン（期限切れ）が暗黙送信され 401 になった。認証情報なしで固定リビジョン取得から再実行する。"
+# time: 2026-12-04T11:55:59+09:00
+# 差し戻し対応: 初回起動（server-18080-CodeRankEmbed-IZ6MuzTO.log）は既定 HF_HOME の保存済み OAuth トークン（期限切れ）が暗黙送信され 401 になった。認証情報なしで固定リビジョン取得から再実行する。
+EXIT=0
+
+$ for k in HF_TOKEN HUGGING_FACE_HUB_TOKEN HF_TOKEN_PATH HF_HOME HF_HUB_DISABLE_IMPLICIT_TOKEN; do if [ -n "${!k+x}" ]; then echo "$k=<SET>"; else echo "$k=<unset>"; fi; done; for f in ~/.cache/huggingface/token ~/.cache/huggingface/stored_tokens; do [ -e "$f" ] && echo "$f: present (既定 HF_HOME の保存済みトークン。値は出さない)" || echo "$f: absent"; done
+# time: 2026-12-04T11:55:59+09:00
+HF_TOKEN=<unset>
+HUGGING_FACE_HUB_TOKEN=<unset>
+HF_TOKEN_PATH=<unset>
+HF_HOME=<unset>
+HF_HUB_DISABLE_IMPLICIT_TOKEN=<unset>
+/home/smorce/.cache/huggingface/token: present (既定 HF_HOME の保存済みトークン。値は出さない)
+/home/smorce/.cache/huggingface/stored_tokens: present (既定 HF_HOME の保存済みトークン。値は出さない)
+EXIT=0
+
+$ task/embedding/run_server.sh status
+# time: 2026-12-04T11:55:59+09:00
+No server running on port 18080.
+EXIT=1
+
+$ rev=3c4b60807d71f79b43f3c4363786d9493691f8b1; mkdir -p task/embedding/.venv/model-snapshots-curl-backup/CodeRankEmbed && mv task/embedding/.venv/model-snapshots/CodeRankEmbed/$rev task/embedding/.venv/model-snapshots-curl-backup/CodeRankEmbed/ && ls task/embedding/.venv/model-snapshots/CodeRankEmbed/ task/embedding/.venv/model-snapshots-curl-backup/CodeRankEmbed/
+# time: 2026-12-04T11:55:59+09:00
+task/embedding/.venv/model-snapshots-curl-backup/CodeRankEmbed/:
+3c4b60807d71f79b43f3c4363786d9493691f8b1
+
+task/embedding/.venv/model-snapshots/CodeRankEmbed/:
+EXIT=0
+
+$ ls -la task/embedding/.venv/hf-home 2>&1
+# time: 2026-12-04T11:55:59+09:00
+ls: cannot access 'task/embedding/.venv/hf-home': No such file or directory
+EXIT=2
+
+$ unset HF_TOKEN HUGGING_FACE_HUB_TOKEN HF_TOKEN_PATH; HF_HOME=$PWD/task/embedding/.venv/hf-home HF_HUB_DISABLE_IMPLICIT_TOKEN=1 task/embedding/.venv/bin/python -I -c "import huggingface_hub as h; from huggingface_hub.utils import build_hf_headers; from huggingface_hub import constants as c; print(\"HF_HOME\", c.HF_HOME); print(\"HF_TOKEN_PATH\", c.HF_TOKEN_PATH); print(\"HF_HUB_DISABLE_IMPLICIT_TOKEN\", c.HF_HUB_DISABLE_IMPLICIT_TOKEN); print(\"get_token() is None:\", h.get_token() is None); print(\"authorization header sent:\", \"authorization\" in {k.lower() for k in build_hf_headers()})"
+# time: 2026-12-04T11:55:59+09:00
+HF_HOME /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/embedding/.venv/hf-home
+HF_TOKEN_PATH /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/embedding/.venv/hf-home/token
+HF_HUB_DISABLE_IMPLICIT_TOKEN True
+get_token() is None: True
+authorization header sent: False
+EXIT=0
+
+$ echo "# 対照: 既定 HF_HOME・暗黙送信有効のままだと（値は出さず有無のみ）"; env -u HF_TOKEN -u HF_HOME -u HF_HUB_DISABLE_IMPLICIT_TOKEN task/embedding/.venv/bin/python -I -c "import huggingface_hub as h; from huggingface_hub.utils import build_hf_headers; print(\"get_token() is None:\", h.get_token() is None); print(\"authorization header sent:\", \"authorization\" in {k.lower() for k in build_hf_headers()})"
+# time: 2026-12-04T11:55:59+09:00
+# 対照: 既定 HF_HOME・暗黙送信有効のままだと（値は出さず有無のみ）
+get_token() is None: False
+authorization header sent: True
+EXIT=0
+
+$ /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv
+# time: 2026-12-04T11:56:03+09:00
+pid, process_name, used_gpu_memory [MiB]
+EXIT=0
+
+$ EMBEDDING_LOG_DIR=task/logs/embedding_shinka EMBEDDING_MODEL=nomic-ai/CodeRankEmbed task/embedding/run_server.sh start
+# time: 2026-12-04T11:56:03+09:00
+Started PID 963956 on port 18080. Log: task/logs/embedding_shinka/server-18080-CodeRankEmbed-kkKeuGpt.log
+EXIT=0
+
+$ for i in $(seq 1 180); do code=$(curl -sS -o /tmp/t4_health.json -w "%{http_code}" http://localhost:18080/health 2>/dev/null); rc=$?; if [ "$code" = 200 ]; then echo "attempt $i: curl EXIT=$rc HTTP $code"; break; fi; if ! task/embedding/run_server.sh status >/dev/null; then echo "server exited"; break; fi; sleep 2; done; [ "$code" = 200 ]
+# time: 2026-12-04T11:56:03+09:00
+attempt 52: curl EXIT=0 HTTP 200
+EXIT=0
+
+$ curl -sS -w "\nHTTP %{http_code}\n" http://localhost:18080/health; echo "curl EXIT=$?"
+# time: 2026-12-04T11:57:58+09:00
+{"status":"ok","model":"nomic-ai/CodeRankEmbed","revision":"3c4b60807d71f79b43f3c4363786d9493691f8b1","source":"nomic-ai/CodeRankEmbed","device":"cpu","cuda_visible_devices":"","torch_version":"2.7.1+cpu","torch_cuda_build":null,"torch_cuda_initialized":false,"dtype":"torch.float32","threads":4,"dimensions":768,"max_seq_length":8192,"document_prefix":"","pid":963956,"hf_home":"/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/embedding/.venv/hf-home","hf_hub_disable_implicit_token":"1","hf_auth_header_sent":false}
+HTTP 200
+curl EXIT=0
+EXIT=0
+
+$ pid=$(awk "{print \$1}" task/embedding/.venv/server-18080.pid); echo "server PID $pid"; tr "\0" "\n" < /proc/$pid/environ | grep -E "^(HF_|HUGGING|CUDA_VISIBLE)" | sed -E "s/^(HF_TOKEN|HUGGING_FACE_HUB_TOKEN)=.*/\1=<SET>/"; echo "--- HF_TOKEN 系の有無:"; tr "\0" "\n" < /proc/$pid/environ | grep -cE "^(HF_TOKEN|HUGGING_FACE_HUB_TOKEN)="; ls -l /proc/$pid/fd 2>/dev/null | grep -cE "nvidia|/dev/dxg"
+# time: 2026-12-04T11:57:58+09:00
+server PID 963956
+CUDA_VISIBLE_DEVICES=
+HF_HOME=/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/embedding/.venv/hf-home
+HF_HUB_DISABLE_IMPLICIT_TOKEN=1
+--- HF_TOKEN 系の有無:
+0
+0
+EXIT=1
+
+$ rev=3c4b60807d71f79b43f3c4363786d9493691f8b1; d=task/embedding/.venv/hf-home/hub/models--nomic-ai--CodeRankEmbed; cat $d/refs/* 2>/dev/null; ls $d/snapshots/; ls -la task/embedding/.venv/hf-home/; test -e task/embedding/.venv/hf-home/token && echo "hf-home/token: present" || echo "hf-home/token: absent"; cd $d/snapshots/$rev && find -L . -type f | sort | xargs sha256sum
+# time: 2026-12-04T11:57:58+09:00
+3c4b60807d71f79b43f3c4363786d9493691f8b13c4b60807d71f79b43f3c4363786d9493691f8b1
+total 20
+drwxrwxr-x 5 smorce smorce 4096 Dec  4 11:56 .
+drwxrwxr-x 8 smorce smorce 4096 Dec  4 11:56 ..
+drwxrwxr-x 4 smorce smorce 4096 Dec  4 11:56 hub
+drwxrwxr-x 3 smorce smorce 4096 Dec  4 11:56 modules
+drwxrwxr-x 4 smorce smorce 4096 Dec  4 11:56 xet
+hf-home/token: absent
+d02ebf56344d20f773449b15d0c10ee9a86a9178f3b3c9bfecb8b87d4350ce38  ./1_Pooling/config.json
+69a6d76a2b533dd0f293b5d1b33a5b433201af38cf48c887b8ec795b641849a0  ./README.md
+5ff856a41d0f53ef2d74520627d464bd75c2efd8f26f381bd528654895c29b6c  ./config.json
+06bc4c2dc7098e98669beb67cf21dc1373e44a77c7eecdf70aad6585d87190cf  ./config_sentence_transformers.json
+8632792e922e62ab1a6feaab15baf406e223c0547a21de23ab4f520b2b36d674  ./configuration_hf_nomic_bert.py
+827529bcd58aef0d9082e66eeff7e7d53a02f62bd005f841a26b3d3e2fb17ebe  ./model.safetensors
+502ccfb9c2d5dac976109ac2f04dc3125d8540329e5d4af92bc587d6dc65edcd  ./modeling_hf_nomic_bert.py
+8f4b264b80206c830bebbdcae377e137925650a433b689343a63bdc9b3145460  ./modules.json
+d8ecbf1eb946d17aec64c83e6614e5ec1b19b62498cf72a4ed4ec882c86af07e  ./sentence_bert_config.json
+5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a  ./special_tokens_map.json
+91f1def9b9391fdabe028cd3f3fcc4efd34e5d1f08c3bf2de513ebb5911a1854  ./tokenizer.json
+7809f768ee3614618b3f1b91dcbfab4f6a9d4b79fb1ad5d17feb65a7c1bb5b7a  ./tokenizer_config.json
+07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3  ./vocab.txt
+EXIT=0
+
+$ rev=3c4b60807d71f79b43f3c4363786d9493691f8b1; a=task/embedding/.venv/hf-home/hub/models--nomic-ai--CodeRankEmbed/snapshots/$rev; b=task/embedding/.venv/model-snapshots-curl-backup/CodeRankEmbed/$rev; for f in $(cd $b && find . -type f | sort); do if cmp -s "$a/$f" "$b/$f"; then echo "same $f"; else echo "DIFF $f"; fi; done
+# time: 2026-12-04T11:57:58+09:00
+same ./1_Pooling/config.json
+same ./config.json
+same ./config_sentence_transformers.json
+same ./configuration_hf_nomic_bert.py
+same ./model.safetensors
+same ./modeling_hf_nomic_bert.py
+same ./modules.json
+same ./sentence_bert_config.json
+same ./special_tokens_map.json
+same ./tokenizer.json
+same ./tokenizer_config.json
+same ./vocab.txt
+EXIT=0
+
+$ /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv
+# time: 2026-12-04T11:57:58+09:00
+pid, process_name, used_gpu_memory [MiB]
+EXIT=0
+
+$ curl -sS -H "Content-Type: application/json" -d "{\"model\":\"nomic-ai/CodeRankEmbed\",\"input\":\"def f(x):\\n    return x + 1\"}" http://localhost:18080/v1/embeddings | python3 -I -c "import json,sys; d=json.load(sys.stdin); print(d[\"model\"], len(d[\"data\"][0][\"embedding\"]), d[\"usage\"])"
+# time: 2026-12-04T11:57:58+09:00
+nomic-ai/CodeRankEmbed 768 {'prompt_tokens': 12, 'total_tokens': 12}
+EXIT=0
+
+$ echo "# 直前のコマンドの EXIT=1 は最後の grep -c が 0 件（nvidia/dxg の fd なし）で終了コード 1 を返したため。判定を明示して再実行する。"; pid=$(awk "{print \$1}" task/embedding/.venv/server-18080.pid); n_tok=$(tr "\0" "\n" < /proc/$pid/environ | grep -cE "^(HF_TOKEN|HUGGING_FACE_HUB_TOKEN)=" || true); n_gpu=$(ls -l /proc/$pid/fd 2>/dev/null | grep -cE "nvidia|/dev/dxg" || true); echo "server PID $pid: HF_TOKEN 系の環境変数 $n_tok 件, GPU デバイス fd $n_gpu 件"; [ "$n_tok" = 0 ] && [ "$n_gpu" = 0 ]
+# time: 2026-12-04T11:58:04+09:00
+# 直前のコマンドの EXIT=1 は最後の grep -c が 0 件（nvidia/dxg の fd なし）で終了コード 1 を返したため。判定を明示して再実行する。
+server PID 963956: HF_TOKEN 系の環境変数 0 件, GPU デバイス fd 0 件
+EXIT=0
+
+$ echo "# この間に sine 連携を実行: bash task/logs/embedding_shinka/sine/run.sh < /dev/null → sine/runs/20261204T025806Z_checker_bug_exit92（検証スクリプトの数え方の誤りで EXIT=92、shinka_run 自体は EXIT=0）と sine/runs/20261204T025852Z（EXIT=0）"; cat task/logs/embedding_shinka/sine/runs/20261204T025852Z/EXIT
+# time: 2026-12-04T12:00:17+09:00
+# この間に sine 連携を実行: bash task/logs/embedding_shinka/sine/run.sh < /dev/null → sine/runs/20261204T025806Z_checker_bug_exit92（検証スクリプトの数え方の誤りで EXIT=92、shinka_run 自体は EXIT=0）と sine/runs/20261204T025852Z（EXIT=0）
+0
+EXIT=0
+
+$ grep -c "\"POST /v1/embeddings HTTP/1.1\" 200" task/logs/embedding_shinka/server-18080-CodeRankEmbed-kkKeuGpt.log; grep -ciE "401|expired|Traceback" task/logs/embedding_shinka/server-18080-CodeRankEmbed-kkKeuGpt.log || true
+# time: 2026-12-04T12:00:17+09:00
+7
+0
+EXIT=0
+
+$ /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv
+# time: 2026-12-04T12:00:17+09:00
+pid, process_name, used_gpu_memory [MiB]
+EXIT=0
+
+$ task/embedding/run_server.sh stop
+# time: 2026-12-04T12:00:17+09:00
+Server stopped on port 18080.
+EXIT=0
+
+$ curl -sS -o /dev/null -w "%{http_code}\n" http://localhost:18080/health; echo "curl EXIT=$? (7 = 接続拒否 = 停止済み)"; task/embedding/run_server.sh status; echo "status EXIT=$?"; exit 0
+# time: 2026-12-04T12:00:18+09:00
+curl: (7) Failed to connect to localhost port 18080 after 0 ms: Couldn't connect to server
+000
+curl EXIT=7 (7 = 接続拒否 = 停止済み)
+No server running on port 18080.
+status EXIT=1
+EXIT=0
+
+$ /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv
+# time: 2026-12-04T12:00:18+09:00
+pid, process_name, used_gpu_memory [MiB]
+EXIT=0
+

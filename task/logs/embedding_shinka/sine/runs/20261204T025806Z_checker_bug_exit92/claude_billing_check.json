@@ -1,0 +1,75 @@
+{
+  "auth_status": {
+    "loggedIn": true,
+    "authMethod": "claude.ai",
+    "apiProvider": "firstParty",
+    "subscriptionType": "pro",
+    "planTier": "pro",
+    "omitted_keys": [
+      "analyticsDisabled",
+      "configDirectory",
+      "consoleProfileSignInOffered",
+      "email",
+      "loginExpiresAt",
+      "orgId",
+      "orgName",
+      "projectsDirectory",
+      "storedClaudeAiLogin",
+      "storedLoginOrganizationUuid"
+    ]
+  },
+  "claude_calls": [
+    {
+      "time": "2026-12-04T11:58:09+09:00",
+      "argv": [
+        "/home/smorce/.npm-global/bin/claude",
+        "--version"
+      ]
+    },
+    {
+      "time": "2026-12-04T11:58:10+09:00",
+      "argv": [
+        "/home/smorce/.npm-global/bin/claude",
+        "--model",
+        "claude-opus-4-6",
+        "--settings",
+        "{\"fastMode\":false}",
+        "-p",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--allowedTools",
+        "Read,Grep,Glob,LS,WebFetch,WebSearch"
+      ]
+    }
+  ],
+  "init_events": [
+    {
+      "apiKeySource": "none",
+      "model": "claude-opus-4-6",
+      "claude_code_version": "2.1.336",
+      "permissionMode": "default"
+    }
+  ],
+  "result_events": [
+    {
+      "subtype": "success",
+      "is_error": false,
+      "num_turns": 1,
+      "duration_ms": 29114,
+      "total_cost_usd": 0.103798
+    }
+  ],
+  "checks": {
+    "claude_calls>=1": true,
+    "init_events==calls": false,
+    "all_apiKeySource_none": true,
+    "auth_loggedIn": true,
+    "auth_authMethod_claude.ai": true,
+    "auth_apiProvider_firstParty": true,
+    "auth_subscriptionType_set": true,
+    "all_results_ok": true
+  },
+  "pass": false,
+  "note": "total_cost_usd は Claude CLI が出す API 換算の推定値。apiKeySource=none かつ authMethod=claude.ai はサブスクリプション（OAuth）認証で、API キーの従量課金ではない。"
+}

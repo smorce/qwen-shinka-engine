@@ -2,7 +2,7 @@
 
 shinka/.venv の Python で実行する（shinka パッケージを import するため）。shinka/ 配下は変更しない。
 
-    shinka/.venv/bin/python task/embedding/shinka_check.py --out task/logs/embedding_shinka/shinka_check.json
+    shinka/.venv/bin/python task/embedding/shinka_check.py --out <新しい出力先>/shinka_check.json  # 提出済みログを上書きしないこと
 
 確認内容:
   1. ``local/<model>@http://localhost:<port>/v1`` の解決結果（provider / api_model_name / base_url）

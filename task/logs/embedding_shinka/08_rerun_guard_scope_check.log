@@ -1,0 +1,33 @@
+$ bash task/logs/embedding_shinka/sine/run.sh task/logs/embedding_shinka/sine/runs/20261204T025852Z < /dev/null; echo "run.sh EXIT=$? (98 = 既存の出力先には書かずに中止)"; cat task/logs/embedding_shinka/sine/runs/20261204T025852Z/EXIT; test -d task/logs/embedding_shinka/sine/results && test -f task/logs/embedding_shinka/sine/run_stdout_stderr.log && echo "提出済み sine/results/ と sine/run_stdout_stderr.log は残っている"
+# time: 2026-12-04T12:01:20+09:00
+ABORT: output directory already exists: task/logs/embedding_shinka/sine/runs/20261204T025852Z
+run.sh EXIT=98 (98 = 既存の出力先には書かずに中止)
+0
+提出済み sine/results/ と sine/run_stdout_stderr.log は残っている
+EXIT=0
+
+$ git diff --name-only; echo "--- untracked:"; git status --porcelain --untracked-files=all | grep -v "^ M" | cut -c4- | cut -d/ -f1-4 | sort -u; echo "--- shinka/ 配下の作業コピー変更:"; git status --porcelain --untracked-files=all -- shinka/ | wc -l
+# time: 2026-12-04T12:01:20+09:00
+task/EMBEDDING.md
+task/embedding/BENCHMARK.md
+task/embedding/run_server.sh
+task/embedding/server.py
+task/embedding/shinka_check.py
+task/embedding/shinka_db_similarity.py
+task/logs/embedding_shinka/sine/run.sh
+--- untracked:
+task/logs/embedding_shinka/07_hf_noauth_fetch_start_stop.log
+task/logs/embedding_shinka/08_rerun_guard_scope_check.log
+task/logs/embedding_shinka/server-18080-CodeRankEmbed-kkKeuGpt.log
+task/logs/embedding_shinka/sine
+--- shinka/ 配下の作業コピー変更:
+0
+EXIT=0
+
+$ echo "--- main...HEAD（このブランチ独自のコミット差分）で shinka/ 配下:"; git diff --name-only main...HEAD -- shinka/ | wc -l; git diff --name-only main -- shinka/ | wc -l
+# time: 2026-12-04T12:01:20+09:00
+--- main...HEAD（このブランチ独自のコミット差分）で shinka/ 配下:
+0
+0
+EXIT=0
+

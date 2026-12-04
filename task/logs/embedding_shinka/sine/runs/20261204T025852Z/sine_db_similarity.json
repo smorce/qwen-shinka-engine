@@ -1,0 +1,49 @@
+{
+  "db": "/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/logs/embedding_shinka/sine/runs/20261204T025852Z/results/programs.sqlite",
+  "model": "local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1",
+  "low_threshold": 0.788,
+  "programs": [
+    {
+      "id": "8ef6b798-79a9-44e7-bafe-05e11c218bcb",
+      "generation": 0,
+      "island_idx": 0,
+      "parent_id": null,
+      "combined_score": 0.1045206624370383,
+      "correct": 1,
+      "embedding_dim": 768
+    },
+    {
+      "id": "f2e80014-beb7-454f-8425-039cac030f0c",
+      "generation": 1,
+      "island_idx": 0,
+      "parent_id": "8ef6b798-79a9-44e7-bafe-05e11c218bcb",
+      "combined_score": 0.9999999999827849,
+      "correct": 1,
+      "embedding_dim": 768
+    }
+  ],
+  "pairs": [
+    {
+      "child_id": "f2e80014-beb7-454f-8425-039cac030f0c",
+      "parent_id": "8ef6b798-79a9-44e7-bafe-05e11c218bcb",
+      "child_generation": 1,
+      "db_compute_similarity_all_in_island": [
+        0.8846807479858398,
+        1.0000001192092896
+      ],
+      "get_closest_k_neighbors": [
+        {
+          "id": "8ef6b798-79a9-44e7-bafe-05e11c218bcb",
+          "cosine": 0.8846807149874539
+        }
+      ],
+      "parent_child_cosine": 0.8846807149874538,
+      "stored_vs_fresh_embedding_cosine": 0.9999999999999999,
+      "shinka_builtin_rejects_at_0_99": false,
+      "shinka_builtin_rejects_at_configured_1_0": false,
+      "two_stage_reason": "keep",
+      "two_stage_candidate": false
+    }
+  ],
+  "failures": []
+}
