@@ -1,0 +1,73 @@
+$ ./setup_vllm.sh  (2026-12-04T16:09:18+09:00)
+Using CPython 3.12.3 interpreter at: /usr/bin/python3.12
+Creating virtual environment at: .venv-vllm
+Activate with: source .venv-vllm/bin/activate
+Using Python 3.12.3 environment at: .venv-vllm
+Resolved 196 packages in 2.82s
+Downloading grpcio (7.0MiB)
+Downloading uvloop (4.3MiB)
+Downloading nvidia-cuda-cupti-cu12 (10.3MiB)
+Downloading nvidia-cuda-nvrtc-cu12 (85.4MiB)
+Downloading vllm (533.5MiB)
+Downloading nvidia-cufft-cu12 (191.6MiB)
+Downloading cuda-bindings (5.8MiB)
+Downloading opencv-python-headless (60.8MiB)
+Downloading flashinfer-python (32.1MiB)
+Downloading networkx (2.0MiB)
+Downloading z3-solver (27.9MiB)
+Downloading nvidia-cuda-nvcc-cu12 (38.7MiB)
+Downloading nccl-extensions (24.0MiB)
+Downloading sympy (6.0MiB)
+Downloading numba (3.6MiB)
+Downloading torchcodec (9.5MiB)
+Downloading pynvvideocodec (41.2MiB)
+Downloading pillow (6.8MiB)
+Downloading mistral-common (6.3MiB)
+Downloading tilelang (48.2MiB)
+Downloading numpy (15.8MiB)
+Downloading nvidia-cutlass-dsl-libs-cu13 (87.7MiB)
+Downloading tokenspeed-triton (90.5MiB)
+Downloading instanttensor (7.0MiB)
+Downloading nvidia-cudnn-frontend (28.3MiB)
+Downloading pycountry (7.7MiB)
+Downloading nvidia-cutlass-dsl-libs-cu12 (87.5MiB)
+Downloading cuda-core (6.9MiB)
+Downloading nccl4py (3.5MiB)
+Downloading torchaudio (1.5MiB)
+Downloading torch (886.5MiB)
+Downloading triton (188.0MiB)
+Downloading torchvision (8.9MiB)
+Downloading nvidia-cusparselt-cu12 (228.2MiB)
+Downloading nvidia-cudnn-cu12 (627.4MiB)
+Downloading nvidia-cublas-cu12 (554.3MiB)
+Downloading nvidia-curand-cu12 (65.1MiB)
+Downloading nvidia-cusparse-cu12 (349.5MiB)
+Downloading nvidia-cufile-cu12 (1.2MiB)
+Downloading nvidia-nvshmem-cu12 (132.7MiB)
+Downloading nvidia-cusolver-cu12 (322.5MiB)
+Downloading oss-harmony (3.4MiB)
+Downloading nvidia-cuda-cccl-cu12 (3.0MiB)
+Downloading llguidance (2.9MiB)
+ Downloading torchaudio
+Downloading nvidia-cutlass-dsl-libs-base (2.9MiB)
+Downloading nvidia-nccl-cu12 (280.0MiB)
+Downloading nvidia-cuda-runtime-cu12 (3.3MiB)
+Downloading nvidia-nvjitlink-cu12 (37.9MiB)
+Downloading fastsafetensors (2.6MiB)
+ Downloading nvidia-cufile-cu12
+Downloading apache-tvm-ffi (2.6MiB)
+ Downloading torchvision
+Downloading outlines-core (2.2MiB)
+ Downloading nvidia-cuda-cccl-cu12
+Downloading sentencepiece (1.6MiB)
+ Downloading nvidia-cuda-cupti-cu12
+ Downloading nvidia-cuda-runtime-cu12
+Downloading nvidia-cutlass-dsl-libs-core (1.6MiB)
+Downloading xgrammar (1.3MiB)
+ Downloading nvidia-cuda-nvrtc-cu12
+  × Failed to download `nvidia-cusolver-cu12==11.7.5.82`
+  ├─▶ Failed to extract archive:
+  │   nvidia_cusolver_cu12-11.7.5.82-py3-none-manylinux_2_27_x86_64.whl
+  ╰─▶ Failed to download distribution due to network timeout. Try increasing
+      UV_HTTP_TIMEOUT (current value: 30s).
+EXIT=1

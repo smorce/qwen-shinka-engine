@@ -1,0 +1,54 @@
+=== 2026-12-04T17:00:26+0900 pre-run /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-04T17:00:54+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-04T17:00:55+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv (rc=0) ===
+memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+21839 MiB, 24564 MiB, 87 %
+=== 2026-12-04T17:00:56+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-04T17:00:56+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv (rc=0) ===
+memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+21844 MiB, 24564 MiB, 3 %
+=== 2026-12-04T17:00:57+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-04T17:00:58+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv (rc=0) ===
+memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+22053 MiB, 24564 MiB, 94 %
+=== 2026-12-04T17:00:59+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-04T17:00:59+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv (rc=0) ===
+memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+22057 MiB, 24564 MiB, 94 %
+=== 2026-12-04T17:00:59+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-04T17:00:59+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv (rc=0) ===
+memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+22057 MiB, 24564 MiB, 42 %
+=== 2026-12-04T17:01:01+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-04T17:01:02+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv (rc=0) ===
+memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+22073 MiB, 24564 MiB, 100 %
+=== 2026-12-04T17:01:03+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-04T17:01:03+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv (rc=0) ===
+memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+22066 MiB, 24564 MiB, 98 %
+=== 2026-12-04T17:01:04+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-04T17:01:05+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv (rc=0) ===
+memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+22072 MiB, 24564 MiB, 99 %
+=== 2026-12-04T17:01:06+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-04T17:01:06+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv (rc=0) ===
+memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+22059 MiB, 24564 MiB, 99 %
+=== 2026-12-04T17:01:07+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-04T17:01:07+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv (rc=0) ===
+memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+22055 MiB, 24564 MiB, 2 %
+=== 2026-12-04T17:01:11+0900 post-run /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
