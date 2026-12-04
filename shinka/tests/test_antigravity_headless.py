@@ -99,14 +99,17 @@ for line in sys.stdin:
         if scenario == "prompt_error":
             emit(id=request["id"], error={"code": -32603, "message": "prompt rejected"})
             continue
-        if scenario in {"crash", "crash_child_stderr", "crash_long_prompt", "plan_crash"}:
-            if scenario == "crash_child_stderr":
+        if scenario in {
+            "crash", "crash_child_stderr", "crash_child_pipes", "crash_long_prompt",
+            "plan_crash", "plan_crash_child_pipes",
+        }:
+            if scenario in {"crash_child_stderr", "crash_child_pipes", "plan_crash_child_pipes"}:
                 subprocess.Popen(
                     [sys.executable, "-c", "import time; time.sleep(120)"],
                     stdin=subprocess.DEVNULL,
-                    stdout=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL if scenario == "crash_child_stderr" else None,
                 )
-            if scenario == "plan_crash":
+            if scenario in {"plan_crash", "plan_crash_child_pipes"}:
                 emit(method="session/update", params={
                     "sessionId": "test-session",
                     "update": {
@@ -171,19 +174,26 @@ def test_antigravity_acp_async(fake_agy, tmp_path):
     assert result.kwargs["headless_acp_exit_code"] == 0
 
 
-@pytest.mark.parametrize("scenario", ["crash", "crash_child_stderr"])
-def test_antigravity_acp_crash_falls_back(fake_agy, tmp_path, monkeypatch, caplog, scenario):
+@pytest.mark.parametrize("scenario", ["crash", "crash_child_stderr", "crash_child_pipes"])
+def test_antigravity_acp_crash_falls_back(
+    fake_agy, tmp_path, monkeypatch, caplog, scenario
+):
     monkeypatch.setenv("FAKE_AGY_SCENARIO", scenario)
     result = query_headless(**_query_args(tmp_path))
     assert result.content == "fallback"
     assert result.input_tokens == 5
     assert result.kwargs["headless_route"] == "print_fallback"
     failure = result.kwargs["headless_fallback"]
-    assert failure == {
-        "reason": "session/prompt: ConnectionError: ACP stdout closed before the RPC response.",
-        "exit_code": 17,
-        "stderr": "ACP crashed during the prompt\n",
-    }
+    process_exit_reason = "session/prompt: ConnectionError: ACP process exited before the RPC response."
+    if scenario == "crash_child_pipes":
+        assert failure["reason"] == process_exit_reason
+    else:
+        assert failure["reason"] in {
+            process_exit_reason,
+            "session/prompt: ConnectionError: ACP stdout closed before the RPC response.",
+        }
+    assert failure["exit_code"] == 17
+    assert failure["stderr"] == "ACP crashed during the prompt\n"
     assert "route=print_fallback" in caplog.text
     assert json.dumps(failure) in caplog.text
 
@@ -215,7 +225,8 @@ def test_antigravity_acp_init_error_falls_back(fake_agy, tmp_path, monkeypatch):
         ("prompt_error", "prompt rejected"),
         ("partial_crash", "ACP crashed after a chunk"),
         ("plan_crash", r'"exit_code": 17.*ACP crashed during the prompt'),
-        ("clean_exit", "ACP stdout closed"),
+        ("plan_crash_child_pipes", r'"exit_code": 17.*ACP crashed during the prompt'),
+        ("clean_exit", "ACP (stdout closed|process exited) before the RPC response"),
     ],
 )
 def test_antigravity_does_not_fall_back_after_response(

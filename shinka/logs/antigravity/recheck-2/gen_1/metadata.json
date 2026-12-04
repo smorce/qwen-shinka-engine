@@ -1,0 +1,17 @@
+{
+  "generation": 1,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "cody_waite_octant_horner",
+  "patch_description": "Redesigned the monolithic identity function into a modular three-stage trigonometric evaluation pipeline:\n1. **Compile/Import-Time Table Generation (`_build_trig_tables`)**: Precomputes exact double-precision alternating Taylor-series coefficients for `sin(u)/u` (up to degree 19) and `cos(u)` (up to degree 18) in Horner order using integer factorials, avoiding external math library dependencies and runtime factorial computation.\n2. **Symmetry & Cody-Waite Range Reduction (`_reduce_angle`)**: Exploits odd symmetry (`sin(-x) = -sin(x)`), reflection (`sin(pi - x) = sin(x)`), and cofunction symmetry (`sin(pi/2 - x) = cos(x)`) to map any input in `[-pi, pi]` (with fallback `2*pi` wrapping for out-of-range finite inputs) onto `[0, pi/4]` using split high/low `pi` constants to preserve precision near `pi/2` and `pi`.\n3. **Horner Polynomial Evaluator (`_eval_horner`)**: Evaluates the reduced polynomial in `u^2` with minimal floating-point operations, achieving machine-precision accuracy (~1e-16 max absolute error) across `[-pi, pi]`.",
+  "error_msg": null,
+  "timestamp": "2026-12-04T11:37:36.168873",
+  "llm_cost": 0.0,
+  "llm_model": "headless/antigravity",
+  "headless_prompt_path": "/tmp/shinka-antigravity-sine.waDyLiZU/gen_1/attempts/novelty_1/resample_1/patch_1/headless_prompt.md",
+  "headless_route": "acp",
+  "headless_acp_exit_code": 0
+}

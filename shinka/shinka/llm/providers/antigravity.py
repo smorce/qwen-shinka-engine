@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import signal
+from collections.abc import Coroutine
 from contextlib import suppress
 from pathlib import Path
 
@@ -38,6 +39,40 @@ async def _spawn(command: list[str], cwd: Path) -> asyncio.subprocess.Process:
 def _signal_group(process: asyncio.subprocess.Process, sig: signal.Signals) -> None:
     with suppress(ProcessLookupError):
         os.killpg(process.pid, sig)
+
+
+async def _wait_for_acp_exit(process: asyncio.subprocess.Process) -> None:
+    # wait() はパイプの切断も待つことがあるため、本体の終了コードを監視する。
+    while process.returncode is None:
+        await asyncio.sleep(0.05)
+
+
+async def _run_acp_exchange(
+    process: asyncio.subprocess.Process, exchange: Coroutine, timeout: float
+) -> dict:
+    exchange_task = asyncio.create_task(exchange)
+    exit_task = asyncio.create_task(_wait_for_acp_exit(process))
+    try:
+        await asyncio.wait(
+            (exchange_task, exit_task),
+            timeout=timeout,
+            return_when=asyncio.FIRST_COMPLETED,
+        )
+        if exchange_task.done():
+            return exchange_task.result()
+        if process.returncode is None:
+            raise asyncio.TimeoutError
+
+        # 本体は終了済み。パイプを保持する子を終了し、到着済みの応答を処理する。
+        _signal_group(process, signal.SIGKILL)
+        try:
+            return await asyncio.wait_for(exchange_task, timeout=1)
+        except (ConnectionError, asyncio.TimeoutError) as exc:
+            raise ConnectionError("ACP process exited before the RPC response.") from exc
+    finally:
+        exchange_task.cancel()
+        exit_task.cancel()
+        await asyncio.gather(exchange_task, exit_task, return_exceptions=True)
 
 
 async def _close_acp(
@@ -272,7 +307,7 @@ async def run_antigravity(
             return result
 
         try:
-            result = await asyncio.wait_for(exchange(), timeout=timeout)
+            result = await _run_acp_exchange(process, exchange(), timeout)
         finally:
             stderr, acp_signalled = await _close_acp(process, stderr_task)
             exit_code = process.returncode

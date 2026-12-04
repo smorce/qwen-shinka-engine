@@ -28,12 +28,24 @@ env -i HOME="$HOME" PATH="$PWD/shinka/.venv/bin:/usr/bin:/bin" LANG=C.UTF-8 \
 ## 実装と切替条件
 
 - 既存の [headless.py](shinka/llm/providers/headless.py) が `headless/` のモデル指定を解釈し、同期・非同期クエリを [antigravity.py](shinka/llm/providers/antigravity.py) に渡す。プロンプトファイル、クエリ結果、CLI の同時実行制御は既存の headless 基盤を使用する。混在モデルの起動時には [model_availability.py](shinka/model_availability.py) が Antigravity と既存 headless CLI の確認をそれぞれ実行する。
-- ACP 経路では `agy acp --stdio` を起動し、改行区切り JSON-RPC で `initialize` → `session/new` → `session/prompt` を実行する。`session/update` のテキスト断片を連結し、`end_turn` で結果を返す。権限要求には取消を返す。終了時は stdin を閉じて stdout と stderr を読み切り、必要に応じてプロセスグループを終了する。ACP 本体の終了後にパイプを保持する子プロセスを終了した場合も、本体の終了コードと回収した stderr を使って切替を判定する。[ACP v1 トランスポート仕様](https://agentclientprotocol.com/protocol/v1/transports) · [ACP v1 プロンプト仕様](https://agentclientprotocol.com/protocol/v1/prompt-turn)
+- ACP 経路では `agy acp --stdio` を起動し、改行区切り JSON-RPC で `initialize` → `session/new` → `session/prompt` を実行する。`session/update` のテキスト断片を連結し、`end_turn` で結果を返す。権限要求には取消を返す。RPC の待機中は stdout の EOF と独立して ACP 本体の終了コードを監視する。本体の終了後も子プロセスがパイプを保持している場合は、同じプロセスグループの子を終了して到着済みの JSON-RPC メッセージを処理する。その後、本体の終了コード、stderr、応答開始の有無を使って切替を判定する。終了処理では stdin を閉じ、stdout と stderr を回収する。[ACP v1 トランスポート仕様](https://agentclientprotocol.com/protocol/v1/transports) · [ACP v1 プロンプト仕様](https://agentclientprotocol.com/protocol/v1/prompt-turn)
 - 起動・初期化・セッション作成の失敗、またはプロンプト応答が始まる前の異常終了に限り、CLI の print モードに切り替える。`agy --input-format stream-json --output-format stream-json` の stdin にプロンプト全体を1件の `user` イベントとして渡し、stdin を閉じて `result` イベントから応答を取得する。この方式で長いプロンプトも OS の引数長制限を超えずに渡せる。[Antigravity CLI の標準入力仕様](https://antigravity.google/docs/cli/headless/#send-a-prompt)
 - テキスト、推論、ツール呼び出し、実行計画（`plan`）の通知、またはプロンプトへの最終応答を受け取った時点で応答開始と判定する。プロンプトへの JSON-RPC エラー、応答開始後の異常終了、通常終了での応答欠落、プロンプトのタイムアウトでは ACP 側の失敗を返す。[ACP v1 エージェント計画仕様](https://agentclientprotocol.com/protocol/v1/agent-plan)
 - 使用経路はログとクエリ結果の `headless_route`（`acp` または `print_fallback`）に残る。切替時は `headless_fallback` に `reason`、`exit_code`、`stderr` を記録する。起動できず終了コードが得られない場合は `null` になる。進化実行では [async_runner.py](shinka/core/async_runner.py) がクエリ結果の経路情報を試行の `metadata.json` に保存する。
 
 ## 実測結果
+
+### 2回目の差し戻し修正後
+
+| 確認 | 終了コード | 結果 |
+| --- | ---: | --- |
+| [公式残量確認の生ログ](logs/antigravity/check.log) | 0 | API キーを外して `agy usage --json` が `SUCCESS`。週間残量の表示は 57% |
+| [sine の生ログ](logs/antigravity/sine.log) | 0 | `acp` で第1世代の `cody_waite_octant_horner` を1件適用。ACP 本体の終了コードも 0 |
+| [Antigravity と既存 headless のテストログ](logs/antigravity/pytest-headless.log) | 0 | 30件成功。子が stdout と stderr を保持したまま本体が応答前に終了コード 17 で異常終了すると、理由・終了コード・stderr を記録して `print_fallback` に切り替えた。同じ条件で計画通知を受信済みの場合は ACP の失敗を返した |
+| リポジトリルートで `shinka/.venv/bin/python -m pytest shinka/tests/` | 1 | 3356件成功、10件スキップ、既存4件失敗。失敗は `shinka/` を基準とする相対パスを使う編集テスト3件と、`wandb` が未導入のため失敗する認証テスト1件 |
+| `shinka/` から CI と同じマーカー条件で全体テスト | 0 | 3358件成功、10件スキップ、2件除外 |
+
+第1世代は `correct=true`。評価スコアは初期値の `0.1045206624370383` から `0.9999999999999996` に上がった。[経路とパッチのメタデータ](logs/antigravity/recheck-2/gen_1/metadata.json) · [正誤判定](logs/antigravity/recheck-2/gen_1/correct.json) · [評価指標](logs/antigravity/recheck-2/gen_1/metrics.json) · [生成コードと入出力](logs/antigravity/recheck-2/gen_1/)
 
 ### 差し戻し修正後
 
