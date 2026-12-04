@@ -197,13 +197,14 @@ cython_debug/
 .playwright-cli/
 
 # --- qwen-shinka-engine additions (T1R) ---
-# Required local-env / cache ignores
+# Keep project setup docs and logs tracked (upstream ignores *.log).
+!/SETUP.md
+!/logs/
+!/logs/**
+# Required local-env / cache ignores. These come AFTER the negations above
+# so that they also apply under logs/ (later rules win in .gitignore).
 .venv/
 __pycache__/
 *.pyc
 *.egg-info/
 .pytest_cache/
-# Keep project setup docs and logs tracked (upstream ignores *.log)
-!/SETUP.md
-!/logs/
-!/logs/**
