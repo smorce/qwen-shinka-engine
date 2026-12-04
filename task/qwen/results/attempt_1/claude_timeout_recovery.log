@@ -1,0 +1,8 @@
+2026-12-04T16:19:32+09:00
+    PID    PPID STAT     ELAPSED COMMAND
+1268286 1268285 Sl         07:44 shinka_run
+1271729     389 Sl         04:27 npm exec @rober
+1271749 1271748 Sl         04:26 claude
+Shinka headless timeout: 180s. Original Claude process remained alive after timeout.
+Remaining in-run Claude retries: --effort low, CLI timeout 150s (+5s kill grace).
+Sending SIGTERM to the original Claude process PID 1271749 to release the stdout pipe.

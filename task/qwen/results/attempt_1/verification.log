@@ -1,0 +1,17 @@
+bash -n EXIT=0
+/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/evaluate.py: OK
+/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/initial.py: OK
+/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/prompts_evolve.json: OK
+/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/prompts_holdout.json: OK
+/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/embedding/dedup.py: OK
+/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/embedding/run_server.sh: OK
+sha256sum --check EXIT=0
+git diff and untracked scope check EXIT=0
+Evaluated generations: 0, 1, 4. Failed proposals: 2, 3.
+SQLite, metrics.json, correct.json, summary.json and SMOKE_EVOLUTION.md agree.
+Shinka EXIT=0. Smoke verification EXIT=1.
+Correct mutations: Codex=2, Claude=0, Antigravity=0.
+Codex gpt-6.2-sol in all four invocations; no turn.failed.
+Credential and overage evidence checks passed.
+curl: (7) Failed to connect to localhost port 18080 after 0 ms: Couldn't connect to server
+Embedding endpoint unavailable after owned server shutdown.

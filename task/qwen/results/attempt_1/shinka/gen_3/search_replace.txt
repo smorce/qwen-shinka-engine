@@ -1,0 +1,102 @@
+Now I see the exact content. The issue was the blank line after the closing paren of `step_logits` and the blank line before `if return_logits`. Let me match exactly.
+<DIFF>
+<<<<<<< SEARCH
+    current_ids = input_ids
+    past_key_values = None
+    finished = None
+    if eos_token_id is not None:
+        finished = torch.zeros(batch_size, dtype=torch.bool, device=input_ids.device)
+    for step in range(max_new_tokens):
+        outputs = model(
+            input_ids=current_ids,
+            past_key_values=past_key_values,
+            use_cache=True,
+            logits_to_keep=1,
+        )
+        past_key_values = outputs.past_key_values
+        logits = outputs.logits[:, -1, :]
+        next_ids = logits.argmax(dim=-1)
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+            finished = next_ids == eos_token_id
+        generated_ids[:, step] = next_ids
+        if step_logits is not None:
+            step_logits[:, step, :] = logits
+        current_ids = next_ids[:, None]
+    if return_logits:
+        return generated_ids, step_logits
+    return generated_ids
+=======
+    device = input_ids.device
+    # Prefill
+    outputs = model(
+        input_ids=input_ids,
+        past_key_values=None,
+        use_cache=True,
+        logits_to_keep=1,
+    )
+    past_key_values = outputs.past_key_values
+    logits = outputs.logits[:, -1, :]
+    next_ids = logits.argmax(dim=-1)
+    finished = None
+    if eos_token_id is not None:
+        finished = torch.zeros(batch_size, dtype=torch.bool, device=device)
+        next_ids = next_ids.masked_fill(finished, eos_token_id)
+        finished = next_ids == eos_token_id
+    generated_ids[:, 0] = next_ids
+    if step_logits is not None:
+        step_logits[:, 0, :] = logits
+    if max_new_tokens <= 1:
+        if return_logits:
+            return generated_ids, step_logits
+        return generated_ids
+    # Static buffers for CUDA graph
+    static_input_ids = next_ids[:, None].clone()
+    # Warm-up decode step
+    s = torch.cuda.Stream()
+    s.wait_stream(torch.cuda.current_stream())
+    with torch.cuda.stream(s):
+        warmup_out = model(
+            input_ids=static_input_ids,
+            past_key_values=past_key_values,
+            use_cache=True,
+            logits_to_keep=1,
+        )
+    torch.cuda.current_stream().wait_stream(s)
+    past_key_values = warmup_out.past_key_values
+    warmup_logits = warmup_out.logits[:, -1, :]
+    warmup_next = warmup_logits.argmax(dim=-1)
+    if finished is not None:
+        warmup_next = warmup_next.masked_fill(finished, eos_token_id)
+        finished = warmup_next == eos_token_id
+    generated_ids[:, 1] = warmup_next
+    if step_logits is not None:
+        step_logits[:, 1, :] = warmup_logits
+    static_input_ids.copy_(warmup_next[:, None])
+    # Capture CUDA graph
+    graph = torch.cuda.CUDAGraph()
+    with torch.cuda.graph(graph):
+        graph_out = model(
+            input_ids=static_input_ids,
+            past_key_values=past_key_values,
+            use_cache=True,
+            logits_to_keep=1,
+        )
+        static_logits = graph_out.logits
+        static_next_ids = static_logits[:, -1, :].argmax(dim=-1)
+    for step in range(2, max_new_tokens):
+        graph.replay()
+        nids = static_next_ids
+        if finished is not None:
+            nids = nids.masked_fill(finished, eos_token_id)
+            finished = nids == eos_token_id
+        generated_ids[:, step] = nids
+        if step_logits is not None:
+            step_logits[:, step, :] = static_logits[:, -1, :]
+        static_input_ids.copy_(nids[:, None])
+    if return_logits:
+        return generated_ids, step_logits
+    return generated_ids
+>>>>>>> REPLACE
+</DIFF>

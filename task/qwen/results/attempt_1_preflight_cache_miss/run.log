@@ -1,0 +1,16 @@
+Executable: /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/bin/python
+Executable: /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/shinka/bin/shinka_run
+Executable: /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/embedding/.venv/bin/python
+Executable: /home/smorce/.npm-global/bin/codex
+Executable: /home/smorce/.npm-global/bin/claude
+Executable: /home/smorce/.local/bin/agy
+Executable: /usr/bin/npx
+name, memory.free [MiB]
+NVIDIA GeForce RTX 4090, 22170 MiB
+Logged in using ChatGPT
+{"loggedIn": true, "authMethod": "claude.ai", "apiProvider": "firstParty", "subscriptionType": "pro"}
+{"antigravity_usage_status": "SUCCESS"}
+curl: (7) Failed to connect to localhost port 18080 after 0 ms: Couldn't connect to server
+Started PID 1267134 on port 18080. Log: /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/attempt_1/server-18080-CodeRankEmbed-kc8Om3qM.log
+Server stopped on port 18080.
+EXIT=1

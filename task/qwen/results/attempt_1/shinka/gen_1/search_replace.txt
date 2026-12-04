@@ -1,0 +1,47 @@
+<NAME>
+argmax_out
+</NAME>
+<DESCRIPTION>
+通常の int64 入力では、argmax の結果を生成バッファの当該列に直接書き込み、デコードステップごとのコピー用 CUDA カーネルを省きます。EOS が指定された場合は同じ列をインプレースでマスクし、終了済みの系列を従来どおり EOS で埋めます。int64 以外の入力には従来の argmax と代入を使い、生成バッファの dtype を維持します。モデル呼び出し、logits の保存、KV キャッシュの更新は従来どおりです。CUDA 上での速度と評価指標は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+    for step in range(max_new_tokens):
+        outputs = model(
+            input_ids=current_ids,
+            past_key_values=past_key_values,
+            use_cache=True,
+            logits_to_keep=1,
+        )
+        past_key_values = outputs.past_key_values
+        logits = outputs.logits[:, -1, :]
+        next_ids = logits.argmax(dim=-1)
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+            finished = next_ids == eos_token_id
+        generated_ids[:, step] = next_ids
+=======
+    write_argmax_directly = generated_ids.dtype == torch.long
+    for step in range(max_new_tokens):
+        outputs = model(
+            input_ids=current_ids,
+            past_key_values=past_key_values,
+            use_cache=True,
+            logits_to_keep=1,
+        )
+        past_key_values = outputs.past_key_values
+        logits = outputs.logits[:, -1, :]
+        if write_argmax_directly:
+            next_ids = generated_ids[:, step]
+            torch.argmax(logits, dim=-1, out=next_ids)
+        else:
+            next_ids = logits.argmax(dim=-1)
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids.masked_fill_(finished, eos_token_id)
+            finished = next_ids == eos_token_id
+        if not write_argmax_directly:
+            generated_ids[:, step] = next_ids
+>>>>>>> REPLACE
+</DIFF>

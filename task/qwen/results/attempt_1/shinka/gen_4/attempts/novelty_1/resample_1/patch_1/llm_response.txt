@@ -1,0 +1,35 @@
+<NAME>
+batch_token_writes
+</NAME>
+<DESCRIPTION>
+生成したトークンの書き込みをデコードループの外に移し、`torch.long` の経路では `torch.stack` で既存の出力バッファにまとめて格納します。各ステップのスライス代入に伴う CUDA カーネル起動をループから外し、次のモデル呼び出しには従来どおり `argmax` と EOS 処理の結果を渡します。出力の形状、dtype、ロジットと KV キャッシュの処理を維持します。CUDA でのスループットは未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+    for step in range(max_new_tokens):
+        outputs = model(
+=======
+    defer_token_writes = generated_ids.dtype == torch.long
+    token_steps = []
+    for step in range(max_new_tokens):
+        outputs = model(
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        generated_ids[:, step] = next_ids
+        if step_logits is not None:
+            step_logits[:, step, :] = logits
+        current_ids = next_ids[:, None]
+    if return_logits:
+=======
+        if defer_token_writes:
+            token_steps.append(next_ids)
+        else:
+            generated_ids[:, step] = next_ids
+        if step_logits is not None:
+            step_logits[:, step, :] = logits
+        current_ids = next_ids[:, None]
+    if token_steps:
+        torch.stack(token_steps, dim=1, out=generated_ids)
+    if return_logits:
+>>>>>>> REPLACE
+</DIFF>
