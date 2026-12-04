@@ -26,3 +26,10 @@
 - T1（HFベースライン修正・再実測）：総監督が実物確認のうえ main へ取り込み済み（merge 4ad67ed）。bench_hf.py:176 でウォームアップ後に torch.cuda.reset_peak_memory_stats() を呼ぶこと、nvidia_smi 生出力を hf/nvidia_smi.log へ逐次追記・flush することを確認。results.json は実測値（512: TTFT 54.3ms・decode 39.36 tok/s、4096: 205.5ms・38.89、32768: 1959.2ms・38.26、各5サンプル・中央値/IQRつき）。検証役の失敗は Codex 枠切れによるもので、成果物は凍結条件を満たす。
 - 原因の訂正：失敗理由に表示された Reading additional input from stdin... は誤解を招く表示。実行記録 exec 167〜170 を確認すると、Codex の実行は枠上限（try again at 3:40 PM）で死んでおり、アプリが stderr の最終行（Codex が非TTY時に出す案内行）をエラーとして拾っているだけ。stdin 閉鎖のバグではない。再発時はまず実行記録の出力全文の turn.failed を見ること。
 - 未了：T2（vLLM・SGLang）は T1 依存で未着手、T3（5世代煙試験）は Codex 枠切れで失敗。両方とも Codex 枠リセット（15:40）後の 15:45 予約ジョブで再実行する。
+
+## 2026-12-04 17:2x -- 第2便フォローアップ（まとめ役 Claude、run 3d058ade、thread 39）総監督裁定
+- 結果：60分上限＋進行処理の内部エラーで swarm status failed。T1・T2 とも failed 扱い。
+- T1（vLLM・SGLang実測）：**総監督が実物確認のうえ main へ取り込み済み（merge 05c60fa）**。BASELINE.md は正直で完成度が高い：HF 実測（512: 39.36、4096: 38.89、32768: 38.26 tok/s）、vLLM は合格判定上「未達」（torchcodec CUDA13 問題→CUDA 12.9 torch の named symbol not found、回避策上限に達したところで記録）、SGLang も「未達」（同原因→FlashInfer JIT の ninja 不在）。理由・試行・生ログが attempts/ に残っている。追加試行で得た vLLM 参考値（512: 408.39、4096: 392.45、32768: 342.92 tok/s）は reference/ として明確に分離され、合格判定に使っていない。検証役の5点の差し戻しにも対応済み（参考記録の分離、VRAM の意味の違いの注記、WSL nvidia-smi の一覧漏れの注記など）。
+- Flight-2 の MVP 判定 (1)「3ベースラインの実測」は、飛行第2便のゴールで認めた「動かない場合は理由＋生ログを正直に記録」で満たす。HF 実測＋vLLM 参考値＋SGLang 未達理由あり。倒すべき目標は vLLM 参考値の約 400 tok/s（HF の約10倍）。
+- T2（5世代煙試験）：Antigravity 週次枠 0%（回復 12/8 15:19 JST）のため通し実行できず、差し戻し上限で失敗扱い。ただし作業コピーには通し実行の記録があり、Codex の有効変異 2件（38.28 / 39.98 tok/s）と初期プログラム 40.05 tok/s が確認済み。12/8 15:21 に自動再実行する systemd ユーザータイマー（qwen-smoke-3d058ade-t2.timer）を確認済み。再実行後は作業コピーを確認し、条件を満たせば main へ取り込む。
+- 未了の follow-up：SGLang の次の一手は文書に記録済み（venv の bin/ninja を PATH に入れ、CUDA 12.9 の nvcc とヘッダを CUDA_HOME に設定）。MVP の判定には不要だが、ベースライン完成度を上げるなら別タスクで。
