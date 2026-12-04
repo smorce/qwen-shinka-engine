@@ -1,0 +1,13 @@
+2026-12-04T10:43:45+09:00
+CUDA_VISIBLE_DEVICES="" HF_HUB_OFFLINE=1 EMBEDDING_MODEL_DIR=/home/smorce/agent-manager-local/swarm-worktrees/ac28b463b54f/T2/task/embedding/.venv/model-snapshots
+INFO:     Started server process [758456]
+INFO:     Waiting for application startup.
+<All keys matched successfully>
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18080 (Press CTRL+C to quit)
+INFO:     127.0.0.1:43076 - "GET /health HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [758456]
+Terminated

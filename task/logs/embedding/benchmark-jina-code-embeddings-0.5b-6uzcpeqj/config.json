@@ -1,0 +1,10 @@
+{
+  "url": "http://localhost:18080",
+  "model": "jinaai/jina-code-embeddings-0.5b",
+  "repeats": 3,
+  "warmups": 2,
+  "batch_size_per_request": 2,
+  "gpu_probe_input_count": 24,
+  "input_type": "document",
+  "pairs_sha256": "74d4bc79c40a70414ea483a4d17ce98bd570eccf3ec427052194f037f91117aa"
+}

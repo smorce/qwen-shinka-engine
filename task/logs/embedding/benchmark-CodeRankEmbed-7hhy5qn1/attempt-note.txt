@@ -1,0 +1,1 @@
+The first CodeRankEmbed run used the pre-correction KV preallocation snippet; rerun on the final pair set.

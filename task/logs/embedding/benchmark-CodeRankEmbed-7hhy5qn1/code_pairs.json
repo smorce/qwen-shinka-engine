@@ -1,0 +1,142 @@
+[
+  {
+    "id": "kv-window-rename",
+    "category": "rename_only",
+    "description": "取得する KV の窓幅とスライスは同じ。",
+    "left": "def recent_kv(keys, values, position, window):\n    start = max(0, position - window + 1)\n    end = position + 1\n    return keys[..., start:end, :], values[..., start:end, :]\n",
+    "right": "def recent_kv(k_cache, v_cache, step, span):\n    lower = max(0, step - span + 1)\n    upper = step + 1\n    return k_cache[..., lower:upper, :], v_cache[..., lower:upper, :]\n"
+  },
+  {
+    "id": "temperature-rename",
+    "category": "rename_only",
+    "description": "温度の下限と除算式は同じ。",
+    "left": "def scale_logits(logits, temperature):\n    safe_temperature = max(temperature, 1e-5)\n    return logits / safe_temperature\n",
+    "right": "def scale_logits(scores, tau):\n    divisor = max(tau, 1e-5)\n    return scores / divisor\n"
+  },
+  {
+    "id": "eos-rename",
+    "category": "rename_only",
+    "description": "EOS までの接頭列を返す制御が同じ。",
+    "left": "def trim_eos(tokens, eos_id):\n    for index, token in enumerate(tokens):\n        if token == eos_id:\n            return tokens[:index]\n    return tokens\n",
+    "right": "def trim_eos(ids, stop_token):\n    for offset, value in enumerate(ids):\n        if value == stop_token:\n            return ids[:offset]\n    return ids\n"
+  },
+  {
+    "id": "gqa-rename",
+    "category": "rename_only",
+    "description": "GQA の KV ヘッド複製と整形が同じ。",
+    "left": "def expand_kv_heads(states, replicas):\n    batch, heads, length, width = states.shape\n    expanded = states[:, :, None, :, :].expand(batch, heads, replicas, length, width)\n    return expanded.reshape(batch, heads * replicas, length, width)\n",
+    "right": "def expand_kv_heads(cache, groups):\n    bsz, kv_count, steps, channels = cache.shape\n    view = cache[:, :, None, :, :].expand(bsz, kv_count, groups, steps, channels)\n    return view.reshape(bsz, kv_count * groups, steps, channels)\n"
+  },
+  {
+    "id": "softmax-comment",
+    "category": "comment_only",
+    "description": "安定化 softmax に説明を追加。",
+    "left": "import torch\n\ndef stable_softmax(scores):\n    shifted = scores - scores.amax(dim=-1, keepdim=True)\n    weights = torch.exp(shifted)\n    return weights / weights.sum(dim=-1, keepdim=True)\n",
+    "right": "import torch\n\ndef stable_softmax(scores):\n    \"\"\"各行のスコアを確率分布に変換する。\"\"\"\n    # 指数を取る前に行の最大値を引き、オーバーフローを防ぐ。\n    shifted = scores - scores.amax(dim=-1, keepdim=True)\n    weights = torch.exp(shifted)\n    return weights / weights.sum(dim=-1, keepdim=True)\n"
+  },
+  {
+    "id": "causal-mask-comment",
+    "category": "comment_only",
+    "description": "因果マスクの bool 値の意味を説明。",
+    "left": "import torch\n\ndef causal_mask(num_queries, num_keys, device):\n    offset = num_keys - num_queries\n    query_pos = torch.arange(num_queries, device=device) + offset\n    key_pos = torch.arange(num_keys, device=device)\n    return query_pos[:, None] >= key_pos[None, :]\n",
+    "right": "import torch\n\ndef causal_mask(num_queries, num_keys, device):\n    \"\"\"因果アテンションで参照できるキー位置を True にする。\"\"\"\n    offset = num_keys - num_queries\n    # 末尾のクエリを KV キャッシュ全体の位置に合わせる。\n    query_pos = torch.arange(num_queries, device=device) + offset\n    key_pos = torch.arange(num_keys, device=device)\n    return query_pos[:, None] >= key_pos[None, :]\n"
+  },
+  {
+    "id": "rmsnorm-comment",
+    "category": "comment_only",
+    "description": "RMSNorm の精度と型変換を説明。",
+    "left": "def rms_norm(hidden, weight, eps):\n    states = hidden.float()\n    rms_inv = (states.square().mean(dim=-1, keepdim=True) + eps).rsqrt()\n    return (states * rms_inv).to(hidden.dtype) * weight\n",
+    "right": "def rms_norm(hidden, weight, eps):\n    \"\"\"最後の次元を RMS で正規化して重みを掛ける。\"\"\"\n    # 二乗と平均を FP32 で計算し、正規化後に入力の型へ戻す。\n    states = hidden.float()\n    rms_inv = (states.square().mean(dim=-1, keepdim=True) + eps).rsqrt()\n    return (states * rms_inv).to(hidden.dtype) * weight\n"
+  },
+  {
+    "id": "repeat-penalty-comment",
+    "category": "comment_only",
+    "description": "反復ペナルティの符号ごとの補正を説明。",
+    "left": "import torch\n\ndef penalize_repeats(logits, seen_ids, penalty):\n    picked = logits.gather(-1, seen_ids)\n    adjusted = torch.where(picked < 0, picked * penalty, picked / penalty)\n    return logits.scatter(-1, seen_ids, adjusted)\n",
+    "right": "import torch\n\ndef penalize_repeats(logits, seen_ids, penalty):\n    \"\"\"既出トークンのロジットを下げたテンソルを返す。\"\"\"\n    picked = logits.gather(-1, seen_ids)\n    # 負のロジットは乗算、非負のロジットは除算で下げる。\n    adjusted = torch.where(picked < 0, picked * penalty, picked / penalty)\n    return logits.scatter(-1, seen_ids, adjusted)\n"
+  },
+  {
+    "id": "decoder-lengths-impl",
+    "category": "same_algo_diff_impl",
+    "description": "各デコード系列の長さをループと内包表記で取得。",
+    "left": "def decode_lengths(token_batches):\n    lengths = []\n    for sequence in token_batches:\n        lengths.append(len(sequence))\n    return lengths\n",
+    "right": "def decode_lengths(token_batches):\n    return [len(sequence) for sequence in token_batches]\n"
+  },
+  {
+    "id": "first-eos-impl",
+    "category": "same_algo_diff_impl",
+    "description": "左から最初の EOS を、条件付きループとジェネレータで線形探索。",
+    "left": "def find_eos(token_ids, eos_id):\n    for index, token in enumerate(token_ids):\n        if token == eos_id:\n            return index\n    return len(token_ids)\n",
+    "right": "def find_eos(token_ids, eos_id):\n    matches = (index for index, token in enumerate(token_ids) if token == eos_id)\n    return next(matches, len(token_ids))\n"
+  },
+  {
+    "id": "position-ids-impl",
+    "category": "same_algo_diff_impl",
+    "description": "左パディングを除く累積位置を、ループと itertools で作成。マスクは 0 または 1。",
+    "left": "def position_ids(attention_mask):\n    positions = []\n    seen = 0\n    for is_token in attention_mask:\n        seen += is_token\n        positions.append(seen - 1 if is_token else 0)\n    return positions\n",
+    "right": "from itertools import accumulate\n\ndef position_ids(attention_mask):\n    prefix_lengths = accumulate(attention_mask)\n    return [total - 1 if valid else 0 for total, valid in zip(prefix_lengths, attention_mask)]\n"
+  },
+  {
+    "id": "prefix-block-impl",
+    "category": "same_algo_diff_impl",
+    "description": "先頭から一致するキャッシュブロック数を再帰と反復で取得。入力は小規模なリスト。",
+    "left": "def shared_blocks(left_blocks, right_blocks):\n    limit = min(len(left_blocks), len(right_blocks))\n\n    def count(index):\n        if index == limit or left_blocks[index] != right_blocks[index]:\n            return index\n        return count(index + 1)\n\n    return count(0)\n",
+    "right": "def shared_blocks(left_blocks, right_blocks):\n    for index, (left, right) in enumerate(zip(left_blocks, right_blocks)):\n        if left != right:\n            return index\n    return min(len(left_blocks), len(right_blocks))\n"
+  },
+  {
+    "id": "kv-preallocate-opt",
+    "category": "optimized_version",
+    "description": "同じステップ列を KV に格納。毎ステップの cat を容量確保とスライスコピーに変更。",
+    "left": "import torch\n\ndef collect_kv(kv_steps):\n    cache = kv_steps[0].clone()\n    for step in kv_steps[1:]:\n        cache = torch.cat((cache, step), dim=-2)\n    return cache\n",
+    "right": "def collect_kv(kv_steps):\n    first = kv_steps[0]\n    capacity = sum(step.shape[-2] for step in kv_steps)\n    cache = first.new_empty(*first.shape[:-2], capacity, first.shape[-1])\n    offset = 0\n    for step in kv_steps:\n        end = offset + step.shape[-2]\n        cache[..., offset:end, :].copy_(step)\n        offset = end\n    return cache\n"
+  },
+  {
+    "id": "temperature-inplace-opt",
+    "category": "optimized_version",
+    "description": "呼び出し側が破棄できるロジットを使い、除算結果の新規確保を省略。",
+    "left": "def scale_temperature(logits, temperature):\n    return logits / max(temperature, 1e-5)\n",
+    "right": "def scale_temperature(logits, temperature):\n    return logits.div_(max(temperature, 1e-5))\n"
+  },
+  {
+    "id": "project-batch-opt",
+    "category": "optimized_version",
+    "description": "出力射影を系列ごとの行列積からバッチ全体の行列積に変更。",
+    "left": "import torch\n\ndef output_projection(hidden, weight):\n    per_sequence = [sequence @ weight.T for sequence in hidden]\n    return torch.stack(per_sequence, dim=0)\n",
+    "right": "def output_projection(hidden, weight):\n    batch, length, width = hidden.shape\n    projected = hidden.reshape(batch * length, width) @ weight.T\n    return projected.reshape(batch, length, weight.shape[0])\n"
+  },
+  {
+    "id": "finished-mask-opt",
+    "category": "optimized_version",
+    "description": "完了系列の強制 EOS を Python ループからテンソル一括代入に変更。",
+    "left": "def force_eos(logits, finished, eos_id):\n    updated = logits.clone()\n    for batch_index, done in enumerate(finished):\n        if done:\n            updated[batch_index].fill_(float(\"-inf\"))\n            updated[batch_index, eos_id] = 0\n    return updated\n",
+    "right": "def force_eos(logits, finished, eos_id):\n    updated = logits.clone()\n    updated[finished] = float(\"-inf\")\n    updated[finished, eos_id] = 0\n    return updated\n"
+  },
+  {
+    "id": "greedy-vs-topk",
+    "category": "different_algo",
+    "description": "次トークンを貪欲に選ぶ方式と top-k から確率的に選ぶ方式。",
+    "left": "def next_token(logits, k):\n    return logits.argmax(dim=-1)\n",
+    "right": "import torch\n\ndef next_token(logits, k):\n    top_logits, top_ids = logits.topk(k, dim=-1)\n    probabilities = torch.softmax(top_logits, dim=-1)\n    sample = torch.multinomial(probabilities, num_samples=1)\n    return top_ids.gather(-1, sample).squeeze(-1)\n"
+  },
+  {
+    "id": "length-bucket-lookup",
+    "category": "different_algo",
+    "description": "ソート済み長さ境界を線形探索と二分探索で検索。",
+    "left": "def bucket_index(boundaries, length):\n    for index, max_length in enumerate(boundaries):\n        if length <= max_length:\n            return index\n    return len(boundaries)\n",
+    "right": "from bisect import bisect_left\n\ndef bucket_index(boundaries, length):\n    return bisect_left(boundaries, length)\n"
+  },
+  {
+    "id": "top-score-ranking",
+    "category": "different_algo",
+    "description": "全文ソートと固定サイズのヒープで top-k 候補位置を取得。",
+    "left": "def rank_candidates(scores, k):\n    indexed = enumerate(scores)\n    ordered = sorted(indexed, key=lambda item: (-item[1], item[0]))\n    return [index for index, _ in ordered[:k]]\n",
+    "right": "import heapq\n\ndef rank_candidates(scores, k):\n    heap = []\n    for index, score in enumerate(scores):\n        candidate = (score, -index)\n        if len(heap) < k:\n            heapq.heappush(heap, candidate)\n        elif k > 0 and candidate > heap[0]:\n            heapq.heapreplace(heap, candidate)\n    return [-index for _, index in sorted(heap, reverse=True)]\n"
+  },
+  {
+    "id": "symmetric-vs-asymmetric-quantization",
+    "category": "different_algo",
+    "description": "推論前の量子化で対称 int8 とゼロ点付き uint8 を比較。",
+    "left": "import torch\n\ndef quantize_weights(weights):\n    scale = weights.abs().amax(dim=-1, keepdim=True).clamp_min(1e-8) / 127\n    integers = (weights / scale).round().clamp(-127, 127)\n    return integers.to(torch.int8), scale, 0\n",
+    "right": "import torch\n\ndef quantize_weights(weights):\n    lo = weights.amin(dim=-1, keepdim=True).clamp_max(0)\n    hi = weights.amax(dim=-1, keepdim=True).clamp_min(0)\n    scale = (hi - lo).clamp_min(1e-8) / 255\n    zero_point = (-lo / scale).round().clamp(0, 255)\n    integers = ((weights / scale).round() + zero_point).clamp(0, 255)\n    return integers.to(torch.uint8), scale, zero_point\n"
+  }
+]

@@ -1,0 +1,22 @@
+model=nomic-ai/CodeRankEmbed
+port=18081
+threads=4
+CUDA_VISIBLE_DEVICES=""
+model_dir=auto (venv snapshot or Hugging Face Hub)
+INFO:     Started server process [768194]
+INFO:     Waiting for application startup.
+<All keys matched successfully>
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18081 (Press CTRL+C to quit)
+INFO:     127.0.0.1:50334 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50338 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50338 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50338 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50338 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50338 - "POST /v1/embeddings HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:50338 - "POST /v1/embeddings HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50338 - "POST /v1/embeddings HTTP/1.1" 404 Not Found
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [768194]

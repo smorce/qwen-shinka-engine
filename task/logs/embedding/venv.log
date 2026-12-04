@@ -1,0 +1,3 @@
+Using CPython 3.12.3 interpreter at: /usr/bin/python3.12
+Creating virtual environment at: task/embedding/.venv
+Activate with: source task/embedding/.venv/bin/activate
