@@ -1,0 +1,1 @@
+{"loggedIn": true, "authMethod": "claude.ai", "apiProvider": "firstParty", "subscriptionType": "pro", "planTier": "pro", "omitted_keys": ["analyticsDisabled", "configDirectory", "consoleProfileSignInOffered", "email", "loginExpiresAt", "orgId", "orgName", "projectsDirectory", "storedClaudeAiLogin", "storedLoginOrganizationUuid"]}

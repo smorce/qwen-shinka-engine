@@ -1,0 +1,15 @@
+{
+  "generation": 1,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "taylor_horner_sin_approximation",
+  "patch_description": "Replace the trivial `return x` with a high-order Taylor series for sin(x) evaluated via Horner's method. The series sin(x) = x - x\u00b3/3! + x\u2075/5! - ... is rewritten as sin(x) = x * P(x\u00b2) where P(u) is evaluated inside-out using Horner's form with 11 terms (up to x\u00b2\u00b9). This gives essentially machine-precision accuracy on [-\u03c0, \u03c0], since the first neglected term x\u00b2\u00b3/23! is negligibly small even at x = \u03c0. No imports needed \u2014 pure arithmetic only.",
+  "error_msg": null,
+  "timestamp": "2026-12-04T12:00:00.524717",
+  "llm_cost": 0.164133,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/logs/embedding_shinka/sine/runs/20261204T025852Z/results/gen_1/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

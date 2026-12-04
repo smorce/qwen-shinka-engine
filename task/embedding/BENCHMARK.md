@@ -64,7 +64,7 @@
 
 ## 再現手順
 
-リポジトリルートで実行する。モデルは `.venv/model-snapshots/<モデル名>/<リビジョン>` に置いた場合はそこから、なければ指定リビジョンを Hugging Face Hub から取得してロードする。別のローカルスナップショットのルートは `EMBEDDING_MODEL_DIR` で指定できる。
+リポジトリルートで実行する。モデルは `.venv/model-snapshots/<モデル名>/<リビジョン>` に置いた場合はそこから、なければ指定リビジョンを Hugging Face Hub から取得してロードする。別のローカルスナップショットのルートは `EMBEDDING_MODEL_DIR` で指定できる。Hub から取得する際は認証情報を送らない（`run_server.sh` と `server.py` が `HF_TOKEN`・`HUGGING_FACE_HUB_TOKEN` を外し、`HF_HUB_DISABLE_IMPLICIT_TOKEN=1` を設定し、保存済みトークンのない専用 `HF_HOME=task/embedding/.venv/hf-home`（`EMBEDDING_HF_HOME` で変更可）を使う）。
 
 ```bash
 /home/smorce/.local/bin/uv venv --python 3.12 task/embedding/.venv

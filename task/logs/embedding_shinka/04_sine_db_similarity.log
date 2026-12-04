@@ -1,0 +1,20 @@
+# 04 最小 sine_approx_headless 連携（headless/claude, 2 世代）の結果 DB に保存された埋め込みと Shinka の類似度計算の確認
+# 連携本体の生ログ: sine/run_stdout_stderr.log（設定: sine/config.yaml, 実行: sine/run.sh）
+# cwd: /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4
+
+$ sqlite3 -readonly task/logs/embedding_shinka/sine/results/programs.sqlite "SELECT generation, id, correct, combined_score, length(embedding) FROM programs ORDER BY generation"
+# time: 2026-12-04T11:49:08+09:00
+0|7593afd1-fe28-459f-a6d8-b8ebb208bf27|1|0.104520662437038|16973
+1|97f35af4-b19d-4d74-a81c-e03b1a4bcbdc|1|0.99999999999993|16984
+EXIT=0
+
+$ PYTHON_DOTENV_DISABLED=1 shinka/.venv/bin/python task/embedding/shinka_db_similarity.py --db task/logs/embedding_shinka/sine/results/programs.sqlite --out task/logs/embedding_shinka/sine_db_similarity.json
+# time: 2026-12-04T11:49:08+09:00
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+[db] gen=0 id=7593afd1-fe28-459f-a6d8-b8ebb208bf27 island=0 correct=1 score=0.1045206624370383 embedding_dim=768 l2_norm=1.000000
+[db] gen=1 id=97f35af4-b19d-4d74-a81c-e03b1a4bcbdc island=0 correct=1 score=0.9999999999999303 embedding_dim=768 l2_norm=1.000000
+[sim] child gen=1 vs parent gen=0: cosine=0.87189 db.compute_similarity=['0.87189', '1.00000'] get_closest_k_neighbors=['0.87189'] stored_vs_fresh=1.000000 two_stage=keep
+RESULT: OK
+EXIT=0
+

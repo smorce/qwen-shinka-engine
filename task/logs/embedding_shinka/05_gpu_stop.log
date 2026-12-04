@@ -1,0 +1,44 @@
+# 05 テスト後の /health・nvidia-smi（サーバ PID の VRAM）とサーバ停止
+# cwd: /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4
+
+$ curl -sS -w "\nHTTP %{http_code}\n" http://localhost:18080/health
+# time: 2026-12-04T11:49:18+09:00
+{"status":"ok","model":"nomic-ai/CodeRankEmbed","revision":"3c4b60807d71f79b43f3c4363786d9493691f8b1","source":"/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/embedding/.venv/model-snapshots/CodeRankEmbed/3c4b60807d71f79b43f3c4363786d9493691f8b1","device":"cpu","cuda_visible_devices":"","torch_version":"2.7.1+cpu","torch_cuda_build":null,"torch_cuda_initialized":false,"dtype":"torch.float32","threads":4,"dimensions":768,"max_seq_length":8192,"document_prefix":"","pid":934989}
+HTTP 200
+EXIT=0
+
+$ read pid _ < task/embedding/.venv/server-18080.pid; echo "server PID=$pid"; /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv; /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,used_gpu_memory --format=csv,noheader | grep -w "^$pid" && echo "server PID $pid FOUND on GPU" || echo "server PID $pid: no GPU compute process row (VRAM 0 MiB)"
+# time: 2026-12-04T11:49:18+09:00
+server PID=934989
+pid, process_name, used_gpu_memory [MiB]
+server PID 934989: no GPU compute process row (VRAM 0 MiB)
+EXIT=0
+
+$ read pid _ < task/embedding/.venv/server-18080.pid; ls -l /proc/$pid/fd 2>/dev/null | grep -c -E "nvidia|/dev/dxg" || true
+# time: 2026-12-04T11:49:19+09:00
+0
+EXIT=0
+
+$ task/embedding/run_server.sh stop
+# time: 2026-12-04T11:49:19+09:00
+Server stopped on port 18080.
+EXIT=0
+
+$ task/embedding/run_server.sh status; echo "status exit=$? (1 = not running)"
+# time: 2026-12-04T11:49:19+09:00
+No server running on port 18080.
+status exit=1 (1 = not running)
+EXIT=0
+
+$ curl -sS -o /dev/null -w "%{http_code}\n" http://localhost:18080/health; echo "curl exit=$? (7 = connection refused, server stopped)"
+# time: 2026-12-04T11:49:19+09:00
+curl: (7) Failed to connect to localhost port 18080 after 0 ms: Couldn't connect to server
+000
+curl exit=7 (7 = connection refused, server stopped)
+EXIT=0
+
+$ /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv
+# time: 2026-12-04T11:49:19+09:00
+pid, process_name, used_gpu_memory [MiB]
+EXIT=0
+

@@ -6,6 +6,11 @@ import sys
 
 # PyTorch やモデルのコードを読み込む前に、GPU を不可視にする。
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
+# Hugging Face Hub へ認証情報を送らない（環境変数のトークンも保存済みトークンも使わない）。
+# huggingface_hub の import 前に設定する必要がある。
+for _name in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"):
+    os.environ.pop(_name, None)
+os.environ["HF_HUB_DISABLE_IMPLICIT_TOKEN"] = "1"
 
 import threading
 from contextlib import asynccontextmanager
@@ -17,6 +22,7 @@ import torch
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
+from huggingface_hub.utils import build_hf_headers
 from sentence_transformers import SentenceTransformer
 
 NOMIC = "nomic-ai/CodeRankEmbed"
@@ -92,6 +98,10 @@ def create_app(model_id: str, threads: int, model_dir: Path | None) -> FastAPI:
             "max_seq_length": encoder.max_seq_length,
             "document_prefix": encoder.prompts.get(PROMPTS[model_id]["document"], ""),
             "pid": os.getpid(),
+            "hf_home": os.environ.get("HF_HOME", ""),
+            "hf_hub_disable_implicit_token": os.environ["HF_HUB_DISABLE_IMPLICIT_TOKEN"],
+            # 認証ヘッダが付かないこと（値は出さず有無のみ）。
+            "hf_auth_header_sent": "authorization" in {k.lower() for k in build_hf_headers()},
         }
         yield
 

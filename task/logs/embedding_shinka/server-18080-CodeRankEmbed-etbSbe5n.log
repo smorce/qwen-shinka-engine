@@ -1,0 +1,52 @@
+model=nomic-ai/CodeRankEmbed
+port=18080
+threads=4
+CUDA_VISIBLE_DEVICES=""
+model_dir=auto (venv snapshot or Hugging Face Hub)
+INFO:     Started server process [934989]
+INFO:     Waiting for application startup.
+<All keys matched successfully>
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18080 (Press CTRL+C to quit)
+INFO:     127.0.0.1:44614 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44620 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44622 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48190 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48194 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48202 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47712 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47728 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47750 - "POST /v1/embeddings HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:47760 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47736 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39334 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60786 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60800 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53566 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47180 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47180 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43888 - "GET /health HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [934989]

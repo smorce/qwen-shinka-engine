@@ -1,0 +1,100 @@
+# 03 Shinka の local/<model>@http://localhost:<port>/v1 経由で埋め込み取得・類似度計算・送信 model 値の一致確認
+# cwd: /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4
+
+$ env | grep -E "API_KEY|_KEY=|TOKEN=" | sed "s/=.*/=<set>/" || echo "no API key / token variables set"
+# time: 2026-12-04T11:46:20+09:00
+CLAUDE_CODE_MESSAGING_TOKEN=<set>
+EXIT=0
+
+$ grep -n "_LOCAL_MODEL_PATTERN = \|api_model_name = local_match" shinka/shinka/local_openai_config.py; grep -n "provider == \"local_openai\"" -A5 shinka/shinka/embed/client.py | head -7; grep -n "self.client.embeddings.create" -A2 shinka/shinka/embed/embedding.py; grep -n "payload.model != model_id" -A1 task/embedding/server.py
+# time: 2026-12-04T11:46:20+09:00
+9:_LOCAL_MODEL_PATTERN = re.compile(r"^local/(?P<model>[^@]+)@(?P<url>https?://.+)$")
+30:    api_model_name = local_match.group("model")
+106:    elif provider == "local_openai":
+107-        client = openai.OpenAI(
+108-            api_key=resolve_local_openai_api_key(resolved.api_key_env_name),
+109-            base_url=resolved.base_url,
+110-            timeout=TIMEOUT,
+111-        )
+--
+230:            response = self.client.embeddings.create(
+231-                model=self.model, input=code, encoding_format="float"
+232-            )
+113:        if payload.model != model_id:
+114-            raise HTTPException(status_code=404, detail=f"Model is not loaded: {payload.model}")
+EXIT=0
+
+$ shinka/.venv/bin/python task/embedding/shinka_check.py --out task/logs/embedding_shinka/shinka_check.json
+# time: 2026-12-04T11:46:20+09:00
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+[1] resolved: {"provider": "local_openai", "api_model_name": "nomic-ai/CodeRankEmbed", "base_url": "http://localhost:18080/v1", "api_key_env_name": null}
+[1] /health: 200 {"status": "ok", "model": "nomic-ai/CodeRankEmbed", "revision": "3c4b60807d71f79b43f3c4363786d9493691f8b1", "source": "/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/embedding/.venv/model-snapshots/CodeRankEmbed/3c4b60807d71f79b43f3c4363786d9493691f8b1", "device": "cpu", "cuda_visible_devices": "", "torch_version": "2.7.1+cpu", "torch_cuda_build": null, "torch_cuda_initialized": false, "dtype": "torch.float32", "threads": 4, "dimensions": 768, "max_seq_length": 8192, "document_prefix": "", "pid": 934989}
+[1] /v1/models: 200 {"object": "list", "data": [{"object": "model", "id": "nomic-ai/CodeRankEmbed", "created": 1730663220, "owned_by": "nomic-ai"}]}
+[4] EmbeddingClient.get_embedding: dim=768 l2_norm=1.000000 cost=0.0 ms=34.2 head=[0.014327888377010822, -0.07116061449050903, -0.004406909924000502, -0.030675562098622322, -0.010696074925363064]
+Traceback (most recent call last):
+  File "/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/embedding/shinka_check.py", line 191, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/embedding/shinka_check.py", line 110, in main
+    sent_model = SENT[-1]["model"]
+                 ~~~~^^^^
+IndexError: list index out of range
+EXIT=1
+
+# 上の 1 回目は送信記録用フックを httpx.Client に掛けたが、openai SDK の HTTP クライアントが httpx 派生実装 (SyncHttpxClientWrapper) のため記録されず IndexError。フック先を openai._base_client.SyncHttpxClientWrapper/AsyncHttpxClientWrapper に修正して再実行。
+$ shinka/.venv/bin/python task/embedding/shinka_check.py --out task/logs/embedding_shinka/shinka_check.json
+# time: 2026-12-04T11:46:39+09:00
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+[1] resolved: {"provider": "local_openai", "api_model_name": "nomic-ai/CodeRankEmbed", "base_url": "http://localhost:18080/v1", "api_key_env_name": null}
+[1] /health: 200 {"status": "ok", "model": "nomic-ai/CodeRankEmbed", "revision": "3c4b60807d71f79b43f3c4363786d9493691f8b1", "source": "/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/embedding/.venv/model-snapshots/CodeRankEmbed/3c4b60807d71f79b43f3c4363786d9493691f8b1", "device": "cpu", "cuda_visible_devices": "", "torch_version": "2.7.1+cpu", "torch_cuda_build": null, "torch_cuda_initialized": false, "dtype": "torch.float32", "threads": 4, "dimensions": 768, "max_seq_length": 8192, "document_prefix": "", "pid": 934989}
+[1] /v1/models: 200 {"object": "list", "data": [{"object": "model", "id": "nomic-ai/CodeRankEmbed", "created": 1730663220, "owned_by": "nomic-ai"}]}
+[4] EmbeddingClient.get_embedding: dim=768 l2_norm=1.000000 cost=0.0 ms=27.6 head=[0.014327888377010822, -0.07116061449050903, -0.004406909924000502, -0.030675562098622322, -0.010696074925363064]
+[2] sent model='nomic-ai/CodeRankEmbed' server model_id='nomic-ai/CodeRankEmbed' match=True (server.py: payload.model != model_id -> 404)
+[3] mismatch probe model='CodeRankEmbed' -> HTTP 404 {"detail":"Model is not loaded: CodeRankEmbed"}
+[4] AsyncEmbeddingClient via get_code_embedding_async: dim=768 cost=0.0 sent_model='nomic-ai/CodeRankEmbed'
+[5] id | category | cosine(shinka) | cosine(benchmark) | >0.99 | two-stage
+    kv-window-rename             rename_only          0.71372 0.71372 False below_threshold
+    temperature-rename           rename_only          0.66839 0.66839 False below_threshold
+    eos-rename                   rename_only          0.77509 0.77509 False below_threshold
+    gqa-rename                   rename_only          0.70316 0.70316 False below_threshold
+    softmax-comment              comment_only         0.91570 0.91570 False matching_structure
+    causal-mask-comment          comment_only         0.89366 0.89366 False matching_structure
+    rmsnorm-comment              comment_only         0.91967 0.91967 False matching_structure
+    repeat-penalty-comment       comment_only         0.89519 0.89519 False matching_structure
+    decoder-lengths-impl         same_algo_diff_impl  0.98505 0.98505 False keep
+    first-eos-impl               same_algo_diff_impl  0.94104 0.94104 False keep
+    position-ids-impl            same_algo_diff_impl  0.82169 0.82169 False keep
+    prefix-block-impl            same_algo_diff_impl  0.92555 0.92555 False keep
+    kv-preallocate-opt           optimized_version    0.88148 0.88148 False keep
+    temperature-inplace-opt      optimized_version    0.97587 0.97587 False keep
+    project-batch-opt            optimized_version    0.80243 0.80243 False keep
+    finished-mask-opt            optimized_version    0.93179 0.93179 False keep
+    greedy-vs-topk               different_algo       0.80097 0.80097 False keep
+    length-bucket-lookup         different_algo       0.83192 0.83192 False keep
+    top-score-ranking            different_algo       0.87270 0.87270 False keep
+    symmetric-vs-asymmetric-quantization different_algo       0.91354 0.91354 False keep
+[6] summary: {"n_pairs": 20, "max_abs_diff_vs_benchmark": 0.0, "positive_range": [0.66839, 0.91967], "negative_range": [0.80097, 0.98505], "shinka_default_0_99": {"tp": 0, "fn": 8, "fp": 0, "tn": 12}, "two_stage_0_7880": {"tp": 8, "fn": 0, "fp": 0, "tn": 12}, "embedding_requests_sent": 22, "distinct_sent_models": ["nomic-ai/CodeRankEmbed"]}
+RESULT: OK
+EXIT=0
+
