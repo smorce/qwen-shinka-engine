@@ -1,0 +1,901 @@
+{
+  "engine": "hf_transformers",
+  "model": "Qwen/Qwen3.5-0.8B",
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "model_loaded_commit": "2fc06364715b967f1860aea9cf38778875588b17",
+  "model_class": "Qwen3_5ForCausalLM",
+  "model_params": 752393024,
+  "context_lengths": [
+    512,
+    4096,
+    32768
+  ],
+  "config": {
+    "dtype": "bfloat16",
+    "batch_size": 1,
+    "do_sample": false,
+    "max_new_tokens": 128,
+    "ignore_eos": "generation_config.eos_token_id=None (EOS stop criterion removed; EOS logits untouched)",
+    "eos_token_ids": [
+      248044,
+      248046
+    ],
+    "eos_selectable_check": {
+      "prompt": "<|im_start|>user\nWhat is 2+2? Reply with just the number.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "max_new_tokens": 32,
+      "generated_tokens": 32,
+      "generated_ids": [
+        19,
+        248046,
+        198,
+        248044,
+        248045,
+        74455,
+        198,
+        248068,
+        271,
+        248069,
+        271,
+        19,
+        248046,
+        198,
+        248044,
+        248045,
+        21134,
+        248046,
+        198,
+        248045,
+        74455,
+        198,
+        248068,
+        271,
+        248069,
+        271,
+        19,
+        248046,
+        198,
+        248044,
+        248045,
+        21134
+      ],
+      "generated_text": "4<|im_end|>\n<|endoftext|><|im_start|>assistant\n<think>\n\n</think>\n\n4<|im_end|>\n<|endoftext|><|im_start|> Answer<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n4<|im_end|>\n<|endoftext|><|im_start|> Answer",
+      "greedy_matches_raw_logit_argmax_all_steps": true,
+      "greedy_matches_processed_score_argmax_all_steps": true,
+      "eos_steps": [
+        1,
+        3,
+        12,
+        14,
+        17,
+        27,
+        29
+      ],
+      "eos_steps_where_eos_was_raw_logit_max": [
+        1,
+        3,
+        12,
+        14,
+        17,
+        27,
+        29
+      ],
+      "tokens_after_first_eos": 30
+    },
+    "warmup": 2,
+    "trials": 5,
+    "attn_implementation": "sdpa",
+    "use_kernels": false,
+    "USE_HUB_KERNELS": "NO",
+    "linear_attention_trace": {
+      "method": "sys.setprofile during an untimed 4-token generate (prefill + decode paths)",
+      "called_functions": [
+        {
+          "qualname": "Qwen3_5GatedDeltaNet.forward",
+          "file": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py",
+          "calls": 72
+        },
+        {
+          "qualname": "Qwen3_5RMSNormGated.forward",
+          "file": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py",
+          "calls": 72
+        },
+        {
+          "qualname": "causal_conv1d_fn",
+          "file": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py",
+          "calls": 18
+        },
+        {
+          "qualname": "causal_conv1d_forward",
+          "file": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py",
+          "calls": 72
+        },
+        {
+          "qualname": "causal_conv1d_update",
+          "file": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py",
+          "calls": 54
+        },
+        {
+          "qualname": "torch_chunk_gated_delta_rule",
+          "file": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py",
+          "calls": 18
+        },
+        {
+          "qualname": "torch_chunk_gated_delta_rule.<locals>.<genexpr>",
+          "file": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py",
+          "calls": 126
+        },
+        {
+          "qualname": "torch_recurrent_gated_delta_rule",
+          "file": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py",
+          "calls": 54
+        }
+      ],
+      "installed_packages": {
+        "fla": false,
+        "causal_conv1d": false,
+        "kernels": true
+      }
+    }
+  },
+  "env": {
+    "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "executable": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/bin/python",
+    "git_commit": "b7010872ff6dfeb45a941991fdbd4f624130e54a",
+    "nvidia_smi_driver": "name, driver_version, memory.total [MiB], memory.used [MiB]\nNVIDIA GeForce RTX 4090, 528.24, 24564 MiB, 8636 MiB\n",
+    "hf_env": {
+      "HF_TOKEN": "<unset>",
+      "HUGGING_FACE_HUB_TOKEN": "<unset>",
+      "HF_TOKEN_PATH": "<unset>",
+      "HF_HUB_CACHE": "<unset>",
+      "HUGGINGFACE_HUB_CACHE": "<unset>",
+      "TRANSFORMERS_CACHE": "<unset>",
+      "HF_MODULES_CACHE": "<unset>",
+      "HF_HUB_DISABLE_IMPLICIT_TOKEN": "1",
+      "HF_HOME": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/hf-home",
+      "HF_HOME/token": "absent"
+    },
+    "torch": "2.7.1+cu118",
+    "torch_cuda": "11.8",
+    "transformers": "5.26.0",
+    "gpu": "NVIDIA GeForce RTX 4090"
+  },
+  "results": {
+    "512": {
+      "ttft_ms": {
+        "median": 54.28794107865542,
+        "iqr": 1.8785858992487192,
+        "q1": 52.42898699361831,
+        "q3": 54.30757289286703,
+        "mean": 53.39538699481636,
+        "std": 3.051112009251645,
+        "min": 48.83356892969459,
+        "max": 57.11886507924646,
+        "samples": [
+          57.11886507924646,
+          52.42898699361831,
+          54.30757289286703,
+          54.28794107865542,
+          48.83356892969459
+        ]
+      },
+      "prefill_tok_s": {
+        "median": 9431.192081095609,
+        "iqr": 337.80739984660795,
+        "q1": 9427.78277000201,
+        "q3": 9765.590169848618,
+        "mean": 9614.58392240206,
+        "std": 563.8727054496744,
+        "min": 8963.763535736458,
+        "max": 10484.591055327606,
+        "samples": [
+          8963.763535736458,
+          9765.590169848618,
+          9427.78277000201,
+          9431.192081095609,
+          10484.591055327606
+        ]
+      },
+      "decode_tok_s": {
+        "median": 39.36087089734994,
+        "iqr": 1.1700669399691819,
+        "q1": 38.28232476729077,
+        "q3": 39.45239170725995,
+        "mean": 37.88127232897686,
+        "std": 2.9312311503474713,
+        "min": 32.72081047049896,
+        "max": 39.58996380248471,
+        "samples": [
+          38.28232476729077,
+          39.36087089734994,
+          32.72081047049896,
+          39.58996380248471,
+          39.45239170725995
+        ]
+      },
+      "total_ms": {
+        "median": 3278.9836110314354,
+        "iqr": 106.67344508692622,
+        "q1": 3267.90330093354,
+        "q3": 3374.576746020466,
+        "mean": 3423.8529671914876,
+        "std": 289.73766948000974,
+        "min": 3262.17165205162,
+        "max": 3935.629525920376,
+        "samples": [
+          3374.576746020466,
+          3278.9836110314354,
+          3935.629525920376,
+          3262.17165205162,
+          3267.90330093354
+        ]
+      },
+      "prompt_tokens": 512,
+      "generated_tokens": 128,
+      "trials": [
+        {
+          "ttft_ms": 57.11886507924646,
+          "total_ms": 3374.576746020466,
+          "prefill_tok_s": 8963.763535736458,
+          "decode_tok_s": 38.28232476729077,
+          "prompt_tokens": 512,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 52.42898699361831,
+          "total_ms": 3278.9836110314354,
+          "prefill_tok_s": 9765.590169848618,
+          "decode_tok_s": 39.36087089734994,
+          "prompt_tokens": 512,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 54.30757289286703,
+          "total_ms": 3935.629525920376,
+          "prefill_tok_s": 9427.78277000201,
+          "decode_tok_s": 32.72081047049896,
+          "prompt_tokens": 512,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 54.28794107865542,
+          "total_ms": 3262.17165205162,
+          "prefill_tok_s": 9431.192081095609,
+          "decode_tok_s": 39.58996380248471,
+          "prompt_tokens": 512,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 48.83356892969459,
+          "total_ms": 3267.90330093354,
+          "prefill_tok_s": 10484.591055327606,
+          "decode_tok_s": 39.45239170725995,
+          "prompt_tokens": 512,
+          "generated_tokens": 128
+        }
+      ],
+      "vram_peak_scope": "measured trials only (reset_peak_memory_stats after warmup + synchronize)",
+      "vram_peak_allocated_mib": 1526.26806640625,
+      "vram_peak_reserved_mib": 1548.0,
+      "eos_tokens_in_output_trial0": 1,
+      "outputs_identical_across_trials": true,
+      "output_text_trial0": "\n\n<think>\n\n</think>\n\nThe station measures water level, temperature, and flow rate every ten minutes. Data quality is controlled by a quality flag: a zero flag indicates a trusted reading, a one flag indicates an interpolated reading from neighbors, and a two flag indicates a sensor fault. Engineers inspect the station monthly to verify readings against a manual staff gauge, and the system automatically detects and corrects data gaps, spikes, and drifts before publishing the results.<|endoftext|><|im_start|> Answer\n\nBased on the provided text, here is a summary of the river station's operation:\n\n**What the station measures:**\nThe station continuously monitors three key parameters:",
+      "prompt_head": "Read the following technical notes carefully. A question follows at the end.\n\nNote on the river station. The northern ri",
+      "nvidia_smi_compute_apps_during": [
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:10:40+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:10:42+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:10:43+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:10:44+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:10:45+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:10:47+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:10:48+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:10:49+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:10:50+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:10:51+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:10:53+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:10:54+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:10:55+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:10:56+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:10:57+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:10:58+0900"
+        }
+      ],
+      "nvidia_smi_compute_apps_during_summary": {
+        "own_pid": 1208752,
+        "polls": 16,
+        "polls_unavailable": 0,
+        "polls_listing_own_pid": 16,
+        "polls_with_other_compute_apps": 0,
+        "other_compute_apps": []
+      }
+    },
+    "4096": {
+      "ttft_ms": {
+        "median": 205.47011005692184,
+        "iqr": 14.374972088262439,
+        "q1": 191.53783796355128,
+        "q3": 205.91281005181372,
+        "mean": 200.055801612325,
+        "std": 8.734742522631954,
+        "min": 189.59019100293517,
+        "max": 207.76805898640305,
+        "samples": [
+          207.76805898640305,
+          205.91281005181372,
+          205.47011005692184,
+          189.59019100293517,
+          191.53783796355128
+        ]
+      },
+      "prefill_tok_s": {
+        "median": 19934.772988953362,
+        "iqr": 1492.89413476572,
+        "q1": 19891.91444169659,
+        "q3": 21384.80857646231,
+        "mean": 20506.056073250853,
+        "std": 909.5598141261828,
+        "min": 19714.291118578793,
+        "max": 21604.493240563206,
+        "samples": [
+          19714.291118578793,
+          19891.91444169659,
+          19934.772988953362,
+          21604.493240563206,
+          21384.80857646231
+        ]
+      },
+      "decode_tok_s": {
+        "median": 38.88821692782082,
+        "iqr": 0.6513083228134064,
+        "q1": 38.73662771482573,
+        "q3": 39.387936037639136,
+        "mean": 39.03815402278521,
+        "std": 0.588752686369251,
+        "min": 38.33215832573726,
+        "max": 39.84583110790309,
+        "samples": [
+          38.33215832573726,
+          38.73662771482573,
+          39.387936037639136,
+          39.84583110790309,
+          38.88821692782082
+        ]
+      },
+      "total_ms": {
+        "median": 3457.3085529264063,
+        "iqr": 54.65593398548663,
+        "q1": 3429.807630018331,
+        "q3": 3484.4635640038177,
+        "mean": 3453.8735067937523,
+        "std": 54.65766381468028,
+        "min": 3376.8746940186247,
+        "max": 3520.9130930015817,
+        "samples": [
+          3520.9130930015817,
+          3484.4635640038177,
+          3429.807630018331,
+          3376.8746940186247,
+          3457.3085529264063
+        ]
+      },
+      "prompt_tokens": 4096,
+      "generated_tokens": 128,
+      "trials": [
+        {
+          "ttft_ms": 207.76805898640305,
+          "total_ms": 3520.9130930015817,
+          "prefill_tok_s": 19714.291118578793,
+          "decode_tok_s": 38.33215832573726,
+          "prompt_tokens": 4096,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 205.91281005181372,
+          "total_ms": 3484.4635640038177,
+          "prefill_tok_s": 19891.91444169659,
+          "decode_tok_s": 38.73662771482573,
+          "prompt_tokens": 4096,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 205.47011005692184,
+          "total_ms": 3429.807630018331,
+          "prefill_tok_s": 19934.772988953362,
+          "decode_tok_s": 39.387936037639136,
+          "prompt_tokens": 4096,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 189.59019100293517,
+          "total_ms": 3376.8746940186247,
+          "prefill_tok_s": 21604.493240563206,
+          "decode_tok_s": 39.84583110790309,
+          "prompt_tokens": 4096,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 191.53783796355128,
+          "total_ms": 3457.3085529264063,
+          "prefill_tok_s": 21384.80857646231,
+          "decode_tok_s": 38.88821692782082,
+          "prompt_tokens": 4096,
+          "generated_tokens": 128
+        }
+      ],
+      "vram_peak_scope": "measured trials only (reset_peak_memory_stats after warmup + synchronize)",
+      "vram_peak_allocated_mib": 1961.583984375,
+      "vram_peak_reserved_mib": 2058.0,
+      "eos_tokens_in_output_trial0": 1,
+      "outputs_identical_across_trials": true,
+      "output_text_trial0": "\n\n<think>\n\n</think>\n\nThe station measures water level, temperature, and flow rate every ten minutes. Data quality is controlled by a quality flag: a zero flag indicates a trusted reading, a one flag indicates an interpolated reading from neighbors, and a two flag indicates a sensor fault. Engineers inspect the station monthly to verify the data, and the system automatically detects and corrects gaps, spikes, and drifts before publishing the values.<|endoftext|><|im_start|>\n\n<think>\n\n</think>\n\nThe station measures water level, temperature, and flow rate every ten minutes. Data quality is controlled by a quality flag: a zero flag indicates a trusted reading, a one flag",
+      "prompt_head": "Read the following technical notes carefully. A question follows at the end.\n\nNote on the river station. The northern ri",
+      "nvidia_smi_compute_apps_during": [
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:05+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:07+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:08+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:09+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:10+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:11+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:13+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:15+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:17+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:18+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:19+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:21+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:22+0900"
+        }
+      ],
+      "nvidia_smi_compute_apps_during_summary": {
+        "own_pid": 1208752,
+        "polls": 13,
+        "polls_unavailable": 0,
+        "polls_listing_own_pid": 13,
+        "polls_with_other_compute_apps": 0,
+        "other_compute_apps": []
+      }
+    },
+    "32768": {
+      "ttft_ms": {
+        "median": 1959.1745370998979,
+        "iqr": 110.24880781769753,
+        "q1": 1912.6294940942898,
+        "q3": 2022.8783019119874,
+        "mean": 2049.8362724203616,
+        "std": 226.3985133389606,
+        "min": 1908.1910669337958,
+        "max": 2446.3079620618373,
+        "samples": [
+          1959.1745370998979,
+          1912.6294940942898,
+          1908.1910669337958,
+          2446.3079620618373,
+          2022.8783019119874
+        ]
+      },
+      "prefill_tok_s": {
+        "median": 16725.411329868242,
+        "iqr": 933.7341272220765,
+        "q1": 16198.700618335908,
+        "q3": 17132.434745557985,
+        "mean": 16124.74212075744,
+        "std": 1575.6914123772688,
+        "min": 13394.879348053111,
+        "max": 17172.28456197195,
+        "samples": [
+          16725.411329868242,
+          17132.434745557985,
+          17172.28456197195,
+          13394.879348053111,
+          16198.700618335908
+        ]
+      },
+      "decode_tok_s": {
+        "median": 38.26362453353879,
+        "iqr": 1.647996057905651,
+        "q1": 37.56259856701456,
+        "q3": 39.21059462492021,
+        "mean": 38.24192029195936,
+        "std": 1.1723028562757514,
+        "min": 36.663627177891584,
+        "max": 39.50915655643166,
+        "samples": [
+          39.21059462492021,
+          38.26362453353879,
+          39.50915655643166,
+          37.56259856701456,
+          36.663627177891584
+        ]
+      },
+      "total_ms": {
+        "median": 5231.708686100319,
+        "iqr": 288.7067389674485,
+        "q1": 5198.095069034025,
+        "q3": 5486.801808001474,
+        "mean": 5373.314412403852,
+        "std": 288.3591299220868,
+        "min": 5122.6357949199155,
+        "max": 5827.330703963526,
+        "samples": [
+          5198.095069034025,
+          5231.708686100319,
+          5122.6357949199155,
+          5827.330703963526,
+          5486.801808001474
+        ]
+      },
+      "prompt_tokens": 32768,
+      "generated_tokens": 128,
+      "trials": [
+        {
+          "ttft_ms": 1959.1745370998979,
+          "total_ms": 5198.095069034025,
+          "prefill_tok_s": 16725.411329868242,
+          "decode_tok_s": 39.21059462492021,
+          "prompt_tokens": 32768,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 1912.6294940942898,
+          "total_ms": 5231.708686100319,
+          "prefill_tok_s": 17132.434745557985,
+          "decode_tok_s": 38.26362453353879,
+          "prompt_tokens": 32768,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 1908.1910669337958,
+          "total_ms": 5122.6357949199155,
+          "prefill_tok_s": 17172.28456197195,
+          "decode_tok_s": 39.50915655643166,
+          "prompt_tokens": 32768,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 2446.3079620618373,
+          "total_ms": 5827.330703963526,
+          "prefill_tok_s": 13394.879348053111,
+          "decode_tok_s": 37.56259856701456,
+          "prompt_tokens": 32768,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 2022.8783019119874,
+          "total_ms": 5486.801808001474,
+          "prefill_tok_s": 16198.700618335908,
+          "decode_tok_s": 36.663627177891584,
+          "prompt_tokens": 32768,
+          "generated_tokens": 128
+        }
+      ],
+      "vram_peak_scope": "measured trials only (reset_peak_memory_stats after warmup + synchronize)",
+      "vram_peak_allocated_mib": 5452.955078125,
+      "vram_peak_reserved_mib": 6072.0,
+      "eos_tokens_in_output_trial0": 1,
+      "outputs_identical_across_trials": true,
+      "output_text_trial0": "\n\n<think>\n\n</think>\n\nThe station measures water level, temperature, and flow rate every ten minutes. Data quality is controlled by a quality flag: a zero flag indicates a trusted reading, a one flag indicates an interpolated reading from neighbors, and a two flag indicates a sensor fault. Engineers inspect the station monthly to verify the data, and the system automatically switches to a two-minute interval during the spring melt when the water level rises faster than five centimeters per hour. Data is transmitted hourly to a regional office for automated processing and public dashboard publishing.<|endoftext|><|im_start|>assistant\n\n<think>\n\n</think>\n\nThe station measures water level, temperature, and flow rate",
+      "prompt_head": "Read the following technical notes carefully. A question follows at the end.\n\nNote on the river station. The northern ri",
+      "nvidia_smi_compute_apps_during": [
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:33+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:34+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:36+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:37+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:39+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:41+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:42+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:44+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:45+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:46+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:47+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:49+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:50+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:51+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:53+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:55+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:56+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:58+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:11:59+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n1208752, /python3.12, [N/A]\n",
+          "stderr": "",
+          "time": "2026-12-04T15:12:00+0900"
+        }
+      ],
+      "nvidia_smi_compute_apps_during_summary": {
+        "own_pid": 1208752,
+        "polls": 20,
+        "polls_unavailable": 0,
+        "polls_listing_own_pid": 20,
+        "polls_with_other_compute_apps": 0,
+        "other_compute_apps": []
+      }
+    }
+  }
+}

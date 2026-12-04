@@ -1,0 +1,51 @@
+date: 2026-12-04T12:29:42+0900
+invoked: /home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/bin/python bench_hf.py (cwd=/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline)
+child command: /home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/bin/python /home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/bench_hf.py --child --results /home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/hf/results.json
+model: Qwen/Qwen3.5-0.8B revision=2fc06364715b967f1860aea9cf38778875588b17
+hf env: {"HF_TOKEN": "<unset>", "HUGGING_FACE_HUB_TOKEN": "<unset>", "HF_TOKEN_PATH": "<unset>", "HF_HUB_CACHE": "<unset>", "HUGGINGFACE_HUB_CACHE": "<unset>", "TRANSFORMERS_CACHE": "<unset>", "HF_MODULES_CACHE": "<unset>", "HF_HUB_DISABLE_IMPLICIT_TOKEN": "1", "HF_HOME": "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/hf-home", "HF_HOME/token": "absent"}
+USE_HUB_KERNELS=NO HF_HUB_OFFLINE=1
+=== pre-run: nvidia-smi ===
+Fri Dec  4 12:29:42 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+|  0%   40C    P5    48W / 450W |   1898MiB / 24564MiB |      6%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|    0   N/A  N/A       643      G   /Xwayland                       N/A      |
++-----------------------------------------------------------------------------+
+
+=== pre-run: /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+
+pre-run other compute apps on GPU: 0
+=== child output ===
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights:  33%|███▎      | 106/320 [00:00<00:00, 980.61it/s]
+Loading weights:  93%|█████████▎| 297/320 [00:00<00:00, 1478.05it/s]
+Loading weights: 100%|██████████| 320/320 [00:00<00:00, 1440.36it/s]
+revision requested=2fc06364715b967f1860aea9cf38778875588b17 loaded_commit=None
+Traceback (most recent call last):
+  File "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/bench_hf.py", line 246, in <module>
+    child(a.results)
+  File "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/bench_hf.py", line 75, in child
+    assert commit == C.MODEL_REVISION, (commit, C.MODEL_REVISION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (None, '2fc06364715b967f1860aea9cf38778875588b17')
+=== post-run: /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+
+post-run compute apps on GPU: 0
+EXIT=1

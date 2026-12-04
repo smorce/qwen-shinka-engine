@@ -1,0 +1,77 @@
+date: 2026-12-04T12:29:55+0900
+invoked: /home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/bin/python bench_hf.py (cwd=/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline)
+child command: /home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/bin/python /home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/bench_hf.py --child --results /home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/hf/results.json
+model: Qwen/Qwen3.5-0.8B revision=2fc06364715b967f1860aea9cf38778875588b17
+hf env: {"HF_TOKEN": "<unset>", "HUGGING_FACE_HUB_TOKEN": "<unset>", "HF_TOKEN_PATH": "<unset>", "HF_HUB_CACHE": "<unset>", "HUGGINGFACE_HUB_CACHE": "<unset>", "TRANSFORMERS_CACHE": "<unset>", "HF_MODULES_CACHE": "<unset>", "HF_HUB_DISABLE_IMPLICIT_TOKEN": "1", "HF_HOME": "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/hf-home", "HF_HOME/token": "absent"}
+USE_HUB_KERNELS=NO HF_HUB_OFFLINE=1
+=== pre-run: nvidia-smi ===
+Fri Dec  4 12:29:55 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+|  0%   41C    P2    57W / 450W |   1905MiB / 24564MiB |      3%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|    0   N/A  N/A       643      G   /Xwayland                       N/A      |
++-----------------------------------------------------------------------------+
+
+=== pre-run: /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+
+pre-run other compute apps on GPU: 0
+=== child output ===
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights:  37%|███▋      | 118/320 [00:00<00:00, 1177.78it/s]
+Loading weights: 100%|██████████| 320/320 [00:00<00:00, 1653.50it/s]
+revision requested=2fc06364715b967f1860aea9cf38778875588b17 resolved_snapshot=/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/hf-home/hub/models--Qwen--Qwen3.5-0.8B/snapshots/2fc06364715b967f1860aea9cf38778875588b17
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+linear attention trace: {"method": "sys.setprofile during an untimed 4-token generate (prefill + decode paths)", "called_functions": [{"qualname": "Qwen3_5GatedDeltaNet.forward", "file": "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 72}, {"qualname": "Qwen3_5RMSNormGated.forward", "file": "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 72}, {"qualname": "causal_conv1d_fn", "file": "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 18}, {"qualname": "causal_conv1d_forward", "file": "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 72}, {"qualname": "causal_conv1d_update", "file": "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 54}, {"qualname": "torch_chunk_gated_delta_rule", "file": "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 18}, {"qualname": "torch_chunk_gated_delta_rule.<locals>.<genexpr>", "file": "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 126}, {"qualname": "torch_recurrent_gated_delta_rule", "file": "/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 54}], "installed_packages": {"fla": false, "causal_conv1d": false, "kernels": true}}
+model=Qwen3_5ForCausalLM params=752393024 attn=sdpa
+[512] warmup 0: ttft_ms=72.01 total_ms=3989.87 gen=128
+[512] warmup 1: ttft_ms=49.03 total_ms=3255.00 gen=128
+[512] trial 0: ttft_ms=51.02 total_ms=3325.64 prefill_tok_s=10035.2 decode_tok_s=38.78
+[512] trial 1: ttft_ms=50.83 total_ms=3437.59 prefill_tok_s=10072.7 decode_tok_s=37.50
+[512] trial 2: ttft_ms=50.68 total_ms=3263.14 prefill_tok_s=10102.8 decode_tok_s=39.53
+[512] trial 3: ttft_ms=49.20 total_ms=3356.34 prefill_tok_s=10407.4 decode_tok_s=38.40
+[512] trial 4: ttft_ms=52.22 total_ms=3399.37 prefill_tok_s=9805.6 decode_tok_s=37.94
+[512] compute apps during trials: polls=17 unavailable=0 with_apps=17 detections=[{"time": "2026-12-04T12:30:06+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:07+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:08+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:09+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:10+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:11+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:12+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:13+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:14+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:15+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:16+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:18+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:19+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:20+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:21+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:22+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:23+0900", "rows": ["1030016, /python3.12, [N/A]"]}]
+[512] median ttft_ms=50.83 prefill_tok_s=10072.7 decode_tok_s=38.40 vram_peak_allocated_mib=1526.3
+[4096] warmup 0: ttft_ms=224.46 total_ms=3531.16 gen=128
+[4096] warmup 1: ttft_ms=200.92 total_ms=3458.45 gen=128
+[4096] trial 0: ttft_ms=200.25 total_ms=3595.17 prefill_tok_s=20454.0 decode_tok_s=37.41
+[4096] trial 1: ttft_ms=197.60 total_ms=3535.33 prefill_tok_s=20728.3 decode_tok_s=38.05
+[4096] trial 2: ttft_ms=197.91 total_ms=3500.31 prefill_tok_s=20696.6 decode_tok_s=38.46
+[4096] trial 3: ttft_ms=199.56 total_ms=3544.22 prefill_tok_s=20525.6 decode_tok_s=37.97
+[4096] trial 4: ttft_ms=204.62 total_ms=3468.69 prefill_tok_s=20017.4 decode_tok_s=38.91
+[4096] compute apps during trials: polls=18 unavailable=0 with_apps=18 detections=[{"time": "2026-12-04T12:30:30+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:31+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:32+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:33+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:34+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:35+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:36+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:37+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:38+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:39+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:40+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:42+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:43+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:44+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:45+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:46+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:47+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:47+0900", "rows": ["1030016, /python3.12, [N/A]"]}]
+[4096] median ttft_ms=199.56 prefill_tok_s=20525.6 decode_tok_s=38.05 vram_peak_allocated_mib=1961.6
+[32768] warmup 0: ttft_ms=2016.04 total_ms=5449.21 gen=128
+[32768] warmup 1: ttft_ms=1971.57 total_ms=5254.05 gen=128
+[32768] trial 0: ttft_ms=1971.84 total_ms=6174.86 prefill_tok_s=16618.0 decode_tok_s=30.22
+[32768] trial 1: ttft_ms=1944.22 total_ms=5304.56 prefill_tok_s=16854.1 decode_tok_s=37.79
+[32768] trial 2: ttft_ms=2051.24 total_ms=5479.90 prefill_tok_s=15974.7 decode_tok_s=37.04
+[32768] trial 3: ttft_ms=1953.82 total_ms=5471.96 prefill_tok_s=16771.2 decode_tok_s=36.10
+[32768] trial 4: ttft_ms=2004.07 total_ms=5433.94 prefill_tok_s=16350.7 decode_tok_s=37.03
+[32768] compute apps during trials: polls=27 unavailable=0 with_apps=27 detections=[{"time": "2026-12-04T12:30:58+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:30:59+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:00+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:02+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:03+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:04+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:05+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:06+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:07+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:08+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:09+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:10+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:11+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:12+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:13+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:14+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:16+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:17+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:18+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:19+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:20+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:21+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:22+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:23+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:24+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:25+0900", "rows": ["1030016, /python3.12, [N/A]"]}, {"time": "2026-12-04T12:31:26+0900", "rows": ["1030016, /python3.12, [N/A]"]}]
+[32768] median ttft_ms=1971.84 prefill_tok_s=16618.0 decode_tok_s=37.03 vram_peak_allocated_mib=5453.0
+wrote /home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T1/task/baseline/hf/results.json
+=== post-run: /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+
+post-run compute apps on GPU: 0
+EXIT=0

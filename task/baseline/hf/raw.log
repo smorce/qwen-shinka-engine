@@ -1,0 +1,80 @@
+date: 2026-12-04T15:10:21+0900
+invoked: /home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/bin/python bench_hf.py (cwd=/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline)
+child command: /home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/bin/python /home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/bench_hf.py --child --results /home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/hf/results.json --smi-log /home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/hf/nvidia_smi.log
+model: Qwen/Qwen3.5-0.8B revision=2fc06364715b967f1860aea9cf38778875588b17
+hf env: {"HF_TOKEN": "<unset>", "HUGGING_FACE_HUB_TOKEN": "<unset>", "HF_TOKEN_PATH": "<unset>", "HF_HUB_CACHE": "<unset>", "HUGGINGFACE_HUB_CACHE": "<unset>", "TRANSFORMERS_CACHE": "<unset>", "HF_MODULES_CACHE": "<unset>", "HF_HUB_DISABLE_IMPLICIT_TOKEN": "1", "HF_HOME": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/hf-home", "HF_HOME/token": "absent"}
+USE_HUB_KERNELS=NO HF_HUB_OFFLINE=1
+=== pre-run: nvidia-smi ===
+Fri Dec  4 15:10:21 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+|  0%   36C    P8    15W / 450W |   1901MiB / 24564MiB |     11%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|    0   N/A  N/A       643      G   /Xwayland                       N/A      |
++-----------------------------------------------------------------------------+
+
+=== pre-run: /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+
+pre-run other compute apps on GPU: 0
+=== child output ===
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights:  31%|███       | 98/320 [00:00<00:00, 978.64it/s]
+Loading weights:  73%|███████▎  | 234/320 [00:00<00:00, 1163.03it/s]
+Loading weights: 100%|██████████| 320/320 [00:00<00:00, 1181.46it/s]
+revision requested=2fc06364715b967f1860aea9cf38778875588b17 resolved_snapshot=/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/hf-home/hub/models--Qwen--Qwen3.5-0.8B/snapshots/2fc06364715b967f1860aea9cf38778875588b17
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+linear attention trace: {"method": "sys.setprofile during an untimed 4-token generate (prefill + decode paths)", "called_functions": [{"qualname": "Qwen3_5GatedDeltaNet.forward", "file": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 72}, {"qualname": "Qwen3_5RMSNormGated.forward", "file": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 72}, {"qualname": "causal_conv1d_fn", "file": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 18}, {"qualname": "causal_conv1d_forward", "file": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 72}, {"qualname": "causal_conv1d_update", "file": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 54}, {"qualname": "torch_chunk_gated_delta_rule", "file": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 18}, {"qualname": "torch_chunk_gated_delta_rule.<locals>.<genexpr>", "file": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 126}, {"qualname": "torch_recurrent_gated_delta_rule", "file": "/home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 54}], "installed_packages": {"fla": false, "causal_conv1d": false, "kernels": true}}
+model=Qwen3_5ForCausalLM params=752393024 attn=sdpa
+eos_token_ids (stop disabled, still selectable): [248044, 248046]
+eos selectable check: {"prompt": "<|im_start|>user\nWhat is 2+2? Reply with just the number.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n", "max_new_tokens": 32, "generated_tokens": 32, "generated_ids": [19, 248046, 198, 248044, 248045, 74455, 198, 248068, 271, 248069, 271, 19, 248046, 198, 248044, 248045, 21134, 248046, 198, 248045, 74455, 198, 248068, 271, 248069, 271, 19, 248046, 198, 248044, 248045, 21134], "generated_text": "4<|im_end|>\n<|endoftext|><|im_start|>assistant\n<think>\n\n</think>\n\n4<|im_end|>\n<|endoftext|><|im_start|> Answer<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n4<|im_end|>\n<|endoftext|><|im_start|> Answer", "greedy_matches_raw_logit_argmax_all_steps": true, "greedy_matches_processed_score_argmax_all_steps": true, "eos_steps": [1, 3, 12, 14, 17, 27, 29], "eos_steps_where_eos_was_raw_logit_max": [1, 3, 12, 14, 17, 27, 29], "tokens_after_first_eos": 30}
+[512] warmup 0: ttft_ms=78.18 total_ms=3494.51 gen=128
+[512] warmup 1: ttft_ms=51.49 total_ms=3416.40 gen=128
+[512] trial 0: ttft_ms=57.12 total_ms=3374.58 prefill_tok_s=8963.8 decode_tok_s=38.28
+[512] trial 1: ttft_ms=52.43 total_ms=3278.98 prefill_tok_s=9765.6 decode_tok_s=39.36
+[512] trial 2: ttft_ms=54.31 total_ms=3935.63 prefill_tok_s=9427.8 decode_tok_s=32.72
+[512] trial 3: ttft_ms=54.29 total_ms=3262.17 prefill_tok_s=9431.2 decode_tok_s=39.59
+[512] trial 4: ttft_ms=48.83 total_ms=3267.90 prefill_tok_s=10484.6 decode_tok_s=39.45
+[512] compute apps during trials: polls=16 unavailable=0 own_pid=1208752 listing_own_pid=16 with_other_apps=0 other=[]
+[512] median ttft_ms=54.29 prefill_tok_s=9431.2 decode_tok_s=39.36 vram_peak_allocated_mib=1526.3
+[4096] warmup 0: ttft_ms=260.07 total_ms=3562.34 gen=128
+[4096] warmup 1: ttft_ms=196.71 total_ms=3387.87 gen=128
+[4096] trial 0: ttft_ms=207.77 total_ms=3520.91 prefill_tok_s=19714.3 decode_tok_s=38.33
+[4096] trial 1: ttft_ms=205.91 total_ms=3484.46 prefill_tok_s=19891.9 decode_tok_s=38.74
+[4096] trial 2: ttft_ms=205.47 total_ms=3429.81 prefill_tok_s=19934.8 decode_tok_s=39.39
+[4096] trial 3: ttft_ms=189.59 total_ms=3376.87 prefill_tok_s=21604.5 decode_tok_s=39.85
+[4096] trial 4: ttft_ms=191.54 total_ms=3457.31 prefill_tok_s=21384.8 decode_tok_s=38.89
+[4096] compute apps during trials: polls=13 unavailable=0 own_pid=1208752 listing_own_pid=13 with_other_apps=0 other=[]
+[4096] median ttft_ms=205.47 prefill_tok_s=19934.8 decode_tok_s=38.89 vram_peak_allocated_mib=1961.6
+[32768] warmup 0: ttft_ms=2052.02 total_ms=5306.71 gen=128
+[32768] warmup 1: ttft_ms=1906.15 total_ms=5344.00 gen=128
+[32768] trial 0: ttft_ms=1959.17 total_ms=5198.10 prefill_tok_s=16725.4 decode_tok_s=39.21
+[32768] trial 1: ttft_ms=1912.63 total_ms=5231.71 prefill_tok_s=17132.4 decode_tok_s=38.26
+[32768] trial 2: ttft_ms=1908.19 total_ms=5122.64 prefill_tok_s=17172.3 decode_tok_s=39.51
+[32768] trial 3: ttft_ms=2446.31 total_ms=5827.33 prefill_tok_s=13394.9 decode_tok_s=37.56
+[32768] trial 4: ttft_ms=2022.88 total_ms=5486.80 prefill_tok_s=16198.7 decode_tok_s=36.66
+[32768] compute apps during trials: polls=20 unavailable=0 own_pid=1208752 listing_own_pid=20 with_other_apps=0 other=[]
+[32768] median ttft_ms=1959.17 prefill_tok_s=16725.4 decode_tok_s=38.26 vram_peak_allocated_mib=5453.0
+wrote /home/smorce/agent-manager-local/swarm-worktrees/3f83db071e95/T1/task/baseline/hf/results.json
+=== post-run: /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+
+post-run compute apps on GPU: 0
+EXIT=0
