@@ -16,3 +16,23 @@ shinka/tests/test_headless_provider.py ..............                    [100%]
 
 ===================== 25 passed, 3340 deselected in 9.29s ======================
 EXIT=0
+
+# 差し戻し修正後の再検証
+$ shinka/.venv/bin/python -m pytest shinka/tests/ -k "antigravity or headless_provider"
+/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T3/shinka/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T3/shinka
+configfile: pyproject.toml
+plugins: hydra-core-1.3.2, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 3368 items / 3340 deselected / 28 selected
+
+shinka/tests/test_antigravity_headless.py ..............                 [ 50%]
+shinka/tests/test_headless_provider.py ..............                    [100%]
+
+===================== 28 passed, 3340 deselected in 10.19s =====================
+EXIT=0

@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -19,6 +20,7 @@ def fake_agy(tmp_path, monkeypatch):
         r"""
 import json
 import os
+import subprocess
 import sys
 import time
 
@@ -38,11 +40,26 @@ if args == ["usage", "--json"]:
     print('{"status":"SUCCESS","response":"remaining quota"}')
     sys.exit(0)
 
-if args[0] == "-p":
-    assert "System instructions" in args[1]
-    assert "Previous messages" in args[1]
-    assert args[2:4] == ["--output-format", "json"]
-    print(json.dumps({"status": "SUCCESS", "response": "fallback", "usage": {"input_tokens": 5}}))
+if args[0] == "--input-format":
+    assert args == [
+        "--input-format", "stream-json", "--output-format", "stream-json",
+        "--mode", "plan", "--disable-slash-commands",
+    ]
+    event = json.loads(sys.stdin.buffer.readline())
+    assert event["event"] == "user"
+    prompt = event["message"]["content"]
+    assert "System instructions" in prompt
+    assert "Previous messages" in prompt
+    assert sys.stdin.buffer.read() == b""
+    if scenario == "crash_long_prompt":
+        with open("received-prompt.txt", "wb") as received:
+            received.write(prompt.encode("utf-8"))
+    print(json.dumps({"event": "init"}))
+    print(json.dumps({"event": "step_update"}))
+    print(json.dumps({
+        "event": "result",
+        "result": {"status": "SUCCESS", "response": "fallback", "usage": {"input_tokens": 5}},
+    }))
     sys.exit(0)
 
 assert args == ["acp", "--stdio"]
@@ -82,7 +99,21 @@ for line in sys.stdin:
         if scenario == "prompt_error":
             emit(id=request["id"], error={"code": -32603, "message": "prompt rejected"})
             continue
-        if scenario == "crash":
+        if scenario in {"crash", "crash_child_stderr", "crash_long_prompt", "plan_crash"}:
+            if scenario == "crash_child_stderr":
+                subprocess.Popen(
+                    [sys.executable, "-c", "import time; time.sleep(120)"],
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                )
+            if scenario == "plan_crash":
+                emit(method="session/update", params={
+                    "sessionId": "test-session",
+                    "update": {
+                        "sessionUpdate": "plan",
+                        "entries": [{"content": "Generate a patch", "priority": "high", "status": "pending"}],
+                    },
+                })
             print("ACP crashed during the prompt", file=sys.stderr)
             sys.exit(17)
         if scenario == "clean_exit":
@@ -140,8 +171,9 @@ def test_antigravity_acp_async(fake_agy, tmp_path):
     assert result.kwargs["headless_acp_exit_code"] == 0
 
 
-def test_antigravity_acp_crash_falls_back(fake_agy, tmp_path, monkeypatch, caplog):
-    monkeypatch.setenv("FAKE_AGY_SCENARIO", "crash")
+@pytest.mark.parametrize("scenario", ["crash", "crash_child_stderr"])
+def test_antigravity_acp_crash_falls_back(fake_agy, tmp_path, monkeypatch, caplog, scenario):
+    monkeypatch.setenv("FAKE_AGY_SCENARIO", scenario)
     result = query_headless(**_query_args(tmp_path))
     assert result.content == "fallback"
     assert result.input_tokens == 5
@@ -154,6 +186,19 @@ def test_antigravity_acp_crash_falls_back(fake_agy, tmp_path, monkeypatch, caplo
     }
     assert "route=print_fallback" in caplog.text
     assert json.dumps(failure) in caplog.text
+
+
+def test_antigravity_fallback_preserves_long_prompt(fake_agy, tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_AGY_SCENARIO", "crash_long_prompt")
+    args = _query_args(tmp_path)
+    args["msg"] = "あ\n" * 37_500 + "末尾"
+    result = query_headless(**args)
+
+    assert result.kwargs["headless_route"] == "print_fallback"
+    received = (tmp_path / "received-prompt.txt").read_bytes()
+    expected = Path(result.kwargs["headless_prompt_path"]).read_bytes()
+    assert len(expected) > 150_000
+    assert received == expected
 
 
 def test_antigravity_acp_init_error_falls_back(fake_agy, tmp_path, monkeypatch):
@@ -169,6 +214,7 @@ def test_antigravity_acp_init_error_falls_back(fake_agy, tmp_path, monkeypatch):
     [
         ("prompt_error", "prompt rejected"),
         ("partial_crash", "ACP crashed after a chunk"),
+        ("plan_crash", r'"exit_code": 17.*ACP crashed during the prompt'),
         ("clean_exit", "ACP stdout closed"),
     ],
 )

@@ -46,17 +46,19 @@ async def _close_acp(
     process.stdin.close()
     # 受信側を読み切り、終了処理中の書き込みで子プロセスが詰まるのを防ぐ。
     drain = asyncio.gather(process.stdout.read(), stderr_task, process.wait())
-    forced = False
+    acp_signalled = False
     try:
         for sig in (signal.SIGTERM, signal.SIGKILL):
             try:
                 await asyncio.wait_for(asyncio.shield(drain), timeout=1)
                 break
             except asyncio.TimeoutError:
-                forced = True
+                # ACP 本体の終了後も、子プロセスがパイプを保持することがある。
+                if process.returncode is None:
+                    acp_signalled = True
                 _signal_group(process, sig)
         _, stderr, _ = await asyncio.wait_for(asyncio.shield(drain), timeout=1)
-        return stderr.decode("utf-8", errors="replace"), forced
+        return stderr.decode("utf-8", errors="replace"), acp_signalled
     finally:
         if not drain.done():
             _signal_group(process, signal.SIGKILL)
@@ -133,6 +135,7 @@ class _ACPConnection:
                 "agent_thought_chunk",
                 "tool_call",
                 "tool_call_update",
+                "plan",
             }:
                 self.prompt_responded = True
             if kind == "agent_message_chunk":
@@ -172,10 +175,10 @@ async def _print_query(
 ) -> tuple[str, dict]:
     command = [
         binary,
-        "-p",
-        prompt,
+        "--input-format",
+        "stream-json",
         "--output-format",
-        "json",
+        "stream-json",
         "--mode",
         "plan",
         "--disable-slash-commands",
@@ -184,9 +187,11 @@ async def _print_query(
         command.extend(["--model", model])
     if effort:
         command.extend(["--effort", effort])
+    message = {"event": "user", "message": {"content": prompt}}
+    stdin = (json.dumps(message, ensure_ascii=False) + "\n").encode("utf-8")
     check_provider_attempt()
     process = await _spawn(command, cwd)
-    output = asyncio.create_task(process.communicate())
+    output = asyncio.create_task(process.communicate(stdin))
     try:
         stdout, stderr = await asyncio.wait_for(asyncio.shield(output), timeout=timeout)
     finally:
@@ -199,7 +204,13 @@ async def _print_query(
         raise RuntimeError(
             f"Antigravity print failed (exit code {process.returncode}): {detail}"
         )
-    payload = json.loads(stdout)
+    for line in stdout.splitlines():
+        event = json.loads(line)
+        if event.get("event") == "result":
+            payload = event["result"]
+            break
+    else:
+        raise RuntimeError("Antigravity print did not return a result event.")
     if payload.get("status") != "SUCCESS":
         raise RuntimeError(
             f"Antigravity print failed: {payload.get('error') or payload}"
@@ -217,7 +228,7 @@ async def run_antigravity(
     connection = None
     stage = "spawn"
     exit_code = None
-    forced = False
+    acp_signalled = False
     stderr = ""
     check_provider_attempt()
     try:
@@ -263,9 +274,9 @@ async def run_antigravity(
         try:
             result = await asyncio.wait_for(exchange(), timeout=timeout)
         finally:
-            stderr, forced = await _close_acp(process, stderr_task)
+            stderr, acp_signalled = await _close_acp(process, stderr_task)
             exit_code = process.returncode
-        if exit_code and not forced:
+        if exit_code and not acp_signalled:
             raise _ACPError(
                 "ACP process exited with an error after the prompt response."
             )
@@ -273,7 +284,9 @@ async def run_antigravity(
         responded = connection is not None and connection.prompt_responded
         initialization_failed = stage in {"spawn", "initialize", "session/new"}
         crashed = (
-            bool(exit_code) and not forced and not isinstance(exc, asyncio.TimeoutError)
+            bool(exit_code)
+            and not acp_signalled
+            and not isinstance(exc, asyncio.TimeoutError)
         )
         eligible = not responded and (initialization_failed or crashed)
         detail = (
