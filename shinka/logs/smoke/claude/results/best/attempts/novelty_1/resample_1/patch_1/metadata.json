@@ -1,0 +1,15 @@
+{
+  "generation": 1,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "minimax_sin_taylor_horner",
+  "patch_description": "Replace the trivial `return x` with a high-accuracy polynomial approximation of sin(x).\nStrategy:\n1. Range reduction: use the identity sin(x) = sin(pi - x) to fold the input from [-pi, pi] into [-pi/2, pi/2], where the Taylor series converges much faster.\n2. Evaluate the Taylor series through the x^17 term using Horner's method for numerical stability and efficiency.\nWith range reduction to [-pi/2, pi/2] and 9 Taylor terms (through x^17), the truncation error is bounded by (pi/2)^19 / 19! \u2248 1.7e-14, which is near machine epsilon. This should drive both RMSE and max_abs_error to essentially zero, maximizing the score to ~1.0.",
+  "error_msg": null,
+  "timestamp": "2026-12-04T11:33:43.194956",
+  "llm_cost": 0.13403299999999999,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2/shinka/logs/smoke/claude/results/gen_1/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

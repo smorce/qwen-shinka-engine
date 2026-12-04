@@ -1,0 +1,1 @@
+{"format": "shinka-bandit-state", "version": 2, "non_finite_fields": [], "state": {"arm_names": ["headless/codex@gpt-6.1-sol"], "baseline": 0.1045206624370383, "p": [1.0], "n_pulls": [2.0], "n_costs": [2.0], "total_costs": [0.07613], "recent_delivered": [0.0], "recent_failed": [0.0], "n_failed": [0.0]}}

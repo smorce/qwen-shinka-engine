@@ -1,0 +1,17 @@
+{
+  "generation": 1,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "cody_waite_cofunction_horner",
+  "patch_description": "The baseline program uses the first-order Maclaurin linear term `x`, which is exact in slope at the origin (`sin(x) ~ x`) but diverges rapidly toward the endpoints of `[-pi, pi]`, yielding a `max_abs_error` of `3.14`.\n\nInstead of using a single global polynomial across `[-pi, pi]`, this algorithm combines three complementary numerical techniques to achieve near-IEEE-754 machine precision without calling any standard trigonometric library:\n1. **Symmetry & Quadrant Folding**: Uses odd symmetry `sin(-x) = -sin(x)` to map `[-pi, pi]` to `[0, pi]`, and reflection symmetry `sin(pi - x) = sin(x)` to fold `[pi/2, pi]` onto `[0, pi/2]`.\n2. **Cody-Waite High-Low `pi` Splitting**: Stores `pi` and `pi/2` as unevaluated high+low double-double pairs (`_PI_HI + _PI_LO`, `_PI_2_HI + _PI_2_LO`). When subtracting `ax` near `pi` or `pi/2`, Sterbenz's lemma guarantees `HI - ax` is exact, and adding `LO` prevents catastrophic cancellation near the zero crossing at `x = \u00b1pi` and the extremum at `x = \u00b1pi/2`.\n3. **Complementary Co-function Switching on `[0, pi/4]`**: Splits `[0, pi/2]` at `pi/4`. Inputs in `[0, pi/4]` evaluate `sin(u)` as `u + u * u^2 * P_sin(u^2)`, preserving full relative accuracy near zero. Inputs in `(pi/4, pi/2]` reflect to `u = pi/2 - ax` in `[0, pi/4)` and evaluate `cos(u) = 1 + u^2 * P_cos(u^2)`. Restricting `u` to `[0, pi/4]` keeps `u^2 <= 0.617`, so degree-17 (`sin`) and degree-18 (`cos`) Horner-evaluated Taylor polynomials have truncation errors below `1e-19`, well beneath float64 machine epsilon.",
+  "error_msg": null,
+  "timestamp": "2026-12-04T11:28:22.280626",
+  "llm_cost": 0.0,
+  "llm_model": "headless/antigravity",
+  "headless_prompt_path": "/tmp/shinka-antigravity-sine.0coX4xTU/gen_1/attempts/novelty_1/resample_1/patch_1/headless_prompt.md",
+  "headless_route": "acp",
+  "headless_acp_exit_code": 0
+}

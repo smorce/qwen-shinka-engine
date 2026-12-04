@@ -1,0 +1,46 @@
+{
+  "results_dir": "logs/smoke/codex/results",
+  "total_programs": 2,
+  "evolved_programs": 1,
+  "valid_mutations": 1,
+  "best_valid_mutation_score": 0.9999999999999989,
+  "seed_score": 0.1045206624370383,
+  "programs": [
+    {
+      "id": "ec9d8bbd-0c30-499e-9be5-8d5161ec11a4",
+      "generation": 0,
+      "parent_id": null,
+      "correct": true,
+      "combined_score": 0.1045206624370383,
+      "public_metrics": {
+        "score": 0.1045206624370383,
+        "mean_abs_error": 0.9478811196364102,
+        "rmse": 1.3564733974108873,
+        "max_abs_error": 3.141592653589793
+      },
+      "embedding_len": 0,
+      "patch_type": "init",
+      "patch_name": "initial_program",
+      "model_name": null,
+      "api_costs": 0.0
+    },
+    {
+      "id": "45a3ea75-b7a0-4320-8d5a-832dca894736",
+      "generation": 1,
+      "parent_id": "ec9d8bbd-0c30-499e-9be5-8d5161ec11a4",
+      "correct": true,
+      "combined_score": 0.9999999999999989,
+      "public_metrics": {
+        "score": 0.9999999999999989,
+        "mean_abs_error": 9.521179676263875e-17,
+        "rmse": 1.43249131816364e-16,
+        "max_abs_error": 5.342948306008566e-16
+      },
+      "embedding_len": 0,
+      "patch_type": "diff",
+      "patch_name": "high_order_taylor",
+      "model_name": "headless/codex@gpt-6.1-sol",
+      "api_costs": 0.0082912
+    }
+  ]
+}

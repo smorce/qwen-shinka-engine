@@ -14,7 +14,7 @@ from shinka.embed.providers.pricing import (
 from shinka.google_genai import google_genai_auth_mode
 from shinka.llm.providers.model_resolver import resolve_model_backend
 from shinka.llm.providers.pricing import get_all_providers, get_models_by_provider
-from shinka.llm.providers.headless import check_headless_available
+from shinka.llm.providers.headless import check_headless_available, parse_headless_model
 
 
 EnvVarSet = tuple[str, ...]
@@ -231,14 +231,15 @@ def validate_model_env_access(
 ) -> None:
     llm_models = list(llm_models)
     embedding_models = list(embedding_models)
-    headless_models = [
-        model_name
-        for model_name in llm_models
-        if resolve_model_backend(model_name).provider == "headless"
-    ]
-    if headless_models:
+    headless_groups: dict[str | None, list[str]] = {}
+    for model_name in llm_models:
+        if resolve_model_backend(model_name).provider == "headless":
+            agent = parse_headless_model(model_name).agent
+            check_agent = "antigravity" if agent == "antigravity" else None
+            headless_groups.setdefault(check_agent, []).append(model_name)
+    for agent, headless_models in headless_groups.items():
         try:
-            check_headless_available()
+            check_headless_available(agent=agent)
         except ValueError as exc:
             models = ", ".join(headless_models)
             raise ValueError(

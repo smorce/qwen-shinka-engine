@@ -1,0 +1,103 @@
+### date: 2026-12-04T11:31:13+09:00
+### cwd: /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2/shinka
+### [A] 明示リスト外の認証情報（ダミー値）が残っている場合 → EXIT=96 で起動前に中止
+$ DUMMY_SERVICE_API_KEY=dummy-not-a-secret bash logs/smoke/codex/run.sh < /dev/null
+### date: 2026-12-04T11:31:13+09:00
+### cwd: /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2/shinka
+### API 認証情報の unset 確認（値は出力しない。すべて <unset> と表示されること）
+OPENAI_API_KEY=<unset>
+OPENAI_ADMIN_KEY=<unset>
+ANTHROPIC_API_KEY=<unset>
+ANTHROPIC_AUTH_TOKEN=<unset>
+GEMINI_API_KEY=<unset>
+GOOGLE_API_KEY=<unset>
+GOOGLE_GENAI_USE_VERTEXAI=<unset>
+GOOGLE_APPLICATION_CREDENTIALS=<unset>
+OPENROUTER_API_KEY=<unset>
+DEEPSEEK_API_KEY=<unset>
+AZURE_OPENAI_API_KEY=<unset>
+LOCAL_OPENAI_API_KEY=<unset>
+AWS_ACCESS_KEY_ID=<unset>
+AWS_SECRET_ACCESS_KEY=<unset>
+AWS_SESSION_TOKEN=<unset>
+AWS_BEARER_TOKEN_BEDROCK=<unset>
+CLAUDE_CODE_OAUTH_TOKEN=<unset>
+XAI_API_KEY=<unset>
+HF_TOKEN=<unset>
+$ env | cut -d= -f1 | grep -E '(_API_KEY|_ADMIN_KEY|_AUTH_TOKEN|_OAUTH_TOKEN|_BEARER_TOKEN[A-Z_]*|^AWS_ACCESS_KEY_ID|^AWS_SECRET_ACCESS_KEY|^AWS_SESSION_TOKEN)$'
+DUMMY_SERVICE_API_KEY
+(grep EXIT=0 ; 1 は該当変数なし)
+ABORT: API credentials still set: DUMMY_SERVICE_API_KEY
+EXIT=96
+run.sh EXIT=96
+### [B] ../.env が存在する場合 → EXIT=97 で中止（空ファイルを一時作成し直後に削除）
+$ touch ../.env && bash logs/smoke/codex/run.sh < /dev/null; rm -f ../.env
+### date: 2026-12-04T11:31:13+09:00
+### cwd: /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2/shinka
+### API 認証情報の unset 確認（値は出力しない。すべて <unset> と表示されること）
+OPENAI_API_KEY=<unset>
+OPENAI_ADMIN_KEY=<unset>
+ANTHROPIC_API_KEY=<unset>
+ANTHROPIC_AUTH_TOKEN=<unset>
+GEMINI_API_KEY=<unset>
+GOOGLE_API_KEY=<unset>
+GOOGLE_GENAI_USE_VERTEXAI=<unset>
+GOOGLE_APPLICATION_CREDENTIALS=<unset>
+OPENROUTER_API_KEY=<unset>
+DEEPSEEK_API_KEY=<unset>
+AZURE_OPENAI_API_KEY=<unset>
+LOCAL_OPENAI_API_KEY=<unset>
+AWS_ACCESS_KEY_ID=<unset>
+AWS_SECRET_ACCESS_KEY=<unset>
+AWS_SESSION_TOKEN=<unset>
+AWS_BEARER_TOKEN_BEDROCK=<unset>
+CLAUDE_CODE_OAUTH_TOKEN=<unset>
+XAI_API_KEY=<unset>
+HF_TOKEN=<unset>
+$ env | cut -d= -f1 | grep -E '(_API_KEY|_ADMIN_KEY|_AUTH_TOKEN|_OAUTH_TOKEN|_BEARER_TOKEN[A-Z_]*|^AWS_ACCESS_KEY_ID|^AWS_SECRET_ACCESS_KEY|^AWS_SESSION_TOKEN)$'
+(grep EXIT=1 ; 1 は該当変数なし)
+### .env 再読込の防止確認
+PYTHON_DOTENV_DISABLED=1
+$ ls -la .env ../.env
+ls: cannot access '.env': No such file or directory
+-rw-rw-r-- 1 smorce smorce 0 Dec  4 11:31 ../.env
+ABORT: dotenv file exists: ../.env
+EXIT=97
+run.sh EXIT=97
+### [C] .env（shinka/）が存在する場合 → EXIT=97 で中止（空ファイルを一時作成し直後に削除）
+$ touch .env && bash logs/smoke/codex/run.sh < /dev/null; rm -f .env
+### date: 2026-12-04T11:31:13+09:00
+### cwd: /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2/shinka
+### API 認証情報の unset 確認（値は出力しない。すべて <unset> と表示されること）
+OPENAI_API_KEY=<unset>
+OPENAI_ADMIN_KEY=<unset>
+ANTHROPIC_API_KEY=<unset>
+ANTHROPIC_AUTH_TOKEN=<unset>
+GEMINI_API_KEY=<unset>
+GOOGLE_API_KEY=<unset>
+GOOGLE_GENAI_USE_VERTEXAI=<unset>
+GOOGLE_APPLICATION_CREDENTIALS=<unset>
+OPENROUTER_API_KEY=<unset>
+DEEPSEEK_API_KEY=<unset>
+AZURE_OPENAI_API_KEY=<unset>
+LOCAL_OPENAI_API_KEY=<unset>
+AWS_ACCESS_KEY_ID=<unset>
+AWS_SECRET_ACCESS_KEY=<unset>
+AWS_SESSION_TOKEN=<unset>
+AWS_BEARER_TOKEN_BEDROCK=<unset>
+CLAUDE_CODE_OAUTH_TOKEN=<unset>
+XAI_API_KEY=<unset>
+HF_TOKEN=<unset>
+$ env | cut -d= -f1 | grep -E '(_API_KEY|_ADMIN_KEY|_AUTH_TOKEN|_OAUTH_TOKEN|_BEARER_TOKEN[A-Z_]*|^AWS_ACCESS_KEY_ID|^AWS_SECRET_ACCESS_KEY|^AWS_SESSION_TOKEN)$'
+(grep EXIT=1 ; 1 は該当変数なし)
+### .env 再読込の防止確認
+PYTHON_DOTENV_DISABLED=1
+$ ls -la .env ../.env
+ls: cannot access '../.env': No such file or directory
+-rw-rw-r-- 1 smorce smorce 0 Dec  4 11:31 .env
+ABORT: dotenv file exists: .env
+EXIT=97
+run.sh EXIT=97
+$ ls -la .env ../.env
+ls: cannot access '.env': No such file or directory
+ls: cannot access '../.env': No such file or directory

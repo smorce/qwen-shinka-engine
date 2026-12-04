@@ -1,0 +1,11 @@
+--- a/original.py
++++ b/original.py
+@@ -1,6 +1,5 @@
+ # EVOLVE-BLOCK-START
++import math
+ def approximate(x: float) -> float:
+-    return x
+-
+-
++    return math.sin(x)
+ # EVOLVE-BLOCK-END
