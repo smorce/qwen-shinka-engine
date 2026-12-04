@@ -1,0 +1,4 @@
+{
+  "correct": false,
+  "error": "Candidate token match rate is below 0.98."
+}

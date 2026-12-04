@@ -1,0 +1,24 @@
+Model: Qwen/Qwen3.5-0.8B; program: task/qwen/initial.py
+Reference field-notes: input_tokens=187, output_tokens=64
+Reference warehouse-sql: input_tokens=187, output_tokens=64
+Reference route-reasoning: input_tokens=197, output_tokens=64
+Reference translation: input_tokens=198, output_tokens=64
+Timed run 1: 6.279 s, 40.772 tok/s
+Timed run 2: 6.338 s, 40.393 tok/s
+Timed run 3: 6.958 s, 36.790 tok/s
+metrics.json: {
+  "combined_score": 40.39291053767907,
+  "public": {
+    "decode_tok_s": 40.39291053767907,
+    "token_match_rate": 1.0,
+    "ref_ppl": 1.406298113806552,
+    "cand_ppl": 1.406298113806552,
+    "ppl_ratio": 1.0,
+    "vram_peak_mib": 1504.90966796875
+  }
+}
+correct.json: {
+  "correct": true,
+  "error": ""
+}
+Evaluation wall time: 244.065 s

@@ -1,0 +1,21 @@
+Model: Qwen/Qwen3.5-0.8B; program: task/qwen/gate_logs/candidates/20261204T033059.948587Z/C_logit_scale.py
+Reference field-notes: input_tokens=187, output_tokens=64
+Reference warehouse-sql: input_tokens=187, output_tokens=64
+Reference route-reasoning: input_tokens=197, output_tokens=64
+Reference translation: input_tokens=198, output_tokens=64
+metrics.json: {
+  "combined_score": 0.0,
+  "public": {
+    "decode_tok_s": 0.0,
+    "token_match_rate": 1.0,
+    "ref_ppl": 1.406298113806552,
+    "cand_ppl": 114936.45126439897,
+    "ppl_ratio": 81729.79124126838,
+    "vram_peak_mib": null
+  }
+}
+correct.json: {
+  "correct": false,
+  "error": "Candidate perplexity exceeds the 1.01 ratio limit or is not finite."
+}
+Evaluation wall time: 24.511 s
