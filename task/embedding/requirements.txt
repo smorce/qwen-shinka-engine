@@ -1,0 +1,9 @@
+torch==2.7.1+cpu
+fastapi==0.165.1
+uvicorn==0.55.0
+transformers==4.55.4
+sentence-transformers==5.1.0
+huggingface-hub==0.36.2
+einops==0.8.2
+numpy==2.5.4
+httpx==0.29.0

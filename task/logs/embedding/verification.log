@@ -1,0 +1,50 @@
+2026-12-04T10:47:24+09:00
+Started PID 768194 on port 18081. Log: /home/smorce/agent-manager-local/swarm-worktrees/ac28b463b54f/T2/task/embedding/../logs/embedding/server-18081-CodeRankEmbed-9xAAcqP0.log
+Server running: PID 768194, port 18081
+curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect to server
+Pair counts: {'rename_only': 4, 'comment_only': 4, 'same_algo_diff_impl': 4, 'optimized_version': 4, 'different_algo': 4}
+Pair syntax and behavior OK: kv-window-rename
+Pair syntax and behavior OK: temperature-rename
+Pair syntax and behavior OK: eos-rename
+Pair syntax and behavior OK: gqa-rename
+Pair syntax and behavior OK: softmax-comment
+Pair syntax and behavior OK: causal-mask-comment
+Pair syntax and behavior OK: rmsnorm-comment
+Pair syntax and behavior OK: repeat-penalty-comment
+Pair syntax and behavior OK: decoder-lengths-impl
+Pair syntax and behavior OK: first-eos-impl
+Pair syntax and behavior OK: position-ids-impl
+Pair syntax and behavior OK: prefix-block-impl
+Pair syntax and behavior OK: kv-preallocate-opt
+Pair syntax and behavior OK: temperature-inplace-opt
+Pair syntax and behavior OK: project-batch-opt
+Pair syntax and behavior OK: finished-mask-opt
+Pair syntax and behavior OK: greedy-vs-topk
+Pair syntax and behavior OK: length-bucket-lookup
+Pair syntax and behavior OK: top-score-ranking
+Pair syntax and behavior OK: symmetric-vs-asymmetric-quantization
+60 HTTP responses, all cosine scores, pair checksum and three GPU snapshots OK: nomic-ai/CodeRankEmbed
+60 HTTP responses, all cosine scores, pair checksum and three GPU snapshots OK: jinaai/jina-code-embeddings-0.5b
+Alternate port 18081, base64, query prefix and HTTP 400/422/404 OK
+Using Python 3.12.3 environment at: task/embedding/.venv
+Checked 48 packages in 0.52ms
+All installed packages are compatible
+task/embedding/.venv/bin/python
+task/embedding/__pycache__/server.cpython-312.pyc
+
+Measurement files (line counts)
+   60 task/logs/embedding/benchmark-CodeRankEmbed-si6_b5re/requests.jsonl
+   60 task/logs/embedding/benchmark-jina-code-embeddings-0.5b-6uzcpeqj/requests.jsonl
+  120 total
+
+Final listeners
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess

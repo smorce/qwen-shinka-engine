@@ -1,0 +1,10 @@
+{
+  "url": "http://localhost:18080",
+  "model": "nomic-ai/CodeRankEmbed",
+  "repeats": 3,
+  "warmups": 2,
+  "batch_size_per_request": 2,
+  "gpu_probe_input_count": 24,
+  "input_type": "document",
+  "pairs_sha256": "d1ba35633a08eec35ed0453a05b23d1ab68e5b1ebc39cb7cf25494ac35cae7c6"
+}

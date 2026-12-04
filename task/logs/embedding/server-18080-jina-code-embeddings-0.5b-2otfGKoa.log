@@ -1,0 +1,82 @@
+model=jinaai/jina-code-embeddings-0.5b
+port=18080
+threads=4
+CUDA_VISIBLE_DEVICES=""
+model_dir=Hugging Face Hub
+INFO:     Started server process [764453]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18080 (Press CTRL+C to quit)
+INFO:     127.0.0.1:40738 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40748 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40764 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40768 - "GET /health HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [764453]
