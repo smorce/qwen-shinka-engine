@@ -1,0 +1,2 @@
+timeout 600s bash task/qwen/setup_venv.sh
+EXIT=0

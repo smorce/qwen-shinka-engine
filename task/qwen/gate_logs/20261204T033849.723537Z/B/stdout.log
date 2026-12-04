@@ -1,0 +1,21 @@
+Model: Qwen/Qwen3.5-0.8B; program: task/qwen/gate_logs/candidates/20261204T033849.723537Z/B_layer_skip.py
+Reference field-notes: input_tokens=187, output_tokens=64
+Reference warehouse-sql: input_tokens=187, output_tokens=64
+Reference route-reasoning: input_tokens=197, output_tokens=64
+Reference translation: input_tokens=198, output_tokens=64
+metrics.json: {
+  "combined_score": 0.0,
+  "public": {
+    "decode_tok_s": 0.0,
+    "token_match_rate": 0.015625,
+    "ref_ppl": 1.406298113806552,
+    "cand_ppl": 14512244.671772886,
+    "ppl_ratio": 10319465.36036467,
+    "vram_peak_mib": null
+  }
+}
+correct.json: {
+  "correct": false,
+  "error": "Candidate token match rate is below 0.98."
+}
+Evaluation wall time: 17.763 s

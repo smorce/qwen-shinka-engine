@@ -1,0 +1,2 @@
+$ task/qwen/.venv/bin/python task/qwen/gate_test.py
+EXIT=0
