@@ -1,0 +1,4 @@
+{
+  "correct": false,
+  "error": "Candidate perplexity exceeds the 1.01 ratio limit or is not finite."
+}

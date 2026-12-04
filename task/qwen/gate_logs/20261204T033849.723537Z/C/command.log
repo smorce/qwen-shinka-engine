@@ -1,0 +1,2 @@
+$ task/qwen/.venv/bin/python task/qwen/evaluate.py --program_path task/qwen/gate_logs/candidates/20261204T033849.723537Z/C_logit_scale.py --results_dir task/qwen/gate_logs/20261204T033849.723537Z/C
+EXIT=0

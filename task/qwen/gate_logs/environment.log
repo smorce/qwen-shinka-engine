@@ -2,7 +2,7 @@ $ /usr/lib/wsl/lib/nvidia-smi --query-gpu=name,driver_version,memory.total --for
 name, driver_version, memory.total [MiB]
 NVIDIA GeForce RTX 4090, 528.24, 24564 MiB
 EXIT=0
-$ task/qwen/.venv/bin/python -c <version and CUDA/BF16 check>
+$ task/qwen/.venv/bin/python -c 'import platform; import torch; import transformers; print("Python:", platform.python_version()); print("PyTorch:", torch.__version__); print("Transformers:", transformers.__version__); print("CUDA:", torch.cuda.is_available()); print("BF16:", torch.cuda.is_bf16_supported())'
 Python: 3.12.3
 PyTorch: 2.7.1+cu118
 Transformers: 5.9.0

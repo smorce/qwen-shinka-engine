@@ -78,3 +78,11 @@ task/qwen/.venv/bin/python task/qwen/evaluate.py --program_path "$logs/candidate
 | D | [command.log](gate_logs/20261204T033059.948587Z/D/command.log) | [stdout.log](gate_logs/20261204T033059.948587Z/D/stdout.log) / [stderr.log](gate_logs/20261204T033059.948587Z/D/stderr.log) | [metrics.json](gate_logs/20261204T033059.948587Z/D/metrics.json) / [correct.json](gate_logs/20261204T033059.948587Z/D/correct.json) |
 
 生成した候補ソースは [B](gate_logs/candidates/20261204T033059.948587Z/B_layer_skip.py)、[C](gate_logs/candidates/20261204T033059.948587Z/C_logit_scale.py)、[D](gate_logs/candidates/20261204T033059.948587Z/D_mode_mismatch.py) に保存した。
+
+## 差し戻し後の再検証
+
+Python・PyTorch・Transformers のバージョンと CUDA・BF16 の確認に使った `python -c` の実コマンド全文、出力、終了コードを環境ログに記録した。 [環境ログ](gate_logs/environment.log)
+
+`task/qwen/.venv/bin/python task/qwen/gate_test.py` を再実行し、`EXIT=0` を確認した。A は `correct=true`、`combined_score=40.56538617368254`、一致率と perplexity 比はいずれも `1.0`。B〜D はすべて `correct=false`、`combined_score=0.0` で、拒否理由は初回と一致した。 [コマンドと終了コード](gate_logs/20261204T033849.723537Z/gate_test.command.log)、[標準出力](gate_logs/20261204T033849.723537Z/gate_test.stdout.log)、[標準エラー](gate_logs/20261204T033849.723537Z/gate_test.stderr.log)
+
+再実行の各ケースのディレクトリに `command.log`、`stdout.log`、`stderr.log`、`metrics.json`、`correct.json` を保存した。 [A](gate_logs/20261204T033849.723537Z/A/)、[B](gate_logs/20261204T033849.723537Z/B/)、[C](gate_logs/20261204T033849.723537Z/C/)、[D](gate_logs/20261204T033849.723537Z/D/)、[候補ソース](gate_logs/candidates/20261204T033849.723537Z/)
