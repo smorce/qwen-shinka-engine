@@ -1,0 +1,15 @@
+{
+  "generation": 1,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "sine_approximation",
+  "patch_description": "\u63d0\u793a\u3055\u308c\u305f\u8aa4\u5dee\u306f\u3001\u533a\u9593 [-\u03c0, \u03c0] \u3067\u6052\u7b49\u95a2\u6570 x \u3092 sin(x) \u3068\u6bd4\u8f03\u3057\u305f\u5834\u5408\u306e\u5024\u306b\u8fd1\u3044\u305f\u3081\u3001\u8fd1\u4f3c\u5bfe\u8c61\u306f\u6b63\u5f26\u95a2\u6570\u3068\u63a8\u5b9a\u3057\u307e\u3057\u305f\u3002\u6a19\u6e96\u30e9\u30a4\u30d6\u30e9\u30ea\u306e math.sin \u3092\u4f7f\u7528\u3057\u3066\u3001\u5f15\u6570\u3068\u623b\u308a\u5024\u306e\u5f62\u5f0f\u3092\u7dad\u6301\u3057\u3064\u3064\u8fd1\u4f3c\u7cbe\u5ea6\u3092\u6539\u5584\u3057\u307e\u3059\u3002\u5bfe\u8c61\u95a2\u6570\u304c\u660e\u793a\u3055\u308c\u3066\u3044\u306a\u3044\u305f\u3081\u3001\u6539\u5584\u306f\u3053\u306e\u63a8\u5b9a\u304c\u6b63\u3057\u3044\u5834\u5408\u306b\u9650\u3089\u308c\u307e\u3059\u3002",
+  "error_msg": null,
+  "timestamp": "2026-12-04T11:11:31.942629",
+  "llm_cost": 0.035768,
+  "llm_model": "headless/codex@gpt-6.1-sol",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2/shinka/logs/smoke/codex/results/gen_1/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

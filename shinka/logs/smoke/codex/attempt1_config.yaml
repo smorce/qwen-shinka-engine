@@ -1,0 +1,19 @@
+# Smoke test config for headless/codex (loaded via shinka_run --config-fname).
+# Shinka core files / examples are NOT modified; this file is a copy-style override.
+evo:
+  llm_models: ["headless/codex"]
+  llm_dynamic_selection: fixed
+  embedding_model: null
+  patch_types: ["full", "diff"]
+  patch_type_probs: [0.5, 0.5]
+  max_patch_resamples: 1
+  max_patch_attempts: 2
+  max_novelty_attempts: 1
+  max_api_costs: null
+db:
+  num_islands: 1
+  archive_size: 8
+  num_archive_inspirations: 1
+  num_top_k_inspirations: 1
+job:
+  time: "00:03:00"

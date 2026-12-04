@@ -1,0 +1,66 @@
+$ .venv/bin/python logs/smoke/summarize.py logs/smoke/codex/results
+{
+  "results_dir": "logs/smoke/codex/results",
+  "total_programs": 3,
+  "evolved_programs": 2,
+  "valid_mutations": 2,
+  "best_valid_mutation_score": 0.9999999999999996,
+  "seed_score": 0.1045206624370383,
+  "programs": [
+    {
+      "id": "3f3d14dd-11e8-4bd2-b73a-fd20f174c947",
+      "generation": 0,
+      "parent_id": null,
+      "correct": true,
+      "combined_score": 0.1045206624370383,
+      "public_metrics": {
+        "score": 0.1045206624370383,
+        "mean_abs_error": 0.9478811196364102,
+        "rmse": 1.3564733974108873,
+        "max_abs_error": 3.141592653589793
+      },
+      "embedding_len": 0,
+      "patch_type": "init",
+      "patch_name": "initial_program",
+      "model_name": null,
+      "api_costs": 0.0
+    },
+    {
+      "id": "9f3318fd-dc24-40ec-aad8-7f7c598e03d6",
+      "generation": 1,
+      "parent_id": "3f3d14dd-11e8-4bd2-b73a-fd20f174c947",
+      "correct": true,
+      "combined_score": 0.9999999999999996,
+      "public_metrics": {
+        "score": 0.9999999999999996,
+        "mean_abs_error": 5.642906952426881e-17,
+        "rmse": 8.265205373182876e-17,
+        "max_abs_error": 2.220446049250313e-16
+      },
+      "embedding_len": 0,
+      "patch_type": "diff",
+      "patch_name": "range_reduced_horner_series",
+      "model_name": "headless/codex@gpt-6.1-sol",
+      "api_costs": 0.039044
+    },
+    {
+      "id": "0faa68db-6194-4967-be18-a4b1b05e7378",
+      "generation": 2,
+      "parent_id": "9f3318fd-dc24-40ec-aad8-7f7c598e03d6",
+      "correct": true,
+      "combined_score": 0.9999999999999996,
+      "public_metrics": {
+        "score": 0.9999999999999996,
+        "mean_abs_error": 1.6648951056527377e-17,
+        "rmse": 4.000110594917233e-17,
+        "max_abs_error": 1.3877787807814457e-16
+      },
+      "embedding_len": 0,
+      "patch_type": "full",
+      "patch_name": "compensated_taylor",
+      "model_name": "headless/codex@gpt-6.1-sol",
+      "api_costs": 0.043304
+    }
+  ]
+}
+EXIT=0

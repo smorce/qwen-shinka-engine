@@ -1,0 +1,29 @@
+# Smoke test config for headless/claude (loaded via shinka_run --config-fname).
+# Shinka core files / examples are NOT modified; this file is a copy-style override.
+evo:
+  llm_models: ["headless/claude"]
+  llm_dynamic_selection: fixed
+  # The example ships no task_sys_msg, so the default prompt does not mention that
+  # evaluate.py rejects math.sin / numpy.sin. Without it both agents returned
+  # math.sin(x) (see attempt3_no_task_sys_msg_0valid.log). This only overrides config.
+  task_sys_msg: >-
+    You are improving a Python function approximate(x) that approximates sin(x)
+    for x in [-pi, pi]. The evaluator REJECTS any source containing math.sin,
+    cmath.sin, numpy.sin, np.sin, "from math import sin" or "import sin" (the
+    program is then marked incorrect). Compute the approximation yourself, e.g.
+    with a polynomial / Taylor / minimax series using only arithmetic. Outputs
+    must be finite with |output| <= 10. Score = 1 / (1 + 4*rmse + max_abs_error).
+  embedding_model: null
+  patch_types: ["full", "diff"]
+  patch_type_probs: [0.5, 0.5]
+  max_patch_resamples: 1
+  max_patch_attempts: 2
+  max_novelty_attempts: 1
+  max_api_costs: null
+db:
+  num_islands: 1
+  archive_size: 8
+  num_archive_inspirations: 1
+  num_top_k_inspirations: 1
+job:
+  time: "00:03:00"

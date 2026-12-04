@@ -1,0 +1,64 @@
+{
+  "results_dir": "logs/smoke/claude/results",
+  "total_programs": 3,
+  "evolved_programs": 2,
+  "valid_mutations": 2,
+  "best_valid_mutation_score": 0.9999999999999303,
+  "seed_score": 0.1045206624370383,
+  "programs": [
+    {
+      "id": "949d7afa-cb21-4a3b-a362-f9ffe6f33cb3",
+      "generation": 0,
+      "parent_id": null,
+      "correct": true,
+      "combined_score": 0.1045206624370383,
+      "public_metrics": {
+        "score": 0.1045206624370383,
+        "mean_abs_error": 0.9478811196364102,
+        "rmse": 1.3564733974108873,
+        "max_abs_error": 3.141592653589793
+      },
+      "embedding_len": 0,
+      "patch_type": "init",
+      "patch_name": "initial_program",
+      "model_name": null,
+      "api_costs": 0.0
+    },
+    {
+      "id": "9bfa803c-1c0b-48f4-ae5d-c123c673f0b0",
+      "generation": 1,
+      "parent_id": "949d7afa-cb21-4a3b-a362-f9ffe6f33cb3",
+      "correct": true,
+      "combined_score": 0.9999999999999303,
+      "public_metrics": {
+        "score": 0.9999999999999303,
+        "mean_abs_error": 2.203090110305705e-15,
+        "rmse": 6.989342094187905e-15,
+        "max_abs_error": 4.163336342344337e-14
+      },
+      "embedding_len": 0,
+      "patch_type": "full",
+      "patch_name": "range_reduced_horner_sin",
+      "model_name": "headless/claude",
+      "api_costs": 0.168713
+    },
+    {
+      "id": "38dd2e48-b2de-4e19-8811-c8f4e176bdbc",
+      "generation": 2,
+      "parent_id": "9bfa803c-1c0b-48f4-ae5d-c123c673f0b0",
+      "correct": true,
+      "combined_score": 0.9999999999999303,
+      "public_metrics": {
+        "score": 0.9999999999999303,
+        "mean_abs_error": 2.203090110305705e-15,
+        "rmse": 6.989342094187905e-15,
+        "max_abs_error": 4.163336342344337e-14
+      },
+      "embedding_len": 0,
+      "patch_type": "full",
+      "patch_name": "minimax_chebyshev_horner",
+      "model_name": "headless/claude",
+      "api_costs": 0.084113
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+Looking at the current program — it just returns `x`, which is only the first term of the Taylor series for sin(x). I'll implement a proper approximation using range reduction and Horner's method evaluation of the Taylor polynomial.
+<NAME>
+range_reduced_horner_sin
+</NAME>
+<DESCRIPTION>
+Structural redesign from identity function to a two-phase architecture: (1) range reduction using sin(x) symmetry properties to map any x in [-pi, pi] down to [0, pi/2], then (2) Horner's method evaluation of the Taylor polynomial for sin(x) through the x^17 term. Range reduction halves the input domain, which means fewer polynomial terms are needed for machine-precision accuracy. Horner's method minimizes floating-point operations and rounding error by nesting the polynomial evaluation.
+</DESCRIPTION>
+<CODE>
+```python
+# EVOLVE-BLOCK-START
+def approximate(x: float) -> float:
+    PI = 3.141592653589793
+    sign = 1.0
+    if x < 0.0:
+        sign = -1.0
+        x = -x
+    if x > PI * 0.5:
+        x = PI - x
+    u = x * x
+    s = 1.0 / 355687428096000.0
+    s = s * u - 1.0 / 1307674368000.0
+    s = s * u + 1.0 / 6227020800.0
+    s = s * u - 1.0 / 39916800.0
+    s = s * u + 1.0 / 362880.0
+    s = s * u - 1.0 / 5040.0
+    s = s * u + 1.0 / 120.0
+    s = s * u - 1.0 / 6.0
+    s = s * u + 1.0
+    return sign * x * s
+# EVOLVE-BLOCK-END
+```
+</CODE>

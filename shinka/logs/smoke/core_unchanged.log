@@ -1,0 +1,4 @@
+$ git diff --stat -- shinka/shinka shinka/examples shinka/pyproject.toml
+EXIT=0
+$ git status --porcelain -- shinka/shinka shinka/examples shinka/pyproject.toml
+EXIT=0

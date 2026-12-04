@@ -1,0 +1,12 @@
+$ /home/smorce/.local/bin/uv venv --python 3.12 shinka/.venv
+Using CPython 3.12.3 interpreter at: /usr/bin/python3.12
+Creating virtual environment at: shinka/.venv
+Activate with: source shinka/.venv/bin/activate
+EXIT=0
+$ /home/smorce/.local/bin/uv pip install --python shinka/.venv/bin/python -e shinka
+ + typing-inspection==0.4.5
+ + unidiff==1.0.1
+ + urllib3==2.8.0
+ + websockets==17.4
+ + yarl==1.25.1
+EXIT=0
