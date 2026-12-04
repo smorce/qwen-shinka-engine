@@ -1,0 +1,13 @@
+{
+  "max_new_tokens": 64,
+  "prompts": [
+    {
+      "id": "recipe-notes",
+      "text": "Rewrite these kitchen notes as directions for someone making bread for the first time. Mix the flour and water in a large bowl and let them rest while you find the scale and measure the salt. Add the salt and yeast, knead until no dry flour remains, then cover the bowl with a damp towel. The dough should rise until it looks noticeably fuller and feels loose when you tilt the bowl. On a cool day this may take longer, so avoid using the clock as your only guide. Shape the loaf on a lightly floured board. Let it rest again until a gentle touch leaves an indentation that returns slowly. Heat the oven during this rest. The loaf is ready when the crust is brown on all sides. Move it to a rack to cool before cutting, so the steam can escape and the interior can set.\n\nDirections:"
+    },
+    {
+      "id": "python-parser",
+      "text": "Write a Python function called parse_duration that converts a string like '02:15:09' to a count of seconds. The string uses three fields separated by colons. The hour field can have any positive number of digits, including leading zeros, but minutes and seconds must have exactly two digits and be between zero and fifty-nine. A string with spaces at either end is allowed, but embedded spaces and negative numbers should produce ValueError. Treat an empty field as an error rather than assuming zero. The function will be used by a command line program that reads recordings one line at a time. It does not have to handle time zones or dates beyond the duration itself. Show the implementation and three examples, including one input that raises ValueError. Keep the explanation short enough to fit beside the function in a tutorial.\n\nPython:\n"
+    }
+  ]
+}

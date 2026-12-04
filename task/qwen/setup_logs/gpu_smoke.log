@@ -1,0 +1,35 @@
+$ /usr/lib/wsl/lib/nvidia-smi
+Fri Dec  4 12:22:33 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+|  0%   37C    P5    49W / 450W |   1906MiB / 24564MiB |      4%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|    0   N/A  N/A       643      G   /Xwayland                       N/A      |
++-----------------------------------------------------------------------------+
+$ timeout 600 task/qwen/.venv/bin/python -u - < task/qwen/setup_logs/gpu_smoke.tmp
+HF_HOME=/home/smorce/agent-manager-local/swarm-worktrees/6c4d8f34d5d1/T3/task/qwen/.venv/hf-home; HF_HUB_DISABLE_IMPLICIT_TOKEN=1; token present=False
+Python=3.12.3; torch=2.7.1+cu118; CUDA build=11.8; transformers=5.9.0
+torch.cuda.is_available()=True
+GPU=NVIDIA GeForce RTX 4090; BF16 supported=True
+BF16 matrix multiply: shape=(128, 128) device=cuda:0 value=32.0
+Loading Qwen/Qwen3.5-0.8B@2fc06364715b967f1860aea9cf38778875588b17
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 4672.26it/s]
+Model=Qwen3_5ForCausalLM device=cuda:0 dtype=torch.bfloat16
+Generated IDs=[[11751, 13, 198, 760, 6511, 3177, 314, 9338, 369, 11751, 13, 198, 760, 6511, 3177, 314]]
+Generated text=' Paris.\nThe capital city of France is Paris.\nThe capital city of'
+EXIT=0
