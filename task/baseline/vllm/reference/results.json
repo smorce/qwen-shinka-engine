@@ -1,0 +1,558 @@
+{
+  "engine": "vllm",
+  "status": "ok",
+  "model": "Qwen/Qwen3.5-0.8B",
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "model_loaded_snapshot": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/.venv-vllm/hf-home/hub/models--Qwen--Qwen3.5-0.8B/snapshots/2fc06364715b967f1860aea9cf38778875588b17",
+  "context_lengths": [
+    512,
+    4096,
+    32768
+  ],
+  "config": {
+    "dtype": "bfloat16",
+    "batch_size": 1,
+    "do_sample": false,
+    "temperature": 0.0,
+    "max_new_tokens": 128,
+    "ignore_eos": "SamplingParams(ignore_eos=True): EOS stop removed; EOS logits untouched (min_tokens not used)",
+    "eos_token_ids": [
+      248044,
+      248046
+    ],
+    "warmup": 2,
+    "trials": 5,
+    "engine_args": {
+      "model": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/.venv-vllm/hf-home/hub/models--Qwen--Qwen3.5-0.8B/snapshots/2fc06364715b967f1860aea9cf38778875588b17",
+      "tokenizer": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/.venv-vllm/hf-home/hub/models--Qwen--Qwen3.5-0.8B/snapshots/2fc06364715b967f1860aea9cf38778875588b17",
+      "dtype": "bfloat16",
+      "seed": 0,
+      "max_model_len": 32896,
+      "max_num_seqs": 1,
+      "gpu_memory_utilization": 0.8,
+      "enable_prefix_caching": false,
+      "disable_log_stats": true,
+      "limit_mm_per_prompt": {
+        "image": 0,
+        "video": 0
+      },
+      "worker_extension_cls": "bench_vllm_worker_ext.BenchPeakExtension"
+    },
+    "sampling_params": "SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.0, watermarking=None, top_p=1.0, top_k=0, min_p=0.0, seed=0, stop=[], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=True, max_tokens=128, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=None, extra_args=None)",
+    "timing": "LLMEngine.add_request -> step() loop; TTFT = first output containing >=1 token received by caller",
+    "prompt": "token ids from common.build_prompt (HF tokenizer of the same snapshot) passed as prompt_token_ids",
+    "child_env_workarounds": {
+      "CUDA_MODULE_LOADING": "LAZY",
+      "VLLM_USE_FLASHINFER_SAMPLER": "0"
+    }
+  },
+  "env": {
+    "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "executable": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/.venv-vllm/bin/python",
+    "git_commit": "684cc131fee56085aa4a60472a0386917b800a58",
+    "nvidia_smi_driver": "name, driver_version, memory.total [MiB], memory.used [MiB]\nNVIDIA GeForce RTX 4090, 528.24, 24564 MiB, 22063 MiB\n",
+    "hf_env": {
+      "HF_TOKEN": "<unset>",
+      "HUGGING_FACE_HUB_TOKEN": "<unset>",
+      "HF_TOKEN_PATH": "<unset>",
+      "HF_HUB_CACHE": "<unset>",
+      "HUGGINGFACE_HUB_CACHE": "<unset>",
+      "TRANSFORMERS_CACHE": "<unset>",
+      "HF_MODULES_CACHE": "<unset>",
+      "HF_HUB_DISABLE_IMPLICIT_TOKEN": "1",
+      "HF_HOME": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/.venv-vllm/hf-home",
+      "HF_HOME/token": "absent"
+    },
+    "torch": "2.13.0+cu129",
+    "torch_cuda": "12.9",
+    "transformers": "5.19.0",
+    "vllm": "0.32.0",
+    "gpu": "NVIDIA GeForce RTX 4090"
+  },
+  "results": {
+    "512": {
+      "ttft_ms": {
+        "median": 29.426352004520595,
+        "iqr": 0.16433396376669407,
+        "q1": 29.39959999639541,
+        "q3": 29.563933960162103,
+        "mean": 30.915385973639786,
+        "std": 3.9223348388751735,
+        "min": 28.31288194283843,
+        "max": 37.87416196428239,
+        "samples": [
+          37.87416196428239,
+          29.39959999639541,
+          29.426352004520595,
+          28.31288194283843,
+          29.563933960162103
+        ]
+      },
+      "prefill_tok_s": {
+        "median": 17399.370466354256,
+        "iqr": 96.80407658722106,
+        "q1": 17318.398853478993,
+        "q3": 17415.202930066214,
+        "mean": 16747.012887183657,
+        "std": 1830.8958177442344,
+        "min": 13518.450929233673,
+        "max": 18083.641256785137,
+        "samples": [
+          13518.450929233673,
+          17415.202930066214,
+          17399.370466354256,
+          18083.641256785137,
+          17318.398853478993
+        ]
+      },
+      "decode_tok_s": {
+        "median": 408.3928290189388,
+        "iqr": 2.977087370868503,
+        "q1": 408.17057078506554,
+        "q3": 411.14765815593404,
+        "mean": 409.52935125568604,
+        "std": 2.1884902947763645,
+        "min": 407.41672059789147,
+        "max": 412.5189777206005,
+        "samples": [
+          408.17057078506554,
+          408.3928290189388,
+          407.41672059789147,
+          412.5189777206005,
+          411.14765815593404
+        ]
+      },
+      "total_ms": {
+        "median": 340.37469793111086,
+        "iqr": 2.69110593944788,
+        "q1": 338.45539297908545,
+        "q3": 341.1464989185333,
+        "mean": 341.0345377633348,
+        "std": 4.858904367985658,
+        "min": 336.17750601843,
+        "max": 349.01859296951443,
+        "samples": [
+          349.01859296951443,
+          340.37469793111086,
+          341.1464989185333,
+          336.17750601843,
+          338.45539297908545
+        ]
+      },
+      "prompt_tokens": 512,
+      "generated_tokens": 128,
+      "trials": [
+        {
+          "ttft_ms": 37.87416196428239,
+          "total_ms": 349.01859296951443,
+          "prefill_tok_s": 13518.450929233673,
+          "decode_tok_s": 408.17057078506554,
+          "prompt_tokens": 512,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 29.39959999639541,
+          "total_ms": 340.37469793111086,
+          "prefill_tok_s": 17415.202930066214,
+          "decode_tok_s": 408.3928290189388,
+          "prompt_tokens": 512,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 29.426352004520595,
+          "total_ms": 341.1464989185333,
+          "prefill_tok_s": 17399.370466354256,
+          "decode_tok_s": 407.41672059789147,
+          "prompt_tokens": 512,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 28.31288194283843,
+          "total_ms": 336.17750601843,
+          "prefill_tok_s": 18083.641256785137,
+          "decode_tok_s": 412.5189777206005,
+          "prompt_tokens": 512,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 29.563933960162103,
+          "total_ms": 338.45539297908545,
+          "prefill_tok_s": 17318.398853478993,
+          "decode_tok_s": 411.14765815593404,
+          "prompt_tokens": 512,
+          "generated_tokens": 128
+        }
+      ],
+      "vram_peak_scope": "measured trials only (on the vLLM GPU worker process: synchronize + reset_peak_memory_stats after warmup, max_memory_allocated/reserved after trials; includes vLLM's preallocated KV cache and CUDA graph pool held in torch's caching allocator)",
+      "vram_peak_allocated_mib": 19345.3564453125,
+      "vram_peak_reserved_mib": 19406.0,
+      "vram_peak_worker_pid": 1379404,
+      "eos_tokens_in_output_trial0": 0,
+      "outputs_identical_across_trials": true,
+      "output_text_trial0": "\n\n<think>\n\n</think>\n\nThe northern river station measures water level, temperature, and flow rate every ten minutes. Data is stored with a timestamp, sensor identifier, and a quality flag; the flag indicates whether the reading is trusted (flag zero), interpolated from neighbors (flag one), or a sensor fault (flag two). Engineers visit the station once a month to inspect the intake filter, desiccant, and compare the transducer against a manual gauge. During the spring melt, the flow rate can spike by eight times within two days, prompting the logger to switch to a two-minute interval whenever the level rises faster than five centimeters per",
+      "output_text_trial0_equals_hf": false,
+      "prompt_head": "Read the following technical notes carefully. A question follows at the end.\n\nNote on the river station. The northern ri",
+      "nvidia_smi_compute_apps_during": [
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n",
+          "stderr": "",
+          "time": "2026-12-04T17:09:26+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n",
+          "stderr": "",
+          "time": "2026-12-04T17:09:27+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n",
+          "stderr": "",
+          "time": "2026-12-04T17:09:27+0900"
+        }
+      ],
+      "nvidia_smi_compute_apps_during_summary": {
+        "own_pid": 1378734,
+        "polls": 3,
+        "polls_unavailable": 0,
+        "polls_listing_own_pid": 0,
+        "polls_with_other_compute_apps": 0,
+        "other_compute_apps": []
+      }
+    },
+    "4096": {
+      "ttft_ms": {
+        "median": 57.63441103044897,
+        "iqr": 0.999359879642725,
+        "q1": 56.686731055378914,
+        "q3": 57.68609093502164,
+        "mean": 57.34239821322262,
+        "std": 0.7742307673717123,
+        "min": 56.413167039863765,
+        "max": 58.29159100539982,
+        "samples": [
+          57.63441103044897,
+          57.68609093502164,
+          56.686731055378914,
+          58.29159100539982,
+          56.413167039863765
+        ]
+      },
+      "prefill_tok_s": {
+        "median": 71068.65372209725,
+        "iqr": 1251.7838225841551,
+        "q1": 71004.98462642905,
+        "q3": 72256.76844901321,
+        "mean": 71440.99891079182,
+        "std": 965.8471802131634,
+        "min": 70267.4250153949,
+        "max": 72607.16274102472,
+        "samples": [
+          71068.65372209725,
+          71004.98462642905,
+          72256.76844901321,
+          70267.4250153949,
+          72607.16274102472
+        ]
+      },
+      "decode_tok_s": {
+        "median": 392.448255964287,
+        "iqr": 3.528257503561349,
+        "q1": 391.1183947904172,
+        "q3": 394.64665229397855,
+        "mean": 393.24511409443875,
+        "std": 2.498294678072607,
+        "min": 391.11776252061634,
+        "max": 396.8945049028947,
+        "samples": [
+          392.448255964287,
+          396.8945049028947,
+          391.1183947904172,
+          391.11776252061634,
+          394.64665229397855
+        ]
+      },
+      "total_ms": {
+        "median": 381.2439520843327,
+        "iqr": 3.176565980538726,
+        "q1": 378.22002707980573,
+        "q3": 381.39659306034446,
+        "mean": 380.30658301431686,
+        "std": 2.2713045765508446,
+        "min": 377.6703649200499,
+        "max": 383.0019779270515,
+        "samples": [
+          381.2439520843327,
+          377.6703649200499,
+          381.39659306034446,
+          383.0019779270515,
+          378.22002707980573
+        ]
+      },
+      "prompt_tokens": 4096,
+      "generated_tokens": 128,
+      "trials": [
+        {
+          "ttft_ms": 57.63441103044897,
+          "total_ms": 381.2439520843327,
+          "prefill_tok_s": 71068.65372209725,
+          "decode_tok_s": 392.448255964287,
+          "prompt_tokens": 4096,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 57.68609093502164,
+          "total_ms": 377.6703649200499,
+          "prefill_tok_s": 71004.98462642905,
+          "decode_tok_s": 396.8945049028947,
+          "prompt_tokens": 4096,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 56.686731055378914,
+          "total_ms": 381.39659306034446,
+          "prefill_tok_s": 72256.76844901321,
+          "decode_tok_s": 391.1183947904172,
+          "prompt_tokens": 4096,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 58.29159100539982,
+          "total_ms": 383.0019779270515,
+          "prefill_tok_s": 70267.4250153949,
+          "decode_tok_s": 391.11776252061634,
+          "prompt_tokens": 4096,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 56.413167039863765,
+          "total_ms": 378.22002707980573,
+          "prefill_tok_s": 72607.16274102472,
+          "decode_tok_s": 394.64665229397855,
+          "prompt_tokens": 4096,
+          "generated_tokens": 128
+        }
+      ],
+      "vram_peak_scope": "measured trials only (on the vLLM GPU worker process: synchronize + reset_peak_memory_stats after warmup, max_memory_allocated/reserved after trials; includes vLLM's preallocated KV cache and CUDA graph pool held in torch's caching allocator)",
+      "vram_peak_allocated_mib": 19453.72900390625,
+      "vram_peak_reserved_mib": 19618.0,
+      "vram_peak_worker_pid": 1379404,
+      "eos_tokens_in_output_trial0": 1,
+      "outputs_identical_across_trials": true,
+      "output_text_trial0": "\n\n<think>\n\n</think>\n\nThe station measures water level, temperature, and flow rate every ten minutes. Data quality is controlled by a quality flag: a zero flag indicates a trusted reading, a one flag indicates an interpolated reading from neighbors, and a two flag indicates a sensor fault. Engineers inspect the station monthly to verify the data, and the system automatically detects and corrects gaps, spikes, and drifts before publishing the values.<|endoftext|><|im_start|>\n\n<think>\n\n</think>\n\nThe station measures water level, temperature, and flow rate every ten minutes. Data quality is controlled by a quality flag: a zero flag indicates a trusted reading, a one flag",
+      "output_text_trial0_equals_hf": true,
+      "prompt_head": "Read the following technical notes carefully. A question follows at the end.\n\nNote on the river station. The northern ri",
+      "nvidia_smi_compute_apps_during": [
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n",
+          "stderr": "",
+          "time": "2026-12-04T17:09:28+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n",
+          "stderr": "",
+          "time": "2026-12-04T17:09:29+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n",
+          "stderr": "",
+          "time": "2026-12-04T17:09:30+0900"
+        }
+      ],
+      "nvidia_smi_compute_apps_during_summary": {
+        "own_pid": 1378734,
+        "polls": 3,
+        "polls_unavailable": 0,
+        "polls_listing_own_pid": 0,
+        "polls_with_other_compute_apps": 0,
+        "other_compute_apps": []
+      }
+    },
+    "32768": {
+      "ttft_ms": {
+        "median": 596.2607780238613,
+        "iqr": 3.6450150655582547,
+        "q1": 592.7407490089536,
+        "q3": 596.3857640745118,
+        "mean": 594.8475446319208,
+        "std": 2.3890863871586925,
+        "min": 591.810615034774,
+        "max": 597.0398170175031,
+        "samples": [
+          591.810615034774,
+          596.2607780238613,
+          597.0398170175031,
+          592.7407490089536,
+          596.3857640745118
+        ]
+      },
+      "prefill_tok_s": {
+        "median": 54955.8200165376,
+        "iqr": 337.87589560048946,
+        "q1": 54944.30278839788,
+        "q3": 55282.17868399837,
+        "mean": 55087.09549651545,
+        "std": 221.57915853780582,
+        "min": 54884.11168905232,
+        "max": 55369.06430459109,
+        "samples": [
+          55369.06430459109,
+          54955.8200165376,
+          54884.11168905232,
+          55282.17868399837,
+          54944.30278839788
+        ]
+      },
+      "decode_tok_s": {
+        "median": 342.91784946108066,
+        "iqr": 0.9996086520943095,
+        "q1": 342.12304187599824,
+        "q3": 343.12265052809255,
+        "mean": 342.82654816996944,
+        "std": 0.9383608100030838,
+        "min": 341.7843516095878,
+        "max": 344.18484737508794,
+        "samples": [
+          342.12304187599824,
+          341.7843516095878,
+          343.12265052809255,
+          344.18484737508794,
+          342.91784946108066
+        ]
+      },
+      "total_ms": {
+        "median": 966.7368560330942,
+        "iqr": 4.147763014771044,
+        "q1": 963.0220929393545,
+        "q3": 967.1698559541255,
+        "mean": 965.2994865784422,
+        "std": 2.7366668118125643,
+        "min": 961.7285210406408,
+        "max": 967.8401069249958,
+        "samples": [
+          963.0220929393545,
+          967.8401069249958,
+          967.1698559541255,
+          961.7285210406408,
+          966.7368560330942
+        ]
+      },
+      "prompt_tokens": 32768,
+      "generated_tokens": 128,
+      "trials": [
+        {
+          "ttft_ms": 591.810615034774,
+          "total_ms": 963.0220929393545,
+          "prefill_tok_s": 55369.06430459109,
+          "decode_tok_s": 342.12304187599824,
+          "prompt_tokens": 32768,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 596.2607780238613,
+          "total_ms": 967.8401069249958,
+          "prefill_tok_s": 54955.8200165376,
+          "decode_tok_s": 341.7843516095878,
+          "prompt_tokens": 32768,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 597.0398170175031,
+          "total_ms": 967.1698559541255,
+          "prefill_tok_s": 54884.11168905232,
+          "decode_tok_s": 343.12265052809255,
+          "prompt_tokens": 32768,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 592.7407490089536,
+          "total_ms": 961.7285210406408,
+          "prefill_tok_s": 55282.17868399837,
+          "decode_tok_s": 344.18484737508794,
+          "prompt_tokens": 32768,
+          "generated_tokens": 128
+        },
+        {
+          "ttft_ms": 596.3857640745118,
+          "total_ms": 966.7368560330942,
+          "prefill_tok_s": 54944.30278839788,
+          "decode_tok_s": 342.91784946108066,
+          "prompt_tokens": 32768,
+          "generated_tokens": 128
+        }
+      ],
+      "vram_peak_scope": "measured trials only (on the vLLM GPU worker process: synchronize + reset_peak_memory_stats after warmup, max_memory_allocated/reserved after trials; includes vLLM's preallocated KV cache and CUDA graph pool held in torch's caching allocator)",
+      "vram_peak_allocated_mib": 19453.72900390625,
+      "vram_peak_reserved_mib": 19618.0,
+      "vram_peak_worker_pid": 1379404,
+      "eos_tokens_in_output_trial0": 1,
+      "outputs_identical_across_trials": true,
+      "output_text_trial0": "\n\n<think>\n\n</think>\n\nThe station measures water level, temperature, and flow rate every ten minutes. Data quality is controlled by a quality flag: a zero flag indicates a trusted reading, a one flag indicates an interpolated reading from neighbors, and a two flag indicates a sensor fault. Engineers inspect the station monthly to verify the data, and the system automatically switches to a two-minute interval during the spring melt when the water level rises faster than five centimeters per hour. The data is transmitted hourly to a regional office, where an automated script checks for gaps, spikes, and drifts before publishing the values.<|endoftext|><|im_start|> answer requires a single,",
+      "output_text_trial0_equals_hf": false,
+      "prompt_head": "Read the following technical notes carefully. A question follows at the end.\n\nNote on the river station. The northern ri",
+      "nvidia_smi_compute_apps_during": [
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n",
+          "stderr": "",
+          "time": "2026-12-04T17:09:32+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n",
+          "stderr": "",
+          "time": "2026-12-04T17:09:33+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n",
+          "stderr": "",
+          "time": "2026-12-04T17:09:34+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n",
+          "stderr": "",
+          "time": "2026-12-04T17:09:36+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n",
+          "stderr": "",
+          "time": "2026-12-04T17:09:37+0900"
+        },
+        {
+          "cmd": "/usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv",
+          "returncode": 0,
+          "stdout": "pid, process_name, used_gpu_memory [MiB]\n",
+          "stderr": "",
+          "time": "2026-12-04T17:09:37+0900"
+        }
+      ],
+      "nvidia_smi_compute_apps_during_summary": {
+        "own_pid": 1378734,
+        "polls": 6,
+        "polls_unavailable": 0,
+        "polls_listing_own_pid": 0,
+        "polls_with_other_compute_apps": 0,
+        "other_compute_apps": []
+      }
+    }
+  }
+}

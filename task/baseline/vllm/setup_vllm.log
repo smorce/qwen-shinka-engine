@@ -1,0 +1,12 @@
+Using Python 3.12.3 environment at: vllm/.venv-vllm
+Resolved 196 packages in 29.98s
+Uninstalled 1 package in 2ms
+Installed 1 package in 2ms
+ - torchcodec==1.0.0
+ + torchcodec==0.15.0+cu129
+torch 2.13.0+cu129 cuda 12.9 available True
+vllm 0.32.0 transformers 5.19.0
+HF_HOME /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/.venv-vllm/hf-home token file: False
+Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]Fetching 13 files: 100%|██████████| 13/13 [00:00<00:00, 797.44it/s]
+snapshot /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/.venv-vllm/hf-home/hub/models--Qwen--Qwen3.5-0.8B/snapshots/2fc06364715b967f1860aea9cf38778875588b17 revision 2fc06364715b967f1860aea9cf38778875588b17
+EXIT=0

@@ -1,0 +1,4 @@
+=== 2026-12-04T16:53:47+0900 pre-run /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-04T16:54:25+0900 post-run /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]

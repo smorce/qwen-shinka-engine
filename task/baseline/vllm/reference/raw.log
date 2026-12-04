@@ -1,0 +1,174 @@
+date: 2026-12-04T17:09:03+0900
+invoked: /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/.venv-vllm/bin/python vllm/bench_vllm.py --out-dir vllm/reference (cwd=/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline)
+child command: /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/.venv-vllm/bin/python /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/bench_vllm.py --child --results /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/reference/results.json --smi-log /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/reference/nvidia_smi.log
+model: Qwen/Qwen3.5-0.8B revision=2fc06364715b967f1860aea9cf38778875588b17
+hf env: {"HF_TOKEN": "<unset>", "HUGGING_FACE_HUB_TOKEN": "<unset>", "HF_TOKEN_PATH": "<unset>", "HF_HUB_CACHE": "<unset>", "HUGGINGFACE_HUB_CACHE": "<unset>", "TRANSFORMERS_CACHE": "<unset>", "HF_MODULES_CACHE": "<unset>", "HF_HUB_DISABLE_IMPLICIT_TOKEN": "1", "HF_HOME": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/.venv-vllm/hf-home", "HF_HOME/token": "absent"}
+CUDA_MODULE_LOADING=LAZY HF_HUB_OFFLINE=1 VLLM_NO_USAGE_STATS=1 VLLM_USE_FLASHINFER_SAMPLER=0 PYTHONPATH=/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm BENCH_VLLM_EXTRA_ENGINE_ARGS=<unset>
+=== pre-run: nvidia-smi ===
+Fri Dec  4 17:09:03 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+|  0%   38C    P8    15W / 450W |   1902MiB / 24564MiB |     15%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|    0   N/A  N/A       643      G   /Xwayland                       N/A      |
++-----------------------------------------------------------------------------+
+
+=== pre-run: /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+
+pre-run other compute apps on GPU: 0
+=== child output ===
+revision requested=2fc06364715b967f1860aea9cf38778875588b17 resolved_snapshot=/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/.venv-vllm/hf-home/hub/models--Qwen--Qwen3.5-0.8B/snapshots/2fc06364715b967f1860aea9cf38778875588b17
+engine args: {"model": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/.venv-vllm/hf-home/hub/models--Qwen--Qwen3.5-0.8B/snapshots/2fc06364715b967f1860aea9cf38778875588b17", "tokenizer": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/.venv-vllm/hf-home/hub/models--Qwen--Qwen3.5-0.8B/snapshots/2fc06364715b967f1860aea9cf38778875588b17", "dtype": "bfloat16", "seed": 0, "max_model_len": 32896, "max_num_seqs": 1, "gpu_memory_utilization": 0.8, "enable_prefix_caching": false, "disable_log_stats": true, "limit_mm_per_prompt": {"image": 0, "video": 0}, "worker_extension_cls": "bench_vllm_worker_ext.BenchPeakExtension"}
+(MainProcess pid=1378734) INFO 12-04 17:09:08 [model.py:733] Resolved architecture: Qwen3_5ForConditionalGeneration
+(MainProcess pid=1378734) INFO 12-04 17:09:08 [model.py:2152] Using max model len 32896
+(MainProcess pid=1378734) WARNING 12-04 17:09:08 [flashinfer.py:99] FlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc (CUDA_HOME, CUDA_PATH, PATH or /usr/local/cuda) or ninja (PATH) is missing. Set CUDA_HOME to a CUDA toolkit and put ninja on PATH, or run `vllm download-kernels`.
+(MainProcess pid=1378734) INFO 12-04 17:09:09 [model.py:951] All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+(MainProcess pid=1378734) INFO 12-04 17:09:09 [model.py:1008] Disabled mm_prefix attention mode because multimodal inputs are configuration-disabled. Attention backends without mm_prefix support may now be selected.
+(MainProcess pid=1378734) INFO 12-04 17:09:09 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=2048.
+(MainProcess pid=1378734) INFO 12-04 17:09:09 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=1378734) WARNING 12-04 17:09:12 [system_utils.py:153] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reasons: CUDA is initialized; WSL is detected and NVML is not compatible with fork
+(EngineCore pid=1379404) INFO 12-04 17:09:16 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/.venv-vllm/hf-home/hub/models--Qwen--Qwen3.5-0.8B/snapshots/2fc06364715b967f1860aea9cf38778875588b17', speculative_config=None, tokenizer='/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/.venv-vllm/hf-home/hub/models--Qwen--Qwen3.5-0.8B/snapshots/2fc06364715b967f1860aea9cf38778875588b17', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=32896, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/.venv-vllm/hf-home/hub/models--Qwen--Qwen3.5-0.8B/snapshots/2fc06364715b967f1860aea9cf38778875588b17, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [2048], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 2, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=1379404) WARNING 12-04 17:09:16 [flashinfer.py:99] FlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc (CUDA_HOME, CUDA_PATH, PATH or /usr/local/cuda) or ninja (PATH) is missing. Set CUDA_HOME to a CUDA toolkit and put ninja on PATH, or run `vllm download-kernels`.
+(EngineCore pid=1379404) INFO 12-04 17:09:17 [worker_base.py:317] Injected <class 'bench_vllm_worker_ext.BenchPeakExtension'> into <class 'vllm.v1.worker.gpu_worker.Worker'> for extended collective_rpc calls ['bench_read_peak', 'bench_reset_peak']
+(EngineCore pid=1379404) INFO 12-04 17:09:17 [parallel_state.py:1906] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_bff6f2cbb1b74d6ea67e05e15bfc0be2 backend=nccl
+(EngineCore pid=1379404) INFO 12-04 17:09:17 [parallel_state.py:2350] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=1379404) INFO 12-04 17:09:17 [gpu_worker.py:518] Using V2 Model Runner
+(EngineCore pid=1379404) WARNING 12-04 17:09:18 [buffer_utils.py:47] Pinned memory is not available on this platform; falling back to device memory for UVA buffers.
+(EngineCore pid=1379404) INFO 12-04 17:09:18 [model_runner.py:392] Loading model from scratch...
+(EngineCore pid=1379404) INFO 12-04 17:09:19 [cuda.py:565] Using backend AttentionBackendEnum.FLASH_ATTN for vit attention
+(EngineCore pid=1379404) INFO 12-04 17:09:19 [mm_encoder_attention.py:372] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.
+(EngineCore pid=1379404) INFO 12-04 17:09:19 [qwen_gdn_linear_attn.py:221] Using Triton/FLA GDN prefill kernel (requested=auto, head_k_dim=128).
+(EngineCore pid=1379404) INFO 12-04 17:09:19 [cuda.py:506] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=1379404) INFO 12-04 17:09:19 [flash_attn.py:1117] Using FlashAttention version 2
+<frozen importlib._bootstrap_external>:1297: FutureWarning: The cuda.cudart module is deprecated and will be removed in a future release, please switch to use the cuda.bindings.runtime module instead.
+<frozen importlib._bootstrap_external>:1297: FutureWarning: The cuda.nvrtc module is deprecated and will be removed in a future release, please switch to use the cuda.bindings.nvrtc module instead.
+(EngineCore pid=1379404) INFO 12-04 17:09:20 [base_loader.py:82] Initializing model took 1.657195 seconds
+(EngineCore pid=1379404) INFO 12-04 17:09:20 [weight_utils.py:1108] Filesystem type for checkpoints: EXT4. Checkpoint size: 1.63 GiB. Available RAM: 32.23 GiB.
+(EngineCore pid=1379404) INFO 12-04 17:09:20 [weight_utils.py:1131] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.0.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.1.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.10.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.12.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.13.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.14.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.16.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.17.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.18.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.2.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.20.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.21.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.22.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.4.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.5.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.6.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.8.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+(EngineCore pid=1379404) WARNING 12-04 17:09:20 [utils.py:333] Attempted to load weight layers.9.linear_attn.norm.weight with dtype torch.float32 into parameter with dtype torch.bfloat16
+
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  4.57it/s]
+
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  4.57it/s]
+
+(EngineCore pid=1379404) INFO 12-04 17:09:20 [default_loader.py:501] Loading weights took 0.23 seconds
+(EngineCore pid=1379404) INFO 12-04 17:09:21 [model_runner.py:424] Model loading took 1.43 GiB memory and 2.906434 seconds
+(EngineCore pid=1379404) INFO 12-04 17:09:21 [topk_topp_sampler.py:96] FlashInfer top-p/top-k sampling disabled via VLLM_USE_FLASHINFER_SAMPLER=0.
+(EngineCore pid=1379404) INFO 12-04 17:09:21 [torch_utils.py:295] Reducing Torch threads from 14 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=1379404) INFO 12-04 17:09:21 [interface.py:1096] Setting attention block size to 544 tokens to ensure that attention page size is >= mamba page size.
+(EngineCore pid=1379404) INFO 12-04 17:09:21 [interface.py:1120] Padding mamba page size by 2.64% to ensure that mamba page size and attention page size are exactly equal.
+(EngineCore pid=1379404) INFO 12-04 17:09:21 [utils.py:347] Using LBNHC KV cache layout.
+(EngineCore pid=1379404) INFO 12-04 17:09:21 [caching.py:342] reconstructed serializable fn from standalone compile artifacts. num_artifacts=10 num_submods=25
+(EngineCore pid=1379404) INFO 12-04 17:09:21 [decorators.py:319] [backbone] Directly load AOT compilation from path /home/smorce/.cache/vllm/torch_compile_cache/torch_aot_compile/951221939197fde92e7752c8f9e497e7c1f5fc5cf680340ff3b057e3783713ab/rank_0_0/model
+(EngineCore pid=1379404) INFO 12-04 17:09:21 [monitor.py:62] [backbone] torch.compile took 0.27 s in total
+(EngineCore pid=1379404) INFO 12-04 17:09:22 [monitor.py:91] [backbone] Initial profiling/warmup run took 0.20 s
+
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/2 [00:00<?, ?it/s]
+Capturing CUDA graphs (PIECEWISE):  50%|█████     | 1/2 [00:00<00:00,  6.52it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 2/2 [00:00<00:00, 10.46it/s]
+
+Capturing CUDA graphs (FULL):   0%|          | 0/1 [00:00<?, ?it/s]
+Capturing CUDA graphs (FULL): 100%|██████████| 1/1 [00:00<00:00, 59.19it/s]
+(EngineCore pid=1379404) INFO 12-04 17:09:23 [model_runner.py:1127] Graph capturing finished in 1 secs, took 0.08 GiB
+(EngineCore pid=1379404) INFO 12-04 17:09:23 [gpu_worker.py:759] Available KV cache memory: 17.4 GiB
+(EngineCore pid=1379404) INFO 12-04 17:09:23 [gpu_worker.py:774] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8000 is equivalent to --gpu-memory-utilization=0.7967 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.8033. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(EngineCore pid=1379404) INFO 12-04 17:09:23 [kv_cache_utils.py:2327] GPU KV cache size: 1,436,630 tokens, Maximum concurrency for 32,896 tokens per request: 43.67x
+(EngineCore pid=1379404) INFO 12-04 17:09:23 [kv_cache_utils.py:853] kv cache group sizes (32896, 32896, 32896, 544)
+(EngineCore pid=1379404) INFO 12-04 17:09:23 [kv_cache_utils.py:854] kv lcm block sizes 559232
+(EngineCore pid=1379404) INFO 12-04 17:09:24 [kernel_warmup.py:176] JIT kernel warmup starting.
+(EngineCore pid=1379404) INFO 12-04 17:09:24 [kernel_warmup.py:189] JIT kernel warmup finished in 0.00s.
+(EngineCore pid=1379404) INFO 12-04 17:09:24 [qwen_triton_warmup.py:296] Warming up Qwen GDN Triton kernels for model_type=qwen3_5_text.
+(EngineCore pid=1379404) INFO 12-04 17:09:24 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/2 [00:00<?, ?it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 2/2 [00:00<00:00, 20.92it/s]
+
+Capturing CUDA graphs (FULL):   0%|          | 0/1 [00:00<?, ?it/s]
+Capturing CUDA graphs (FULL): 100%|██████████| 1/1 [00:00<00:00, 62.48it/s]
+(EngineCore pid=1379404) INFO 12-04 17:09:24 [model_runner.py:1127] Graph capturing finished in 1 secs, took 0.00 GiB
+(EngineCore pid=1379404) INFO 12-04 17:09:24 [gpu_worker.py:971] CUDA graph pool memory: 0.0 GiB (actual), 0.08 GiB (estimated), difference: 0.08 GiB (8598323200.0%).
+(EngineCore pid=1379404) INFO 12-04 17:09:24 [gpu_worker.py:1034] Free memory on device (22.47/23.99 GiB) on startup. Desired GPU memory utilization is (0.8, 19.19 GiB). Actual usage is 1.61 GiB for consumed memory (weights + non-torch), 0.18 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=18527077581` (17.25 GiB) to fit into requested memory, or `--kv-cache-memory=22047356928` (20.53 GiB) to fully utilize gpu memory. Current kv cache memory in use is 17.4 GiB.
+(EngineCore pid=1379404) INFO 12-04 17:09:25 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(EngineCore pid=1379404) INFO 12-04 17:09:25 [core.py:395] init engine (profile, create kv cache, warmup model) took 4.25 s (compilation: 0.27 s)
+(EngineCore pid=1379404) INFO 12-04 17:09:25 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+engine ready in 16.6s
+eos_token_ids (stop disabled via ignore_eos, still selectable; same as hf/results.json): [248044, 248046]
+sampling params: SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.0, watermarking=None, top_p=1.0, top_k=0, min_p=0.0, seed=0, stop=[], stop_token_ids=[], bad_words=[], thinking_token_budget=None, include_stop_str_in_output=False, ignore_eos=True, max_tokens=128, min_tokens=0, logprobs=None, prompt_logprobs=None, skip_special_tokens=True, spaces_between_special_tokens=True, structured_outputs=None, extra_args=None)
+(MainProcess pid=1378734) WARNING 12-04 17:09:25 [input_processor.py:408] Passing raw prompts to InputProcessor is deprecated and will be removed in the future. You should instead pass the outputs of Renderer.render_cmpl() or Renderer.render_chat().
+[512] warmup 0: ttft_ms=32.72 total_ms=341.55 gen=128 finish=length
+[512] warmup 1: ttft_ms=28.66 total_ms=343.23 gen=128 finish=length
+[512] reset_peak_memory_stats on GPU worker(s): [{"pid": 1379404, "device": 0}]
+[512] trial 0: ttft_ms=37.87 total_ms=349.02 prefill_tok_s=13518.5 decode_tok_s=408.17
+[512] trial 1: ttft_ms=29.40 total_ms=340.37 prefill_tok_s=17415.2 decode_tok_s=408.39
+[512] trial 2: ttft_ms=29.43 total_ms=341.15 prefill_tok_s=17399.4 decode_tok_s=407.42
+[512] trial 3: ttft_ms=28.31 total_ms=336.18 prefill_tok_s=18083.6 decode_tok_s=412.52
+[512] trial 4: ttft_ms=29.56 total_ms=338.46 prefill_tok_s=17318.4 decode_tok_s=411.15
+[512] peak memory on GPU worker(s): [{"pid": 1379404, "device": 0, "max_memory_allocated_mib": 19345.3564453125, "max_memory_reserved_mib": 19406.0}]
+[512] compute apps during trials: polls=3 unavailable=0 own_pid=1378734 listing_own_pid=0 with_other_apps=0 other=[]
+[512] median ttft_ms=29.43 (iqr 0.16) prefill_tok_s=17399.4 decode_tok_s=408.39 (iqr 2.98) vram_peak_allocated_mib=19345.4 vram_peak_reserved_mib=19406.0 identical=True equals_hf=False
+[4096] warmup 0: ttft_ms=62.17 total_ms=387.37 gen=128 finish=length
+[4096] warmup 1: ttft_ms=62.28 total_ms=383.97 gen=128 finish=length
+[4096] reset_peak_memory_stats on GPU worker(s): [{"pid": 1379404, "device": 0}]
+[4096] trial 0: ttft_ms=57.63 total_ms=381.24 prefill_tok_s=71068.7 decode_tok_s=392.45
+[4096] trial 1: ttft_ms=57.69 total_ms=377.67 prefill_tok_s=71005.0 decode_tok_s=396.89
+[4096] trial 2: ttft_ms=56.69 total_ms=381.40 prefill_tok_s=72256.8 decode_tok_s=391.12
+[4096] trial 3: ttft_ms=58.29 total_ms=383.00 prefill_tok_s=70267.4 decode_tok_s=391.12
+[4096] trial 4: ttft_ms=56.41 total_ms=378.22 prefill_tok_s=72607.2 decode_tok_s=394.65
+[4096] peak memory on GPU worker(s): [{"pid": 1379404, "device": 0, "max_memory_allocated_mib": 19453.72900390625, "max_memory_reserved_mib": 19618.0}]
+[4096] compute apps during trials: polls=3 unavailable=0 own_pid=1378734 listing_own_pid=0 with_other_apps=0 other=[]
+[4096] median ttft_ms=57.63 (iqr 1.00) prefill_tok_s=71068.7 decode_tok_s=392.45 (iqr 3.53) vram_peak_allocated_mib=19453.7 vram_peak_reserved_mib=19618.0 identical=True equals_hf=True
+[32768] warmup 0: ttft_ms=600.34 total_ms=969.47 gen=128 finish=length
+[32768] warmup 1: ttft_ms=598.75 total_ms=971.77 gen=128 finish=length
+[32768] reset_peak_memory_stats on GPU worker(s): [{"pid": 1379404, "device": 0}]
+[32768] trial 0: ttft_ms=591.81 total_ms=963.02 prefill_tok_s=55369.1 decode_tok_s=342.12
+[32768] trial 1: ttft_ms=596.26 total_ms=967.84 prefill_tok_s=54955.8 decode_tok_s=341.78
+[32768] trial 2: ttft_ms=597.04 total_ms=967.17 prefill_tok_s=54884.1 decode_tok_s=343.12
+[32768] trial 3: ttft_ms=592.74 total_ms=961.73 prefill_tok_s=55282.2 decode_tok_s=344.18
+[32768] trial 4: ttft_ms=596.39 total_ms=966.74 prefill_tok_s=54944.3 decode_tok_s=342.92
+[32768] peak memory on GPU worker(s): [{"pid": 1379404, "device": 0, "max_memory_allocated_mib": 19453.72900390625, "max_memory_reserved_mib": 19618.0}]
+[32768] compute apps during trials: polls=6 unavailable=0 own_pid=1378734 listing_own_pid=0 with_other_apps=0 other=[]
+[32768] median ttft_ms=596.26 (iqr 3.65) prefill_tok_s=54955.8 decode_tok_s=342.92 (iqr 1.00) vram_peak_allocated_mib=19453.7 vram_peak_reserved_mib=19618.0 identical=True equals_hf=False
+wrote /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/vllm/reference/results.json
+(MainProcess pid=1378734) INFO 12-04 17:09:37 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(EngineCore pid=1379404) INFO 12-04 17:09:37 [core.py:1454] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=1379404) INFO 12-04 17:09:37 [core.py:1635] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=1379404) INFO 12-04 17:09:37 [core.py:1666] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=1379404) INFO 12-04 17:09:37 [core.py:1499] [shutdown] EngineCore: exiting busy loop
+=== post-run: /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+
+post-run compute apps on GPU: 0
+EXIT=0

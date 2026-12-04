@@ -1,0 +1,2 @@
+flashinfer-python[cu12]==0.6.17
+cuda-python>=12.9,<13

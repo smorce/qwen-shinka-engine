@@ -1,0 +1,97 @@
+{
+  "engine": "sglang",
+  "status": "failed",
+  "exit_code": -9,
+  "reason": "起動失敗（計測値なし）。最初の回避策（SGLang が起動時に AUTO へ上書きする CUDA_MODULE_LOADING を、上書き直後に LAZY へ戻す）で CUDA 初期化・重み読み込み・KV キャッシュ確保までは成功したが、prefill CUDA graph 取得中に既定の全アテンション backend（flashinfer）が JIT ビルドを始め、ninja を起動できず FileNotFoundError: [Errno 2] No such file or directory: 'ninja' でスケジューラが停止した （venv の bin が PATH に無い。システムの nvcc は /usr/bin/nvcc = CUDA 12.0 で torch の CUDA 12.9 と版が合わない）。回避策の上限（1 つ）に達したため、ここを合格判定上の結果とする。",
+  "reason_auto": "FileNotFoundError: [Errno 2] No such file or directory: 'ninja'",
+  "raw_log": "sglang/raw.log",
+  "raw_log_note": "sglang/raw.log は回避策 1 つ目までの構成（LAZY 復元、attention backend は既定）での再実行（2026-12-04 17:09）。初回の同条件の失敗は sglang/attempts/20261204-170231-bench-flashinfer-jit-no-ninja/raw.log。再実行では SGLang 内部の nvidia-smi が絶対パス /usr/lib/wsl/lib/nvidia-smi に解決されること（'nvidia-smi resolved from PATH' 行と get_nvgpu_memory_capacity() = 24564.0 MiB、'nvidia-smi not found' 警告なし）を起動ログで確認した。",
+  "raw_log_tail": [
+    "  File \"/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/sglang/.venv-sglang/lib/python3.12/site-packages/sglang/srt/model_executor/runner/prefill_cuda_graph_runner.py\", line 1403, in capture_one_shape",
+    "    self._init_forward_metadata_for_capture(forward_batch, num_tokens)",
+    "  File \"/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/sglang/.venv-sglang/lib/python3.12/site-packages/sglang/srt/model_executor/runner/prefill_cuda_graph_runner.py\", line 983, in _init_forward_metadata_for_capture",
+    "    attn_backend.init_forward_metadata(forward_batch)",
+    "  File \"/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/sglang/.venv-sglang/lib/python3.12/site-packages/sglang/srt/layers/attention/hybrid_linear_attn_backend.py\", line 1044, in init_forward_metadata",
+    "    attn_backend.init_forward_metadata(forward_batch)",
+    "  File \"/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/sglang/.venv-sglang/lib/python3.12/site-packages/sglang/srt/layers/attention/flashinfer_backend.py\", line 980, in init_forward_metadata",
+    "    self.indices_updater_prefill.update(",
+    "  File \"/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/sglang/.venv-sglang/lib/python3.12/site-packages/sglang/srt/layers/attention/flashinfer_backend.py\", line 1831, in update_single_wrapper",
+    "    self.call_begin_forward(",
+    "  File \"/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/sglang/.venv-sglang/lib/python3.12/site-packages/sglang/srt/layers/attention/flashinfer_backend.py\", line 2197, in call_begin_forward",
+    "    wrapper_paged.begin_forward(",
+    "  File \"/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/sglang/.venv-sglang/lib/python3.12/site-packages/flashinfer/prefill.py\", line 2406, in plan",
+    "    self._cached_module = get_batch_prefill_module(",
+    "                          ^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  File \"/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/sglang/.venv-sglang/lib/python3.12/site-packages/flashinfer/prefill.py\", line 462, in get_batch_prefill_module",
+    "    module = gen_batch_prefill_module(backend, *args).build_and_load()",
+    "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  File \"/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/sglang/.venv-sglang/lib/python3.12/site-packages/flashinfer/jit/core.py\", line 320, in build_and_load",
+    "    self.build()",
+    "  File \"/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/sglang/.venv-sglang/lib/python3.12/site-packages/flashinfer/jit/core.py\", line 427, in build",
+    "    run_ninja(self.build_dir, self.ninja_path, verbose)",
+    "  File \"/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T1/task/baseline/sglang/.venv-sglang/lib/python3.12/site-packages/flashinfer/jit/cpp_ext.py\", line 370, in run_ninja",
+    "    subprocess.run(",
+    "  File \"/usr/lib/python3.12/subprocess.py\", line 548, in run",
+    "    with Popen(*popenargs, **kwargs) as process:",
+    "         ^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  File \"/usr/lib/python3.12/subprocess.py\", line 1026, in __init__",
+    "    self._execute_child(args, executable, preexec_fn, close_fds,",
+    "  File \"/usr/lib/python3.12/subprocess.py\", line 1955, in _execute_child",
+    "    raise child_exception_type(errno_num, err_msg, err_filename)",
+    "FileNotFoundError: [Errno 2] No such file or directory: 'ninja'",
+    "",
+    "[2026-12-04 17:10:04] Received sigquit from a child process. It usually means the child failed.",
+    "[2026-12-04 17:10:04] kill_process_tree called: parent_pid=1380990, include_parent=True, pid=1380990",
+    "=== post-run: /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===",
+    "pid, process_name, used_gpu_memory [MiB]",
+    "",
+    "post-run compute apps on GPU: 0",
+    "EXIT=-9"
+  ],
+  "model": "Qwen/Qwen3.5-0.8B",
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "context_lengths": [
+    512,
+    4096,
+    32768
+  ],
+  "results": {},
+  "workarounds_tried": [
+    {
+      "attempt": "sglang/attempts/20261204-170146-bench-cuda-module-loading-overridden",
+      "error": "CUDA error: named symbol not found（スケジューラの torch.cuda.set_device）",
+      "workaround": "子プロセス環境の CUDA_MODULE_LOADING=LAZY を、SGLang の _set_envs_and_config が AUTO に上書きした直後に LAZY へ戻す（1 つ目の回避策、上限）",
+      "result": "CUDA 初期化は成功。次の失敗（FlashInfer JIT が ninja を起動できない）で起動失敗 = 本 results.json の結果"
+    }
+  ],
+  "additional_attempts_reference_only": [
+    {
+      "attempt": "sglang/attempts/20261204-170254-bench-triton-sglang-jit-no-ninja",
+      "workaround": "attention_backend='triton'（上限超えの追加試行。BENCH_SGLANG_EXTRA_ENGINE_ARGS 相当）",
+      "result": "失敗。SGLang 自身の JIT カーネル（silu_and_mul、sglang/kernels/jit）も ninja を要求して FileNotFoundError: 'ninja'"
+    }
+  ],
+  "not_tried": "JIT ツールチェーンの用意（venv の bin/ninja を PATH に追加し、CUDA 12.9 の nvcc とヘッダを導入して CUDA_HOME に設定）。システムの nvcc は 12.0 のため、別途 CUDA 12.9 の nvcc（pip の nvidia-cuda-nvcc-cu12 など）が必要と見込まれる。",
+  "vram_peak_method": "bench_sglang.py はスケジューラ（GPU）プロセスでウォームアップ直後に synchronize + reset_peak_memory_stats、計測後に max_memory_allocated/reserved を取る（HF と同じ条件）。起動に失敗したため実行には至っていない",
+  "raw_logs": [
+    "sglang/raw.log",
+    "sglang/nvidia_smi.log",
+    "sglang/setup_sglang.log",
+    "sglang/attempts/20261204-170146-bench-cuda-module-loading-overridden/raw.log",
+    "sglang/attempts/20261204-170231-bench-flashinfer-jit-no-ninja/raw.log",
+    "sglang/attempts/20261204-170254-bench-triton-sglang-jit-no-ninja/raw.log"
+  ],
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "driver": "528.24 (nvidia-smi CUDA Version 12.0)",
+    "torch": "2.13.0+cu129",
+    "torch_cuda": "12.9",
+    "sglang": "0.5.18",
+    "sglang_kernel": "0.4.6.post1+cu129",
+    "flashinfer_python": "0.6.17",
+    "transformers": "5.12.1",
+    "python": "3.12.3",
+    "system_nvcc": "/usr/bin/nvcc 12.0.140 (nvidia-cuda-toolkit)",
+    "source": "sglang/setup_sglang.log, requirements-sglang.txt"
+  }
+}
