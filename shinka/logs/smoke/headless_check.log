@@ -1,3 +1,4 @@
+### date: 2026-12-04T11:34:04+09:00
 $ npx -y @roberttlange/headless --check < /dev/null
 +-------------+---+-------+---------+------------------------+--------+
 | Agent       | S | Auth  | Version | Model                  | Effort |

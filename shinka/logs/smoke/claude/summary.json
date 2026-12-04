@@ -3,11 +3,11 @@
   "total_programs": 2,
   "evolved_programs": 1,
   "valid_mutations": 1,
-  "best_valid_mutation_score": 0.9999999999901625,
+  "best_valid_mutation_score": 0.9999999999999303,
   "seed_score": 0.1045206624370383,
   "programs": [
     {
-      "id": "6c8c78ef-feca-4079-90da-fb5790ecabb7",
+      "id": "af0d5e0b-8401-4298-bd05-164633e51813",
       "generation": 0,
       "parent_id": null,
       "correct": true,
@@ -25,22 +25,22 @@
       "api_costs": 0.0
     },
     {
-      "id": "7b591184-981f-432d-8a3c-f9a94db011e1",
+      "id": "1828f6ae-ce50-44f0-9ba8-8e5d5774e252",
       "generation": 1,
-      "parent_id": "6c8c78ef-feca-4079-90da-fb5790ecabb7",
+      "parent_id": "af0d5e0b-8401-4298-bd05-164633e51813",
       "correct": true,
-      "combined_score": 0.9999999999901625,
+      "combined_score": 0.9999999999999303,
       "public_metrics": {
-        "score": 0.9999999999901625,
-        "mean_abs_error": 3.3303644943775274e-13,
-        "rmse": 1.017969341979463e-12,
-        "max_abs_error": 5.7657212337858255e-12
+        "score": 0.9999999999999303,
+        "mean_abs_error": 2.203090110305705e-15,
+        "rmse": 6.989342094187905e-15,
+        "max_abs_error": 4.163336342344337e-14
       },
       "embedding_len": 0,
-      "patch_type": "full",
-      "patch_name": "horner_taylor_range_reduced_sin",
+      "patch_type": "diff",
+      "patch_name": "minimax_sin_taylor_horner",
       "model_name": "headless/claude",
-      "api_costs": 0.16691799999999998
+      "api_costs": 0.13403299999999999
     }
   ]
 }

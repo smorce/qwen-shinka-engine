@@ -1,5 +1,6 @@
-### date: 2026-12-04T11:24:35+09:00
+### date: 2026-12-04T11:30:55+09:00
 ### cwd: /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2
+### 手順: shinka/SETUP.md（editable_mode=compat 付き）
 $ rm -rf shinka/.venv
 EXIT=0
 $ /home/smorce/.local/bin/uv venv --python 3.12 shinka/.venv
@@ -7,13 +8,13 @@ Using CPython 3.12.3 interpreter at: /usr/bin/python3.12
 Creating virtual environment at: shinka/.venv
 Activate with: source shinka/.venv/bin/activate
 EXIT=0
-$ /home/smorce/.local/bin/uv pip install --python shinka/.venv/bin/python -e shinka
+$ /home/smorce/.local/bin/uv pip install --python shinka/.venv/bin/python -C editable_mode=compat -e shinka
 Using Python 3.12.3 environment at: shinka/.venv
-Resolved 102 packages in 834ms
+Resolved 102 packages in 408ms
    Building shinka-evolve @ file:///home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2/shinka
       Built shinka-evolve @ file:///home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2/shinka
-Prepared 1 package in 434ms
-Installed 102 packages in 425ms
+Prepared 1 package in 430ms
+Installed 102 packages in 180ms
  + adjusttext==1.4.0
  + aiofiles==25.1.0
  + aiohappyeyeballs==2.7.1
@@ -117,6 +118,15 @@ Installed 102 packages in 425ms
  + websockets==17.4
  + yarl==1.25.1
 EXIT=0
-$ cd shinka && .venv/bin/python -c "import shinka, importlib.metadata as m; print(shinka.__file__, m.version(\"shinka-evolve\"))"
+$ cat shinka/.venv/lib/python3.12/site-packages/*shinka*.pth
+/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2/shinka
+EXIT=0
+$ (cd /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2 && /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2/shinka/.venv/bin/python -c 'import shinka, importlib.metadata as m; print(shinka.__file__, m.version("shinka-evolve"))')
+/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2/shinka/shinka/__init__.py 0.0.8
+EXIT=0
+$ (cd /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2/shinka && /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2/shinka/.venv/bin/python -c 'import shinka, importlib.metadata as m; print(shinka.__file__, m.version("shinka-evolve"))')
+/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2/shinka/shinka/__init__.py 0.0.8
+EXIT=0
+$ (cd /tmp && /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2/shinka/.venv/bin/python -c 'import shinka, importlib.metadata as m; print(shinka.__file__, m.version("shinka-evolve"))')
 /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2/shinka/shinka/__init__.py 0.0.8
 EXIT=0
