@@ -20,3 +20,9 @@
   - CodeRankEmbed を `local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1` で接続し、埋め込み取得・類似度計算・最小 sine 連携（DB登録と埋め込み再計算の成功ログ）を確認。閾値は二段階判定で 0.7880 に確定（task/EMBEDDING.md）。
   - HFトークン401の件：保存済みトークンの暗黙送信を止め（HF_TOKEN等のunset＋暗黙トークン無効化）、認証なしで公開モデルを取得する形に修正済み。ユーザーの再ログイン作業は不要。
 - 第1便はこれで全タスク着地（T1R・T1-5a はスウォーム取り込み、T3・T4・T5 は総監督受け入れ）。
+
+## 2026-12-04 15:2x -- 第2便フォローアップ再実行ラン (run 3f83db07, thread 39) 総監督裁定
+- 結果：swarm status done、T1/T2/T3 すべて failed 扱い、main へのマージ 0 件。
+- T1（HFベースライン修正・再実測）：総監督が実物確認のうえ main へ取り込み済み（merge 4ad67ed）。bench_hf.py:176 でウォームアップ後に torch.cuda.reset_peak_memory_stats() を呼ぶこと、nvidia_smi 生出力を hf/nvidia_smi.log へ逐次追記・flush することを確認。results.json は実測値（512: TTFT 54.3ms・decode 39.36 tok/s、4096: 205.5ms・38.89、32768: 1959.2ms・38.26、各5サンプル・中央値/IQRつき）。検証役の失敗は Codex 枠切れによるもので、成果物は凍結条件を満たす。
+- 原因の訂正：失敗理由に表示された Reading additional input from stdin... は誤解を招く表示。実行記録 exec 167〜170 を確認すると、Codex の実行は枠上限（try again at 3:40 PM）で死んでおり、アプリが stderr の最終行（Codex が非TTY時に出す案内行）をエラーとして拾っているだけ。stdin 閉鎖のバグではない。再発時はまず実行記録の出力全文の turn.failed を見ること。
+- 未了：T2（vLLM・SGLang）は T1 依存で未着手、T3（5世代煙試験）は Codex 枠切れで失敗。両方とも Codex 枠リセット（15:40）後の 15:45 予約ジョブで再実行する。
