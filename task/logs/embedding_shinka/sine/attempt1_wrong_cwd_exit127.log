@@ -1,0 +1,41 @@
+### date: 2026-12-04T11:47:33+09:00
+### cwd: /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task
+### API 認証情報の unset 確認（値は出力しない）
+OPENAI_API_KEY=<unset>
+OPENAI_ADMIN_KEY=<unset>
+ANTHROPIC_API_KEY=<unset>
+ANTHROPIC_AUTH_TOKEN=<unset>
+GEMINI_API_KEY=<unset>
+GOOGLE_API_KEY=<unset>
+GOOGLE_GENAI_USE_VERTEXAI=<unset>
+GOOGLE_APPLICATION_CREDENTIALS=<unset>
+OPENROUTER_API_KEY=<unset>
+DEEPSEEK_API_KEY=<unset>
+AZURE_OPENAI_API_KEY=<unset>
+LOCAL_OPENAI_API_KEY=<unset>
+AWS_ACCESS_KEY_ID=<unset>
+AWS_SECRET_ACCESS_KEY=<unset>
+AWS_SESSION_TOKEN=<unset>
+AWS_BEARER_TOKEN_BEDROCK=<unset>
+CLAUDE_CODE_OAUTH_TOKEN=<unset>
+XAI_API_KEY=<unset>
+HF_TOKEN=<unset>
+$ env | cut -d= -f1 | grep -E '(_API_KEY|_ADMIN_KEY|_AUTH_TOKEN|_OAUTH_TOKEN|_BEARER_TOKEN[A-Z_]*|^AWS_ACCESS_KEY_ID|^AWS_SECRET_ACCESS_KEY|^AWS_SESSION_TOKEN)$'  -> grep EXIT=1 (1 は該当なし) 
+PYTHON_DOTENV_DISABLED=1 ; shinka/.env, ./.env: absent
+### 埋め込みサーバ確認
+$ curl -sS http://localhost:18080/health
+{"status":"ok","model":"nomic-ai/CodeRankEmbed","revision":"3c4b60807d71f79b43f3c4363786d9493691f8b1","source":"/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/embedding/.venv/model-snapshots/CodeRankEmbed/3c4b60807d71f79b43f3c4363786d9493691f8b1","device":"cpu","cuda_visible_devices":"","torch_version":"2.7.1+cpu","torch_cuda_build":null,"torch_cuda_initialized":false,"dtype":"torch.float32","threads":4,"dimensions":768,"max_seq_length":8192,"document_prefix":"","pid":934989}
+HTTP 200
+$ /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv
+pid, process_name, used_gpu_memory [MiB]
+EXIT=0
+### コマンド解決
+/home/smorce/.npm-global/bin/claude
+/usr/bin/npx
+### 実行コマンド（標準入力は < /dev/null で閉じる）
+$ PYTHON_DOTENV_DISABLED=1 shinka/.venv/bin/shinka_run --task-dir shinka/examples/sine_approx_headless --results_dir task/logs/embedding_shinka/sine/results --num_generations 2 --config-fname /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/task/logs/embedding_shinka/sine/config.yaml --max-evaluation-jobs 1 --max-proposal-jobs 1 --max-db-workers 1 --set evo.embedding_model=local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1 < /dev/null
+task/logs/embedding_shinka/sine/run.sh: line 52: shinka/.venv/bin/shinka_run: No such file or directory
+EXIT=127
+$ /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv
+pid, process_name, used_gpu_memory [MiB]
+EXIT=0

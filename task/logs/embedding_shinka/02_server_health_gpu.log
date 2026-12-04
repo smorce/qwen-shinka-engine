@@ -1,0 +1,107 @@
+# 02 埋め込みサーバ起動・/health・nvidia-smi
+# cwd: /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4
+
+$ env | grep -E "API_KEY|_KEY=|TOKEN=" | sed "s/=.*/=<set>/" || echo "no API key / token variables set"
+# time: 2026-12-04T11:39:01+09:00
+CLAUDE_CODE_MESSAGING_TOKEN=<set>
+EXIT=0
+
+$ nproc; grep -m1 "model name" /proc/cpuinfo
+# time: 2026-12-04T11:39:01+09:00
+28
+model name	: Intel(R) Core(TM) i7-14700KF
+EXIT=0
+
+$ /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv
+# time: 2026-12-04T11:39:01+09:00
+pid, process_name, used_gpu_memory [MiB]
+EXIT=0
+
+$ EMBEDDING_LOG_DIR=task/logs/embedding_shinka EMBEDDING_MODEL=nomic-ai/CodeRankEmbed task/embedding/run_server.sh start
+# time: 2026-12-04T11:39:01+09:00
+Started PID 914039 on port 18080. Log: task/logs/embedding_shinka/server-18080-CodeRankEmbed-IZ6MuzTO.log
+EXIT=0
+
+$ for i in $(seq 1 180); do code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:18080/health); [ "$code" = 200 ] && { echo "health HTTP 200 after ${i}s"; break; }; sleep 1; done; [ "$code" = 200 ]
+# time: 2026-12-04T11:39:01+09:00
+EXIT=1
+
+# 上の初回起動はモデルロード時に Hugging Face Hub が adapter_config.json に 401 を返して失敗（server ログ参照）。前タスク (task/logs/embedding/download-CodeRankEmbed.log) と同じ方法で固定リビジョンのスナップショットを venv 内に取得して再起動する。
+$ task/embedding/run_server.sh status
+# time: 2026-12-04T11:44:25+09:00
+No server running on port 18080.
+EXIT=1
+
+$ rev=3c4b60807d71f79b43f3c4363786d9493691f8b1; dst=task/embedding/.venv/model-snapshots/CodeRankEmbed/$rev; mkdir -p $dst/1_Pooling; for f in 1_Pooling/config.json config.json config_sentence_transformers.json configuration_hf_nomic_bert.py model.safetensors modeling_hf_nomic_bert.py modules.json sentence_bert_config.json special_tokens_map.json tokenizer.json tokenizer_config.json vocab.txt; do curl -fsSL -o $dst/$f https://huggingface.co/nomic-ai/CodeRankEmbed/resolve/$rev/$f || exit 1; echo "downloaded $f"; done; cd $dst && sha256sum $(find . -type f | sort)
+# time: 2026-12-04T11:44:25+09:00
+downloaded 1_Pooling/config.json
+downloaded config.json
+downloaded config_sentence_transformers.json
+downloaded configuration_hf_nomic_bert.py
+downloaded model.safetensors
+downloaded modeling_hf_nomic_bert.py
+downloaded modules.json
+downloaded sentence_bert_config.json
+downloaded special_tokens_map.json
+downloaded tokenizer.json
+downloaded tokenizer_config.json
+downloaded vocab.txt
+d02ebf56344d20f773449b15d0c10ee9a86a9178f3b3c9bfecb8b87d4350ce38  ./1_Pooling/config.json
+5ff856a41d0f53ef2d74520627d464bd75c2efd8f26f381bd528654895c29b6c  ./config.json
+06bc4c2dc7098e98669beb67cf21dc1373e44a77c7eecdf70aad6585d87190cf  ./config_sentence_transformers.json
+8632792e922e62ab1a6feaab15baf406e223c0547a21de23ab4f520b2b36d674  ./configuration_hf_nomic_bert.py
+827529bcd58aef0d9082e66eeff7e7d53a02f62bd005f841a26b3d3e2fb17ebe  ./model.safetensors
+502ccfb9c2d5dac976109ac2f04dc3125d8540329e5d4af92bc587d6dc65edcd  ./modeling_hf_nomic_bert.py
+8f4b264b80206c830bebbdcae377e137925650a433b689343a63bdc9b3145460  ./modules.json
+d8ecbf1eb946d17aec64c83e6614e5ec1b19b62498cf72a4ed4ec882c86af07e  ./sentence_bert_config.json
+5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a  ./special_tokens_map.json
+91f1def9b9391fdabe028cd3f3fcc4efd34e5d1f08c3bf2de513ebb5911a1854  ./tokenizer.json
+7809f768ee3614618b3f1b91dcbfab4f6a9d4b79fb1ad5d17feb65a7c1bb5b7a  ./tokenizer_config.json
+07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3  ./vocab.txt
+EXIT=0
+
+$ EMBEDDING_LOG_DIR=task/logs/embedding_shinka EMBEDDING_MODEL=nomic-ai/CodeRankEmbed task/embedding/run_server.sh start
+# time: 2026-12-04T11:46:08+09:00
+Started PID 934989 on port 18080. Log: task/logs/embedding_shinka/server-18080-CodeRankEmbed-etbSbe5n.log
+EXIT=0
+
+$ for i in $(seq 1 180); do code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:18080/health); [ "$code" = 200 ] && { echo "health HTTP 200 after ${i}s"; break; }; sleep 1; done; [ "$code" = 200 ]
+# time: 2026-12-04T11:46:08+09:00
+health HTTP 200 after 5s
+EXIT=0
+
+$ curl -sS -w "\nHTTP %{http_code}\n" http://localhost:18080/health
+# time: 2026-12-04T11:46:12+09:00
+{"status":"ok","model":"nomic-ai/CodeRankEmbed","revision":"3c4b60807d71f79b43f3c4363786d9493691f8b1","source":"/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/embedding/.venv/model-snapshots/CodeRankEmbed/3c4b60807d71f79b43f3c4363786d9493691f8b1","device":"cpu","cuda_visible_devices":"","torch_version":"2.7.1+cpu","torch_cuda_build":null,"torch_cuda_initialized":false,"dtype":"torch.float32","threads":4,"dimensions":768,"max_seq_length":8192,"document_prefix":"","pid":934989}
+HTTP 200
+EXIT=0
+
+$ curl -sS -w "\nHTTP %{http_code}\n" http://localhost:18080/v1/models
+# time: 2026-12-04T11:46:12+09:00
+{"object":"list","data":[{"object":"model","id":"nomic-ai/CodeRankEmbed","created":1730663220,"owned_by":"nomic-ai"}]}
+HTTP 200
+EXIT=0
+
+$ task/embedding/run_server.sh status
+# time: 2026-12-04T11:46:12+09:00
+Server running: PID 934989, port 18080
+EXIT=0
+
+$ read pid _ < task/embedding/.venv/server-18080.pid; echo "server PID=$pid"; ps -o pid,ppid,etime,cmd -p $pid; tr "\0" "\n" < /proc/$pid/environ | grep ^CUDA_VISIBLE_DEVICES=
+# time: 2026-12-04T11:46:12+09:00
+server PID=934989
+    PID    PPID     ELAPSED CMD
+ 934989     389       00:04 /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/embedding/.venv/bin/python -u /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/embedding/server.py --model nomic-ai/CodeRankEmbed --port 18080 --threads 4
+CUDA_VISIBLE_DEVICES=
+EXIT=0
+
+$ /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv
+# time: 2026-12-04T11:46:12+09:00
+pid, process_name, used_gpu_memory [MiB]
+EXIT=0
+
+$ read pid _ < task/embedding/.venv/server-18080.pid; /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,used_gpu_memory --format=csv,noheader | grep -w "^$pid" && echo "server PID $pid FOUND on GPU" || echo "server PID $pid: no GPU compute process row (VRAM 0 MiB)"
+# time: 2026-12-04T11:46:12+09:00
+server PID 934989: no GPU compute process row (VRAM 0 MiB)
+EXIT=0
+

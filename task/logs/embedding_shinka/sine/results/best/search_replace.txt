@@ -1,0 +1,23 @@
+Looking at the current function, it just returns `x` which is only the first term of the Taylor series for sin(x). I need a proper polynomial approximation.
+<NAME>
+minimax_sin_taylor_horner
+</NAME>
+<DESCRIPTION>
+Replace the trivial `return x` with a high-accuracy Taylor series approximation of sin(x) using Horner's method. The key insight is to first reduce the input range from [-pi, pi] to [-pi/2, pi/2] using the identity sin(x) = sin(pi - x), which makes the Taylor series converge extremely fast (the largest argument magnitude is ~1.57 instead of ~3.14). Then compute sin(x) = x * (1 - x²/3! + x⁴/5! - x⁶/7! + ... ) using 9 terms (up to x^17) in Horner form for numerical stability and speed. This should give near machine-precision results, driving both RMSE and max_abs_error close to zero and the score close to 1.0.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+def approximate(x: float) -> float:
+    return x
+=======
+def approximate(x: float) -> float:
+    pi = 3.141592653589793
+    half_pi = 1.5707963267948966
+    if x > half_pi:
+        x = pi - x
+    elif x < -half_pi:
+        x = -pi - x
+    x2 = x * x
+    return x * (1.0 + x2 * (-1.6666666666666666e-01 + x2 * (8.3333333333333332e-03 + x2 * (-1.9841269841269841e-04 + x2 * (2.7557319223985893e-06 + x2 * (-2.5052108385441719e-08 + x2 * (1.6059043836821613e-10 + x2 * (-7.6471637318198165e-13 + x2 * 2.8114572543455206e-15))))))))
+>>>>>>> REPLACE
+</DIFF>

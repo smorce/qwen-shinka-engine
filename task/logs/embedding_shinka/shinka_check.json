@@ -1,0 +1,332 @@
+{
+  "shinka_model_string": "local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1",
+  "http_client": "openai._base_client.SyncHttpxClientWrapper -> httpx2",
+  "resolved": {
+    "provider": "local_openai",
+    "api_model_name": "nomic-ai/CodeRankEmbed",
+    "base_url": "http://localhost:18080/v1",
+    "api_key_env_name": null
+  },
+  "health": {
+    "status": 200,
+    "body": {
+      "status": "ok",
+      "model": "nomic-ai/CodeRankEmbed",
+      "revision": "3c4b60807d71f79b43f3c4363786d9493691f8b1",
+      "source": "/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/embedding/.venv/model-snapshots/CodeRankEmbed/3c4b60807d71f79b43f3c4363786d9493691f8b1",
+      "device": "cpu",
+      "cuda_visible_devices": "",
+      "torch_version": "2.7.1+cpu",
+      "torch_cuda_build": null,
+      "torch_cuda_initialized": false,
+      "dtype": "torch.float32",
+      "threads": 4,
+      "dimensions": 768,
+      "max_seq_length": 8192,
+      "document_prefix": "",
+      "pid": 934989
+    }
+  },
+  "models": {
+    "status": 200,
+    "body": {
+      "object": "list",
+      "data": [
+        {
+          "object": "model",
+          "id": "nomic-ai/CodeRankEmbed",
+          "created": 1730663220,
+          "owned_by": "nomic-ai"
+        }
+      ]
+    }
+  },
+  "single_embedding": {
+    "dim": 768,
+    "l2_norm": 0.9999999821080214,
+    "cost_usd": 0.0,
+    "ms": 27.580135967582464,
+    "head": [
+      0.014327888377010822,
+      -0.07116061449050903,
+      -0.004406909924000502,
+      -0.030675562098622322,
+      -0.010696074925363064
+    ]
+  },
+  "sent_request": {
+    "url": "http://localhost:18080/v1/embeddings",
+    "model": "nomic-ai/CodeRankEmbed",
+    "n_inputs": 1,
+    "encoding_format": "float",
+    "authorization_scheme": "Bearer"
+  },
+  "model_param_match": {
+    "sent": "nomic-ai/CodeRankEmbed",
+    "server_model_id": "nomic-ai/CodeRankEmbed",
+    "match": true
+  },
+  "mismatch_probe": {
+    "sent_model": "CodeRankEmbed",
+    "status": 404,
+    "body": {
+      "detail": "Model is not loaded: CodeRankEmbed"
+    }
+  },
+  "async_embedding": {
+    "dim": 768,
+    "cost_usd": 0.0,
+    "sent_model": "nomic-ai/CodeRankEmbed"
+  },
+  "pairs": [
+    {
+      "id": "kv-window-rename",
+      "category": "rename_only",
+      "positive": true,
+      "cosine_shinka": 0.71372,
+      "cosine_benchmark": 0.71372,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "below_threshold",
+      "two_stage_candidate": true
+    },
+    {
+      "id": "temperature-rename",
+      "category": "rename_only",
+      "positive": true,
+      "cosine_shinka": 0.66839,
+      "cosine_benchmark": 0.66839,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "below_threshold",
+      "two_stage_candidate": true
+    },
+    {
+      "id": "eos-rename",
+      "category": "rename_only",
+      "positive": true,
+      "cosine_shinka": 0.77509,
+      "cosine_benchmark": 0.77509,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "below_threshold",
+      "two_stage_candidate": true
+    },
+    {
+      "id": "gqa-rename",
+      "category": "rename_only",
+      "positive": true,
+      "cosine_shinka": 0.70316,
+      "cosine_benchmark": 0.70316,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "below_threshold",
+      "two_stage_candidate": true
+    },
+    {
+      "id": "softmax-comment",
+      "category": "comment_only",
+      "positive": true,
+      "cosine_shinka": 0.9157,
+      "cosine_benchmark": 0.9157,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "matching_structure",
+      "two_stage_candidate": true
+    },
+    {
+      "id": "causal-mask-comment",
+      "category": "comment_only",
+      "positive": true,
+      "cosine_shinka": 0.89366,
+      "cosine_benchmark": 0.89366,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "matching_structure",
+      "two_stage_candidate": true
+    },
+    {
+      "id": "rmsnorm-comment",
+      "category": "comment_only",
+      "positive": true,
+      "cosine_shinka": 0.91967,
+      "cosine_benchmark": 0.91967,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "matching_structure",
+      "two_stage_candidate": true
+    },
+    {
+      "id": "repeat-penalty-comment",
+      "category": "comment_only",
+      "positive": true,
+      "cosine_shinka": 0.89519,
+      "cosine_benchmark": 0.89519,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "matching_structure",
+      "two_stage_candidate": true
+    },
+    {
+      "id": "decoder-lengths-impl",
+      "category": "same_algo_diff_impl",
+      "positive": false,
+      "cosine_shinka": 0.98505,
+      "cosine_benchmark": 0.98505,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "keep",
+      "two_stage_candidate": false
+    },
+    {
+      "id": "first-eos-impl",
+      "category": "same_algo_diff_impl",
+      "positive": false,
+      "cosine_shinka": 0.94104,
+      "cosine_benchmark": 0.94104,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "keep",
+      "two_stage_candidate": false
+    },
+    {
+      "id": "position-ids-impl",
+      "category": "same_algo_diff_impl",
+      "positive": false,
+      "cosine_shinka": 0.82169,
+      "cosine_benchmark": 0.82169,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "keep",
+      "two_stage_candidate": false
+    },
+    {
+      "id": "prefix-block-impl",
+      "category": "same_algo_diff_impl",
+      "positive": false,
+      "cosine_shinka": 0.92555,
+      "cosine_benchmark": 0.92555,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "keep",
+      "two_stage_candidate": false
+    },
+    {
+      "id": "kv-preallocate-opt",
+      "category": "optimized_version",
+      "positive": false,
+      "cosine_shinka": 0.88148,
+      "cosine_benchmark": 0.88148,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "keep",
+      "two_stage_candidate": false
+    },
+    {
+      "id": "temperature-inplace-opt",
+      "category": "optimized_version",
+      "positive": false,
+      "cosine_shinka": 0.97587,
+      "cosine_benchmark": 0.97587,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "keep",
+      "two_stage_candidate": false
+    },
+    {
+      "id": "project-batch-opt",
+      "category": "optimized_version",
+      "positive": false,
+      "cosine_shinka": 0.80243,
+      "cosine_benchmark": 0.80243,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "keep",
+      "two_stage_candidate": false
+    },
+    {
+      "id": "finished-mask-opt",
+      "category": "optimized_version",
+      "positive": false,
+      "cosine_shinka": 0.93179,
+      "cosine_benchmark": 0.93179,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "keep",
+      "two_stage_candidate": false
+    },
+    {
+      "id": "greedy-vs-topk",
+      "category": "different_algo",
+      "positive": false,
+      "cosine_shinka": 0.80097,
+      "cosine_benchmark": 0.80097,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "keep",
+      "two_stage_candidate": false
+    },
+    {
+      "id": "length-bucket-lookup",
+      "category": "different_algo",
+      "positive": false,
+      "cosine_shinka": 0.83192,
+      "cosine_benchmark": 0.83192,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "keep",
+      "two_stage_candidate": false
+    },
+    {
+      "id": "top-score-ranking",
+      "category": "different_algo",
+      "positive": false,
+      "cosine_shinka": 0.8727,
+      "cosine_benchmark": 0.8727,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "keep",
+      "two_stage_candidate": false
+    },
+    {
+      "id": "symmetric-vs-asymmetric-quantization",
+      "category": "different_algo",
+      "positive": false,
+      "cosine_shinka": 0.91354,
+      "cosine_benchmark": 0.91354,
+      "abs_diff": 0.0,
+      "shinka_default_gt_0_99": false,
+      "two_stage_reason": "keep",
+      "two_stage_candidate": false
+    }
+  ],
+  "summary": {
+    "n_pairs": 20,
+    "max_abs_diff_vs_benchmark": 0.0,
+    "positive_range": [
+      0.66839,
+      0.91967
+    ],
+    "negative_range": [
+      0.80097,
+      0.98505
+    ],
+    "shinka_default_0_99": {
+      "tp": 0,
+      "fn": 8,
+      "fp": 0,
+      "tn": 12
+    },
+    "two_stage_0_7880": {
+      "tp": 8,
+      "fn": 0,
+      "fp": 0,
+      "tn": 12
+    },
+    "embedding_requests_sent": 22,
+    "distinct_sent_models": [
+      "nomic-ai/CodeRankEmbed"
+    ]
+  },
+  "failures": []
+}

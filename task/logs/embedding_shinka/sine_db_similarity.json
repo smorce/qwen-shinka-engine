@@ -1,0 +1,49 @@
+{
+  "db": "task/logs/embedding_shinka/sine/results/programs.sqlite",
+  "model": "local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1",
+  "low_threshold": 0.788,
+  "programs": [
+    {
+      "id": "7593afd1-fe28-459f-a6d8-b8ebb208bf27",
+      "generation": 0,
+      "island_idx": 0,
+      "parent_id": null,
+      "combined_score": 0.1045206624370383,
+      "correct": 1,
+      "embedding_dim": 768
+    },
+    {
+      "id": "97f35af4-b19d-4d74-a81c-e03b1a4bcbdc",
+      "generation": 1,
+      "island_idx": 0,
+      "parent_id": "7593afd1-fe28-459f-a6d8-b8ebb208bf27",
+      "combined_score": 0.9999999999999303,
+      "correct": 1,
+      "embedding_dim": 768
+    }
+  ],
+  "pairs": [
+    {
+      "child_id": "97f35af4-b19d-4d74-a81c-e03b1a4bcbdc",
+      "parent_id": "7593afd1-fe28-459f-a6d8-b8ebb208bf27",
+      "child_generation": 1,
+      "db_compute_similarity_all_in_island": [
+        0.8718940615653992,
+        1.0000001192092896
+      ],
+      "get_closest_k_neighbors": [
+        {
+          "id": "7593afd1-fe28-459f-a6d8-b8ebb208bf27",
+          "cosine": 0.8718940170654726
+        }
+      ],
+      "parent_child_cosine": 0.8718940170654726,
+      "stored_vs_fresh_embedding_cosine": 1.0,
+      "shinka_builtin_rejects_at_0_99": false,
+      "shinka_builtin_rejects_at_configured_1_0": false,
+      "two_stage_reason": "keep",
+      "two_stage_candidate": false
+    }
+  ],
+  "failures": []
+}

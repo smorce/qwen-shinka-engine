@@ -1,0 +1,35 @@
+# 06 担当範囲の確認（shinka/ 配下を変更していないこと）
+# cwd: /home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4
+
+$ git diff --name-only
+# time: 2026-12-04T11:49:19+09:00
+EXIT=0
+
+$ git diff --name-only HEAD -- shinka/; git status --porcelain -- shinka/; echo "(上 2 コマンドの出力が空 = shinka/ 配下の変更なし)"
+# time: 2026-12-04T11:49:19+09:00
+(上 2 コマンドの出力が空 = shinka/ 配下の変更なし)
+EXIT=0
+
+$ git status --porcelain --untracked-files=all | grep -v "^?? task/logs/embedding_shinka/sine/results/" ; echo "results files: $(git status --porcelain --untracked-files=all task/logs/embedding_shinka/sine/results | wc -l)"
+# time: 2026-12-04T11:49:19+09:00
+?? task/embedding/dedup.py
+?? task/embedding/shinka_check.py
+?? task/embedding/shinka_db_similarity.py
+?? task/logs/embedding_shinka/01_setup.log
+?? task/logs/embedding_shinka/02_server_health_gpu.log
+?? task/logs/embedding_shinka/03_shinka_embedding_similarity.log
+?? task/logs/embedding_shinka/04_sine_db_similarity.log
+?? task/logs/embedding_shinka/05_gpu_stop.log
+?? task/logs/embedding_shinka/06_scope_check.log
+?? task/logs/embedding_shinka/logrun.sh
+?? task/logs/embedding_shinka/server-18080-CodeRankEmbed-IZ6MuzTO.log
+?? task/logs/embedding_shinka/server-18080-CodeRankEmbed-etbSbe5n.log
+?? task/logs/embedding_shinka/shinka_check.json
+?? task/logs/embedding_shinka/sine/attempt1_wrong_cwd_exit127.log
+?? task/logs/embedding_shinka/sine/config.yaml
+?? task/logs/embedding_shinka/sine/run.sh
+?? task/logs/embedding_shinka/sine/run_stdout_stderr.log
+?? task/logs/embedding_shinka/sine_db_similarity.json
+results files: 45
+EXIT=0
+

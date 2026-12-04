@@ -1,0 +1,15 @@
+{
+  "generation": 1,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "minimax_sin_taylor_horner",
+  "patch_description": "Replace the trivial `return x` with a high-accuracy Taylor series approximation of sin(x) using Horner's method. The key insight is to first reduce the input range from [-pi, pi] to [-pi/2, pi/2] using the identity sin(x) = sin(pi - x), which makes the Taylor series converge extremely fast (the largest argument magnitude is ~1.57 instead of ~3.14). Then compute sin(x) = x * (1 - x\u00b2/3! + x\u2074/5! - x\u2076/7! + ... ) using 9 terms (up to x^17) in Horner form for numerical stability and speed. This should give near machine-precision results, driving both RMSE and max_abs_error close to zero and the score close to 1.0.",
+  "error_msg": null,
+  "timestamp": "2026-12-04T11:48:33.589316",
+  "llm_cost": 0.14416299999999999,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T4/task/logs/embedding_shinka/sine/results/gen_1/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}
