@@ -5,9 +5,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from typing import Any
 
 from shinka.env import load_shinka_dotenv
+from shinka.llm.providers.headless import check_headless_available, parse_headless_model
 from shinka.model_availability import (
     build_model_availability_payload,
     build_provider_availability_entry,
@@ -66,6 +68,11 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Print the full JSON payload instead of only the available model list.",
     )
+    parser.add_argument(
+        "--check",
+        metavar="HEADLESS_MODEL",
+        help="Run the headless model's availability check and show its raw output.",
+    )
     return parser
 
 
@@ -89,6 +96,14 @@ def main(argv: list[str] | None = None) -> int:
     load_shinka_dotenv()
     parser = _build_parser()
     args = parser.parse_args(argv)
+    if args.check is not None:
+        try:
+            model = parse_headless_model(args.check)
+            check_headless_available(agent=model.agent, report=True)
+        except ValueError as exc:
+            print(exc, file=sys.stderr)
+            return 1
+        return 0
     pricing_snapshot = refresh_model_catalog()
     payload = _build_payload()
     payload["pricing_catalog"] = pricing_snapshot.metadata()

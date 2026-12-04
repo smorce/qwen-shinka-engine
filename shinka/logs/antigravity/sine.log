@@ -1,0 +1,331 @@
+$ env -i HOME="$HOME" PATH="/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T3/shinka/.venv/bin:/usr/bin:/bin" LANG=C.UTF-8 PYTHON_DOTENV_DISABLED=1 SHINKA_HEADLESS_TIMEOUT=90 shinka/.venv/bin/shinka_run --task-dir shinka/logs/antigravity --config-fname sine.yaml --results_dir /tmp/shinka-antigravity-sine.a8cDWtiB --num_generations 2
+usage: shinka_run [-h] --task-dir TASK_DIR --results_dir RESULTS_DIR
+                  --num_generations NUM_GENERATIONS [--set NS.FIELD=VALUE]
+                  [--config-fname CONFIG_FNAME]
+                  [--max-evaluation-jobs MAX_EVALUATION_JOBS]
+                  [--max-proposal-jobs MAX_PROPOSAL_JOBS]
+                  [--max-db-workers MAX_DB_WORKERS] [--verbose | --no-verbose]
+                  [--debug]
+shinka_run: error: Unknown config top-level keys: runner. Use evo/db/job, evo_config/db_config/job_config, or runner keys max_evaluation_jobs/max_proposal_jobs/max_db_workers/verbose/debug.
+EXIT=2
+$ env -i HOME="$HOME" PATH="/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T3/shinka/.venv/bin:/usr/bin:/bin" LANG=C.UTF-8 PYTHON_DOTENV_DISABLED=1 SHINKA_HEADLESS_TIMEOUT=90 shinka/.venv/bin/shinka_run --task-dir shinka/logs/antigravity --config-fname sine.yaml --results_dir /tmp/shinka-antigravity-sine.cIP5aWuU --num_generations 2
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Pricing catalog:        
+source=cache fetched_at=2026-12-04T02:10:01.577698+00:00 stale=False            
+sha256=72c78f6ab88e74237009fd56aab65deda012fa81599d273e215d7a85767bf587         
+
+░██████╗██╗░░██╗██╗███╗░░██╗██╗░░██╗░█████╗░   ░█████╗░██╗░░░░░██╗
+██╔════╝██║░░██║██║████╗░██║██║░██╔╝██╔══██╗   ██╔══██╗██║░░░░░██║
+╚█████╗░███████║██║██╔██╗██║█████═╝░███████║   ██║░░╚═╝██║░░░░░██║
+░╚═══██╗██╔══██║██║██║╚████║██╔═██╗░██╔══██║   ██║░░██╗██║░░░░░██║
+██████╔╝██║░░██║██║██║░╚███║██║░╚██╗██║░░██║   ╚█████╔╝███████╗██║
+╚═════╝░╚═╝░░╚═╝╚═╝╚═╝░░╚══╝╚═╝░░╚═╝╚═╝░░╚═╝   ░╚════╝░╚══════╝╚═╝
+
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Saved init_program_str  
+to /tmp/shinka-antigravity-sine.cIP5aWuU/init_program.py                        
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Saved evaluate_str to   
+/tmp/shinka-antigravity-sine.cIP5aWuU/evaluate.py                               
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - 🖥️  System resources    
+detected:                                                                       
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO -    • CPU cores: 28      
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO -    • Memory: 47.0 GB    
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - 🔧 Concurrency settings:
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO -    • Evaluation jobs: 1 
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO -    • Proposal jobs: 1   
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO -    • DB workers: 1      
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Configured local numeric
+thread cap per eval process: 28                                                 
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO -                         
+================================================================================
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - ASYNC EVOLUTION RUN     
+STARTED                                                                         
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO -                         
+================================================================================
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Max evaluation jobs: 1  
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Max proposal jobs: 1    
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Target generations: 2   
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Language: python        
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Results directory:      
+/tmp/shinka-antigravity-sine.cIP5aWuU                                           
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Log file:               
+/tmp/shinka-antigravity-sine.cIP5aWuU/evolution_run.log                         
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO -                         
+================================================================================
+2026-12-04 11:13:21 - shinka.database.async_dbase - INFO - 🔧 AsyncDB           
+initialized with 1 workers, 1 concurrent DB ops (WAL mode)                      
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Loaded existing API     
+costs: $0.0000                                                                  
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Copying initial program 
+from /tmp/shinka-antigravity-sine.cIP5aWuU/init_program.py                      
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Starting initial program
+evaluation: /tmp/shinka-antigravity-sine.cIP5aWuU/gen_0/main.py                 
+2026-12-04 11:13:21 - shinka.launch.local - INFO - Submitted local process with 
+PID: 826967                                                                     
+2026-12-04 11:13:21 - shinka.launch.local - INFO - Launched local command:      
+/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T3/shinka/.venv/bi
+n/python /tmp/shinka-antigravity-sine.cIP5aWuU/evaluate.py --program_path       
+/tmp/shinka-antigravity-sine.cIP5aWuU/gen_0/main.py --results_dir               
+/tmp/shinka-antigravity-sine.cIP5aWuU/.seed-results-attempts/attempt-9e2e20e6c18
+14d0882927404109b2353                                                           
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Initial program         
+evaluation completed in 0.03s                                                   
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Initial program         
+evaluated - correct: True, combined_score: 0.1045206624370383                   
+2026-12-04 11:13:21 - shinka.database.dbase - WARNING - Program                 
+9b580547-a9a9-4532-ac67-34b3ef4e3741 embedding is not a list, defaulting to     
+empty list.                                                                     
+2026-12-04 11:13:21 - shinka.database.dbase - INFO - Program                    
+9b580547-a9a9-4532-ac67-34b3ef4e3741 added to DB - score: 0.1045206624370383.   
+2026-12-04 11:13:21 - shinka.database.dbase - INFO - New best program:          
+9b580547-a9a9-4532-ac67-34b3ef4e3741 (gen: 0, score: 0.1045206624370383, island:
+0)                                                                              
+                                 Program Evaluation Summary - Gen 0 | Total Cost
+╭─────────────┬─────────┬───────────────┬─────────┬─────────────────────────────
+│  GenID: 0   │ Island  │    Status     │   Score │ Patch Name                  
+├─────────────┼─────────┼───────────────┼─────────┼─────────────────────────────
+│ Best: 0.105 │   I-0   │   ✓ Correct   │   0.105 │ initial_program             
+╰─────────────┴─────────┴───────────────┴─────────┴─────────────────────────────
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Setup initial program:  
+9b580547-a9a9-4532-ac67-34b3ef4e3741                                            
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Generation 0 completed  
+during setup                                                                    
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Verifying database is   
+ready for sampling...                                                           
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Database ready - 1      
+program(s) available for sampling                                               
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Database verification   
+completed - ready for proposal generation                                       
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - 🔄 Job monitor task     
+started                                                                         
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Proposal target=1       
+(sampling_ewma=0.00s, evaluation_ewma=0.00s, timing_samples=0,                  
+active_proposals=0, running_jobs=0)                                             
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Starting 1 new          
+proposals. Pipeline: 0/1 (running_jobs=0, active_proposals=0/1), Remaining      
+completed work: 1 (completed=1/2, next_generation=1)                            
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Started proposal task   
+for generation 1 (cost: $0.0000)                                                
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Generating proposal for 
+generation 1                                                                    
+2026-12-04 11:13:21 - shinka.database.parents - INFO - Island 0 =>              
+Probabilities: [1.0]                                                            
+2026-12-04 11:13:21 - shinka.database.parents - INFO - Island 0 => Scores:      
+[0.1045206624370383]                                                            
+2026-12-04 11:13:21 - shinka.database.parents - INFO - Sampled parent           
+9b580547-a9a9-4532-ac67-34b3ef4e3741 (Gen: 0, Score: 0.1045, Children: 0,       
+Island: 0)                                                                      
+              Parent & Context Sampling Summary - Gen 1 | Total Cost: $0.00 (Nov
+┏━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+┃ Role        ┃ Gen  ┃ Island  ┃  ✓/✗  ┃    Score ┃ Patch Name                  
+┡━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+│ PARENT      │  0   │   I-0   │   ✓   │    0.105 │ initial_program             
+└─────────────┴──────┴─────────┴───────┴──────────┴─────────────────────────────
+2026-12-04 11:13:21 - shinka.core.async_runner - INFO - Generated patch type:   
+full                                                                            
+2026-12-04 11:13:21 - shinka.llm.llm - INFO - ==> SAMPLING:                     
+  headless/antigravity             1.0000                                       
+2026-12-04 11:13:21 - shinka.llm.llm - INFO - ==> QUERYING:                     
+['headless/antigravity', '/tmp/shinka-antigravity-sine.cIP5aWuU']               
+2026-12-04 11:13:57 - shinka.llm.providers.antigravity - INFO - Antigravity     
+route=acp command=['/home/smorce/.local/bin/agy', 'acp', '--stdio'] exit_code=0 
+2026-12-04 11:13:57 - shinka.llm.llm - INFO - ==> QUERY: API cost: $0.0000      
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Applying patch with     
+language: python                                                                
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Patch type for          
+application: full                                                               
+                          Patch Metadata - Gen 1/2 - Novelty: 1/1 - Resample: 1/
+╭──────────────────────────┬────────────────────────────────────────────────────
+│ Field                    │ Value                                              
+├──────────────────────────┼────────────────────────────────────────────────────
+│ patch_type               │ full                                               
+│ patch_name               │ range_reduced_horner_taylor_sin                    
+│ patch_description        │ Replaces the linear identity `x` with an exact-rang
+│                          │ approximation of `sin(x)` on `[-pi, pi]`:          
+│                          │                                                    
+│                          │ 1. **Symmetry range reduction to `[-pi/2, pi/2]`**:
+│                          │ pi/2` and `sin(x) = sin(-pi - x)` for `x < -pi/2`, 
+│                          │ into `[-pi/2, pi/2]`. Extended-precision (`pi_hi + 
+│                          │ IEEE-754 float64 accuracy near `x = +-pi`.         
+│                          │ 2. **Degree-23 Horner-form Taylor polynomial**: On 
+│                          │ via nested Horner form `x * (1 - x^2/(2*3) * (1 - x
+│                          │ using exact integer denominators `2k*(2k+1)` up to 
+│                          │ pi/2`, the remainder term is bounded by `(pi/2)^25 
+│                          │ float64 machine epsilon (`~2.22e-16`), and alternat
+│                          │ there is no catastrophic cancellation.             
+│                          │ 3. **No standard math library calls**: Uses only ba
+│                          │ comparisons, preserving the exact `approximate(x: f
+│                          │ `EVOLVE-BLOCK` markers.                            
+│ num_applied              │ 1                                                  
+│ api_costs                │ $0.0000                                            
+│ error_attempt            │ None                                               
+│ system_prompt_id         │ None                                               
+│ model_name               │ headless/antigravity                               
+│ headless_work_dir        │ /tmp/shinka-antigravity-sine.cIP5aWuU              
+│ diff_summary             │ added: 21; deleted: 0; modified: 1;                
+╰──────────────────────────┴────────────────────────────────────────────────────
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Getting code embedding  
+for generation 1...                                                             
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Code embedding completed
+for generation 1 (cost: $0.0000)                                                
+2026-12-04 11:13:57 - shinka.launch.local - INFO - Submitted local process with 
+PID: 829427                                                                     
+2026-12-04 11:13:57 - shinka.launch.local - INFO - Launched local command:      
+/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T3/shinka/.venv/bi
+n/python /tmp/shinka-antigravity-sine.cIP5aWuU/evaluate.py --program_path       
+/tmp/shinka-antigravity-sine.cIP5aWuU/gen_1/main.py --results_dir               
+/tmp/shinka-antigravity-sine.cIP5aWuU/gen_1/results                             
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Proposal → Eval: gen 1  
+submitted for eval (cost: $0.0000, total: $0.0000). Running jobs: 1/1,          
+Proposals: 1/1                                                                  
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - ✅ Job                  
+ProcessWithLogging(PID: 829427) completed (gen 1) after 0.1s                    
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - 🔄 Processing 1         
+completed jobs: gens [1] (cost: $0.0000)                                        
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - 🔄 SAFE PROCESSING:     
+Starting job ProcessWithLogging(PID: 829427) (gen 1)                            
+2026-12-04 11:13:57 - shinka.launch.local - INFO - Monitoring local process with
+PID: 829427...                                                                  
+2026-12-04 11:13:57 - shinka.launch.local - INFO - Process 829427 completed with
+return code: 0                                                                  
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - 📂 RESULTS: Got results 
+for ProcessWithLogging(PID: 829427): True                                       
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - 📊 RESULTS:             
+ProcessWithLogging(PID: 829427) correct=True, score=0.9999999999999996          
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - 💾 DB ADD: Adding       
+program to database for ProcessWithLogging(PID: 829427) (gen 1)...              
+2026-12-04 11:13:57 - shinka.database.dbase - INFO - Program                    
+897b5da2-85a1-4437-8838-ab9ab149bb5e added to DB - score: 0.9999999999999996.   
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - ✅ DB SUCCESS: Program  
+897b5da2-85a1-4437-8838-ab9ab149bb5e successfully added to database for         
+ProcessWithLogging(PID: 829427) (gen 1)                                         
+2026-12-04 11:13:57 - shinka.database.dbase - INFO - New best program:          
+897b5da2-85a1-4437-8838-ab9ab149bb5e (gen: 1, score: 0.9999999999999996, island:
+0)                                                                              
+                                 Program Evaluation Summary - Gen 1 | Total Cost
+╭─────────────┬─────────┬───────────────┬─────────┬─────────────────────────────
+│  GenID: 1   │ Island  │    Status     │   Score │ Patch Name                  
+├─────────────┼─────────┼───────────────┼─────────┼─────────────────────────────
+│ Best: 1.000 │   I-0   │   ✓ Correct   │   1.000 │ range_reduced_horner_taylor_
+╰─────────────┴─────────┴───────────────┴─────────┴─────────────────────────────
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - New best program found: 
+gen 1, id 897b5d... Copied to /tmp/shinka-antigravity-sine.cIP5aWuU/best        
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - ✅ JOB COMPLETE:        
+Finished processing ProcessWithLogging(PID: 829427) - program                   
+897b5da2-85a1-4437-8838-ab9ab149bb5e added (gen 1)                              
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - ✅ Successfully         
+processed 1/1 jobs                                                              
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - ✅ Completed generations
+updated: 1 -> 2 (cost: $0.0000)                                                 
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Evolution stopping:     
+completed_generations=2, target=2, running_jobs=0, active_proposals=0           
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - 🛑 Job monitor setting  
+should_stop signal                                                              
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - 🏁 Job monitor setting  
+finalization_complete signal                                                    
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Job monitor task exited 
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - 🔄 Performing final     
+embedding recomputation and meta summary...                                     
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - 🏁 All final operations 
+completed, proceeding to cleanup...                                             
+2026-12-04 11:13:57 - shinka.database.async_dbase - INFO - 🔧 Closing async     
+database with monitoring...                                                     
+2026-12-04 11:13:57 - shinka.database.async_dbase - INFO - Async database closed
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO -                         
+================================================================================
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - ASYNC EVOLUTION         
+COMPLETED                                                                       
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO -                         
+================================================================================
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Target generations: 2   
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Generations with a      
+program: 2 of 2                                                                 
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Failed generations (no  
+program; not proposed again, also not on resume): 0                             
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Total proposals         
+generated: 1                                                                    
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Total API cost: $0.0000 
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Total runtime: 35.99    
+seconds                                                                         
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Average time per        
+proposal: 35.99 seconds                                                         
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO -                         
+----------------------------------------                                        
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - FINAL OPERATIONS STATUS:
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - PCA/Embedding           
+recomputation: SKIPPED (no embedding client)                                    
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Meta summary generation:
+SKIPPED (no meta summarizer)                                                    
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO -                         
+----------------------------------------                                        
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO -                         
+----------------------------------------                                        
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - TIMING BOTTLENECK       
+SUMMARY:                                                                        
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Programs analyzed: 1    
+(generation > 0 with persisted metadata)                                        
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Sampling: mean=35.29s   
+median=35.29s p90=35.29s max=35.29s (n=1)                                       
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Evaluation: mean=0.11s  
+median=0.11s p90=0.11s max=0.11s (n=1)                                          
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Eval->Postprocess Wait: 
+mean=0.00s median=0.00s p90=0.00s max=0.00s (n=1)                               
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Postprocess Hot Path:   
+mean=0.00s median=0.00s p90=0.00s max=0.00s (n=1)                               
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Postprocess->Apply Wait:
+mean=0.00s median=0.00s p90=0.00s max=0.00s (n=1)                               
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Side-Effect Apply:      
+mean=0.01s median=0.01s p90=0.01s max=0.01s (n=1)                               
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Pipeline Unaccounted:   
+mean=0.00s median=0.00s p90=0.00s max=0.00s (n=1)                               
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - End-to-End w/ Side      
+Effects: mean=35.42s median=35.42s p90=35.42s max=35.42s (n=1)                  
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Top Eval->Postprocess   
+Waits: gen 1=0.0s                                                               
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Top Postprocess->Apply  
+Waits: gen 1=0.0s                                                               
+2026-12-04 11:13:57 - shinka.core.async_runner - INFO - Top Side-Effect Apply   
+Durations: gen 1=0.0s                                                           
+        Program Database Summary        
+╭──────────────────────┬───────────────╮
+│ Metric               │ Value         │
+├──────────────────────┼───────────────┤
+│ Overall Best Score   │ 1.00          │
+│ Total DB Rows        │ 2             │
+│ Stored Generations   │ 2 / 2         │
+│ Failed Generations   │ 0             │
+│ Seed Programs        │ 1             │
+│ Island Copies        │ 0             │
+│ Evolved Programs     │ 1             │
+│ Correct Evolved      │ 1 / 1         │
+│ Correct DB Rows      │ 2 / 2 (100%)  │
+│ Archived Programs    │ 2 / 4 (50%)   │
+│ Island Populations   │ I0: 2         │
+│ Migration Policy     │ 10G, 0%(E)    │
+╰──────────────────────┴───────────────╯
+              Best Program              
+╭────────────────┬─────────────────────╮
+│ Attribute      │ Value               │
+├────────────────┼─────────────────────┤
+│ ID             │ 897b5da2...         │
+│ Generation     │ 1                   │
+│ Complexity     │ 0.61                │
+│ Embedding[0]   │ N/A                 │
+│ Metric: Score  │ 1.00                │
+│ Timestamp      │ 2026-12-04 11:13:57 │
+╰────────────────┴─────────────────────╯
+          Cost & Stats Summary          
+╭───────────────────────┬──────────────╮
+│ Metric                │ Value        │
+├───────────────────────┼──────────────┤
+│ Total Compute         │ 0h 0m 0s     │
+╰───────────────────────┴──────────────╯
+                                            Top 10 Best Performing Programs     
+╭──────┬──────┬────┬────────┬──────────┬────────────────────────────────┬───────
+│ Rank │ Gen  │ ✓… │  Score │ Complex… │ Patch Name                     │ Type  
+├──────┼──────┼────┼────────┼──────────┼────────────────────────────────┼───────
+│  #1  │  1   │ ✓  │  1.000 │      0.6 │ range_reduced_horner_taylor_si │ full  
+│      │      │    │        │          │                                │       
+├──────┼──────┼────┼────────┼──────────┼────────────────────────────────┼───────
+│  #2  │  0   │ ✓  │  0.105 │      0.1 │ initial_program                │ init  
+│      │      │    │        │          │                                │       
+╰──────┴──────┴────┴────────┴──────────┴────────────────────────────────┴───────
+EXIT=0

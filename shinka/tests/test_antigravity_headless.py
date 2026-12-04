@@ -1,0 +1,217 @@
+from __future__ import annotations
+
+import asyncio
+import json
+import sys
+
+import pytest
+
+from shinka.cli import models as cli_models
+from shinka.llm.providers.headless import query_headless, query_headless_async
+from shinka.model_availability import validate_model_env_access
+
+
+@pytest.fixture
+def fake_agy(tmp_path, monkeypatch):
+    binary = tmp_path / "agy"
+    binary.write_text(
+        f"#!{sys.executable}\n"
+        r"""
+import json
+import os
+import sys
+import time
+
+args = sys.argv[1:]
+scenario = os.environ.get("FAKE_AGY_SCENARIO", "normal")
+
+def emit(**message):
+    print(json.dumps({"jsonrpc": "2.0", **message}), flush=True)
+
+if args == ["usage", "--json"]:
+    if scenario == "usage_error":
+        print("usage unavailable", file=sys.stderr)
+        sys.exit(11)
+    if scenario == "usage_error_json":
+        print('{"status":"ERROR","error":"usage unavailable"}')
+        sys.exit(0)
+    print('{"status":"SUCCESS","response":"remaining quota"}')
+    sys.exit(0)
+
+if args[0] == "-p":
+    assert "System instructions" in args[1]
+    assert "Previous messages" in args[1]
+    assert args[2:4] == ["--output-format", "json"]
+    print(json.dumps({"status": "SUCCESS", "response": "fallback", "usage": {"input_tokens": 5}}))
+    sys.exit(0)
+
+assert args == ["acp", "--stdio"]
+for line in sys.stdin:
+    request = json.loads(line)
+    assert request["jsonrpc"] == "2.0"
+    method = request["method"]
+    params = request["params"]
+    if method == "initialize":
+        if scenario == "initialize_error":
+            emit(id=request["id"], error={"code": -32603, "message": "init failed"})
+            continue
+        assert params == {"protocolVersion": 1, "clientCapabilities": {}}
+        result = {"protocolVersion": 1}
+    elif method == "session/new":
+        assert params == {"cwd": os.getcwd(), "mcpServers": []}
+        result = {
+            "sessionId": "test-session",
+            "configOptions": [
+                {"id": "model", "category": "model", "currentValue": "default"},
+                {"id": "effort", "category": "thought_level", "currentValue": "high"},
+            ],
+        }
+    elif method == "session/set_config_option":
+        assert params["sessionId"] == "test-session"
+        assert (params["configId"], params["value"]) in {
+            ("model", "selected"), ("updated_effort", "low")
+        }
+        result = {"configOptions": [
+            {"id": "updated_effort", "category": "thought_level", "currentValue": "medium"},
+        ]}
+    else:
+        assert method == "session/prompt"
+        assert params["sessionId"] == "test-session"
+        assert params["prompt"][0]["type"] == "text"
+        assert "System instructions" in params["prompt"][0]["text"]
+        if scenario == "prompt_error":
+            emit(id=request["id"], error={"code": -32603, "message": "prompt rejected"})
+            continue
+        if scenario == "crash":
+            print("ACP crashed during the prompt", file=sys.stderr)
+            sys.exit(17)
+        if scenario == "clean_exit":
+            sys.exit(0)
+        if scenario == "prompt_timeout":
+            time.sleep(120)
+        if scenario == "prompt_timeout_eof":
+            assert sys.stdin.readline() == ""
+            sys.exit(19)
+        for text in ("first", " second"):
+            emit(method="session/update", params={
+                "sessionId": "test-session",
+                "update": {
+                    "sessionUpdate": "agent_message_chunk",
+                    "content": {"type": "text", "text": text},
+                },
+            })
+        if scenario == "partial_crash":
+            print("ACP crashed after a chunk", file=sys.stderr)
+            sys.exit(18)
+        result = {"stopReason": "end_turn", "usage": {"inputTokens": 7}}
+    emit(id=request["id"], result=result)
+""",
+        encoding="utf-8",
+    )
+    binary.chmod(0o755)
+    monkeypatch.setenv("SHINKA_ANTIGRAVITY_BINARY", str(binary))
+    monkeypatch.setenv("SHINKA_HEADLESS_COMMAND", str(tmp_path / "unexpected-headless"))
+    monkeypatch.setenv("SHINKA_HEADLESS_TIMEOUT", "5")
+    monkeypatch.setenv("PYTHON_DOTENV_DISABLED", "1")
+    return binary
+
+
+def _query_args(tmp_path, model="headless/antigravity"):
+    return dict(
+        client=None,
+        model=model,
+        msg="User request",
+        system_msg="System instructions",
+        msg_history=[{"role": "user", "content": "Previous messages"}],
+        output_model=None,
+        headless_work_dir=str(tmp_path),
+    )
+
+
+def test_antigravity_acp_async(fake_agy, tmp_path):
+    result = asyncio.run(
+        query_headless_async(
+            **_query_args(tmp_path, "headless/antigravity@selected?effort=low")
+        )
+    )
+    assert result.content == "first second"
+    assert result.input_tokens == 7
+    assert result.kwargs["headless_route"] == "acp"
+    assert result.kwargs["headless_acp_exit_code"] == 0
+
+
+def test_antigravity_acp_crash_falls_back(fake_agy, tmp_path, monkeypatch, caplog):
+    monkeypatch.setenv("FAKE_AGY_SCENARIO", "crash")
+    result = query_headless(**_query_args(tmp_path))
+    assert result.content == "fallback"
+    assert result.input_tokens == 5
+    assert result.kwargs["headless_route"] == "print_fallback"
+    failure = result.kwargs["headless_fallback"]
+    assert failure == {
+        "reason": "session/prompt: ConnectionError: ACP stdout closed before the RPC response.",
+        "exit_code": 17,
+        "stderr": "ACP crashed during the prompt\n",
+    }
+    assert "route=print_fallback" in caplog.text
+    assert json.dumps(failure) in caplog.text
+
+
+def test_antigravity_acp_init_error_falls_back(fake_agy, tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_AGY_SCENARIO", "initialize_error")
+    result = query_headless(**_query_args(tmp_path))
+    assert result.kwargs["headless_route"] == "print_fallback"
+    assert "init failed" in result.kwargs["headless_fallback"]["reason"]
+    assert result.kwargs["headless_fallback"]["exit_code"] == 0
+
+
+@pytest.mark.parametrize(
+    "scenario, error",
+    [
+        ("prompt_error", "prompt rejected"),
+        ("partial_crash", "ACP crashed after a chunk"),
+        ("clean_exit", "ACP stdout closed"),
+    ],
+)
+def test_antigravity_does_not_fall_back_after_response(
+    fake_agy, tmp_path, monkeypatch, caplog, scenario, error
+):
+    monkeypatch.setenv("FAKE_AGY_SCENARIO", scenario)
+    with pytest.raises(RuntimeError, match=error):
+        query_headless(**_query_args(tmp_path))
+    assert "route=print_fallback" not in caplog.text
+
+
+@pytest.mark.parametrize("scenario", ["prompt_timeout", "prompt_timeout_eof"])
+def test_antigravity_prompt_timeout_stops_process_without_fallback(
+    fake_agy, tmp_path, monkeypatch, caplog, scenario
+):
+    monkeypatch.setenv("FAKE_AGY_SCENARIO", scenario)
+    monkeypatch.setenv("SHINKA_HEADLESS_TIMEOUT", "1")
+    with pytest.raises(TimeoutError, match="timed out"):
+        query_headless(**_query_args(tmp_path))
+    assert "route=print_fallback" not in caplog.text
+
+
+def test_antigravity_check_uses_official_usage(fake_agy, capsys):
+    validate_model_env_access(llm_models=["headless/antigravity"])
+    assert cli_models.main(["--check", "headless/antigravity"]) == 0
+    stdout, stderr = capsys.readouterr()
+    assert f"$ {fake_agy} usage --json\n" in stdout
+    assert '{"status":"SUCCESS","response":"remaining quota"}\n' in stdout
+    assert "exit_code=0\n" in stdout
+    assert not stderr
+
+
+def test_antigravity_check_reports_usage_failure(fake_agy, monkeypatch, capsys):
+    monkeypatch.setenv("FAKE_AGY_SCENARIO", "usage_error")
+    assert cli_models.main(["--check", "headless/antigravity"]) == 1
+    stdout, stderr = capsys.readouterr()
+    assert "exit_code=11\n" in stdout
+    assert "usage unavailable\n" in stderr
+    assert "Headless availability check failed (exit code 11)" in stderr
+
+
+def test_antigravity_check_rejects_error_status_with_zero_exit(fake_agy, monkeypatch):
+    monkeypatch.setenv("FAKE_AGY_SCENARIO", "usage_error_json")
+    with pytest.raises(ValueError, match="Antigravity usage failed"):
+        validate_model_env_access(llm_models=["headless/antigravity"])
