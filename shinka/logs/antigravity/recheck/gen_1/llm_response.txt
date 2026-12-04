@@ -1,0 +1,89 @@
+<NAME>
+cody_waite_cofunction_horner
+</NAME>
+
+<DESCRIPTION>
+The baseline program uses the first-order Maclaurin linear term `x`, which is exact in slope at the origin (`sin(x) ~ x`) but diverges rapidly toward the endpoints of `[-pi, pi]`, yielding a `max_abs_error` of `3.14`.
+
+Instead of using a single global polynomial across `[-pi, pi]`, this algorithm combines three complementary numerical techniques to achieve near-IEEE-754 machine precision without calling any standard trigonometric library:
+1. **Symmetry & Quadrant Folding**: Uses odd symmetry `sin(-x) = -sin(x)` to map `[-pi, pi]` to `[0, pi]`, and reflection symmetry `sin(pi - x) = sin(x)` to fold `[pi/2, pi]` onto `[0, pi/2]`.
+2. **Cody-Waite High-Low `pi` Splitting**: Stores `pi` and `pi/2` as unevaluated high+low double-double pairs (`_PI_HI + _PI_LO`, `_PI_2_HI + _PI_2_LO`). When subtracting `ax` near `pi` or `pi/2`, Sterbenz's lemma guarantees `HI - ax` is exact, and adding `LO` prevents catastrophic cancellation near the zero crossing at `x = ±pi` and the extremum at `x = ±pi/2`.
+3. **Complementary Co-function Switching on `[0, pi/4]`**: Splits `[0, pi/2]` at `pi/4`. Inputs in `[0, pi/4]` evaluate `sin(u)` as `u + u * u^2 * P_sin(u^2)`, preserving full relative accuracy near zero. Inputs in `(pi/4, pi/2]` reflect to `u = pi/2 - ax` in `[0, pi/4)` and evaluate `cos(u) = 1 + u^2 * P_cos(u^2)`. Restricting `u` to `[0, pi/4]` keeps `u^2 <= 0.617`, so degree-17 (`sin`) and degree-18 (`cos`) Horner-evaluated Taylor polynomials have truncation errors below `1e-19`, well beneath float64 machine epsilon.
+</DESCRIPTION>
+
+<CODE>
+```python
+# EVOLVE-BLOCK-START
+_PI_HI = 3.141592653589793
+_PI_LO = 1.2246467991473532e-16
+_PI_2_HI = 1.5707963267948966
+_PI_2_LO = 6.123233995736766e-17
+_PI_4 = 0.7853981633974483
+
+_S1 = -1.0 / 6.0
+_S2 = 1.0 / 120.0
+_S3 = -1.0 / 5040.0
+_S4 = 1.0 / 362880.0
+_S5 = -1.0 / 39916800.0
+_S6 = 1.0 / 6227020800.0
+_S7 = -1.0 / 1307674368000.0
+_S8 = 1.0 / 355687428096000.0
+
+_C1 = -1.0 / 2.0
+_C2 = 1.0 / 24.0
+_C3 = -1.0 / 720.0
+_C4 = 1.0 / 40320.0
+_C5 = -1.0 / 3628800.0
+_C6 = 1.0 / 479001600.0
+_C7 = -1.0 / 87178291200.0
+_C8 = 1.0 / 20922789888000.0
+_C9 = -1.0 / 6402373705728000.0
+
+
+def approximate(x: float) -> float:
+    if x < 0.0:
+        sign = -1.0
+        ax = -x
+    else:
+        sign = 1.0
+        ax = x
+
+    if ax > _PI_2_HI:
+        ax = (_PI_HI - ax) + _PI_LO
+        if ax < 0.0:
+            ax = -ax
+            sign = -sign
+
+    if ax <= _PI_4:
+        z = ax * ax
+        res = ax + ax * z * (
+            _S1
+            + z
+            * (
+                _S2
+                + z * (_S3 + z * (_S4 + z * (_S5 + z * (_S6 + z * (_S7 + z * _S8)))))
+            )
+        )
+        return sign * res
+
+    u = (_PI_2_HI - ax) + _PI_2_LO
+    z = u * u
+    res = 1.0 + z * (
+        _C1
+        + z
+        * (
+            _C2
+            + z
+            * (
+                _C3
+                + z
+                * (_C4 + z * (_C5 + z * (_C6 + z * (_C7 + z * (_C8 + z * _C9)))))
+            )
+        )
+    )
+    return sign * res
+
+
+# EVOLVE-BLOCK-END
+```
+</CODE>

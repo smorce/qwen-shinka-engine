@@ -5,6 +5,7 @@ import json
 import os
 import shlex
 import subprocess
+import sys
 import threading
 import time
 import uuid
@@ -18,6 +19,7 @@ from pydantic import BaseModel
 from shinka.api_budget import check_provider_attempt, mark_provider_retry_wait
 from shinka.llm.constants import TIMEOUT
 
+from .antigravity import antigravity_binary, run_antigravity
 from .errors import EmptyResponseError
 from .result import QueryResult
 
@@ -107,8 +109,14 @@ def parse_headless_model(model_name: str) -> HeadlessModel:
     )
 
 
-def check_headless_available() -> None:
-    cmd = [*headless_command_prefix(), "--check"]
+def check_headless_available(*, agent: str | None = None, report: bool = False) -> None:
+    cmd = (
+        [antigravity_binary(), "usage", "--json"]
+        if agent == "antigravity"
+        else [*headless_command_prefix(), "--check"]
+    )
+    if report:
+        print(f"$ {shlex.join(cmd)}", flush=True)
     try:
         completed = subprocess.run(
             cmd,
@@ -122,11 +130,31 @@ def check_headless_available() -> None:
     except subprocess.TimeoutExpired as exc:
         raise ValueError("Headless availability check timed out.") from exc
 
+    if report:
+        print(completed.stdout, end="", flush=True)
+        print(completed.stderr, end="", file=sys.stderr, flush=True)
+        print(f"exit_code={completed.returncode}", flush=True)
+
     if completed.returncode != 0:
         stderr = completed.stderr.strip()
         stdout = completed.stdout.strip()
         detail = stderr or stdout or f"exit code {completed.returncode}"
-        raise ValueError(f"Headless availability check failed: {detail}")
+        if agent != "antigravity":
+            raise ValueError(f"Headless availability check failed: {detail}")
+        raise ValueError(
+            f"Headless availability check failed (exit code {completed.returncode}): {detail}"
+        )
+    if agent == "antigravity":
+        try:
+            usage = json.loads(completed.stdout)
+        except json.JSONDecodeError as exc:
+            raise ValueError(
+                "Antigravity usage returned invalid JSON (exit code 0)."
+            ) from exc
+        if not isinstance(usage, dict) or usage.get("status") != "SUCCESS":
+            raise ValueError(
+                f"Antigravity usage failed (exit code 0): {completed.stdout.strip()}"
+            )
 
 
 def _render_prompt(
@@ -358,6 +386,15 @@ def _parse_stdout(stdout: str) -> tuple[str, dict[str, Any]]:
     return content, usage
 
 
+def _parse_completed_headless(
+    completed: subprocess.CompletedProcess,
+) -> tuple[str, dict]:
+    if completed.returncode != 0:
+        detail = completed.stderr.strip() or completed.stdout.strip()
+        raise RuntimeError(f"Headless query failed: {detail}")
+    return _parse_stdout(completed.stdout)
+
+
 def _query_result(
     *,
     content: str,
@@ -438,32 +475,38 @@ def query_headless(
         system_msg=system_msg,
         msg_history=msg_history,
     )
-    command = _build_headless_command(
-        model=parsed_model,
-        prompt_path=prompt_path,
-        work_dir=headless_work_dir,
-    )
-
+    route_metadata = {}
     try:
         with _thread_cli_lock():
-            completed = _run_headless_command_sync(
-                model=parsed_model,
-                command=command,
-            )
-    except subprocess.TimeoutExpired as exc:
+            if parsed_model.agent == "antigravity":
+                content, usage, route_metadata = asyncio.run(
+                    run_antigravity(
+                        prompt_path=prompt_path,
+                        model=parsed_model.agent_model,
+                        effort=parsed_model.effort,
+                        timeout=headless_timeout(),
+                    )
+                )
+            else:
+                command = _build_headless_command(
+                    model=parsed_model,
+                    prompt_path=prompt_path,
+                    work_dir=headless_work_dir,
+                )
+                completed = _run_headless_command_sync(
+                    model=parsed_model, command=command
+                )
+                content, usage = _parse_completed_headless(completed)
+    except (subprocess.TimeoutExpired, asyncio.TimeoutError) as exc:
         raise TimeoutError(
             f"Headless query timed out after {headless_timeout()}s."
         ) from exc
 
-    if completed.returncode != 0:
-        detail = completed.stderr.strip() or completed.stdout.strip()
-        raise RuntimeError(f"Headless query failed: {detail}")
-
-    content, usage = _parse_stdout(completed.stdout)
     result_kwargs = {
         **kwargs,
         "model_name": model,
         "headless_prompt_path": str(prompt_path),
+        **route_metadata,
     }
     return _query_result(
         content=content,
@@ -498,35 +541,36 @@ async def query_headless_async(
         system_msg=system_msg,
         msg_history=msg_history,
     )
-    command = _build_headless_command(
-        model=parsed_model,
-        prompt_path=prompt_path,
-        work_dir=headless_work_dir,
-    )
-
+    route_metadata = {}
     await _acquire_cli_lock_async()
     try:
-        try:
-            completed = await _run_headless_command_async(
-                model=parsed_model,
-                command=command,
+        if parsed_model.agent == "antigravity":
+            content, usage, route_metadata = await run_antigravity(
+                prompt_path=prompt_path,
+                model=parsed_model.agent_model,
+                effort=parsed_model.effort,
+                timeout=headless_timeout(),
             )
-        except asyncio.TimeoutError as exc:
-            raise TimeoutError(
-                f"Headless query timed out after {headless_timeout()}s."
-            ) from exc
+        else:
+            command = _build_headless_command(
+                model=parsed_model, prompt_path=prompt_path, work_dir=headless_work_dir
+            )
+            completed = await _run_headless_command_async(
+                model=parsed_model, command=command
+            )
+            content, usage = _parse_completed_headless(completed)
+    except asyncio.TimeoutError as exc:
+        raise TimeoutError(
+            f"Headless query timed out after {headless_timeout()}s."
+        ) from exc
     finally:
         _THREAD_LOCK.release()
 
-    if completed.returncode != 0:
-        detail = completed.stderr.strip() or completed.stdout.strip()
-        raise RuntimeError(f"Headless query failed: {detail}")
-
-    content, usage = _parse_stdout(completed.stdout)
     result_kwargs = {
         **kwargs,
         "model_name": model,
         "headless_prompt_path": str(prompt_path),
+        **route_metadata,
     }
     return _query_result(
         content=content,

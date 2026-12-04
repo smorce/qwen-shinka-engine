@@ -3836,6 +3836,9 @@ class ShinkaEvolveRunner:
                 metadata["headless_prompt_path"] = str(
                     attempt_dir / "headless_prompt.md"
                 )
+            for key in ("headless_route", "headless_fallback", "headless_acp_exit_code"):
+                if key in response_kwargs:
+                    metadata[key] = response_kwargs[key]
 
         metadata_file = attempt_dir / "metadata.json"
         await write_file_async(str(metadata_file), json.dumps(metadata, indent=2))

@@ -1,0 +1,17 @@
+{
+  "generation": 1,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "range_reduced_horner_taylor_sin",
+  "patch_description": "Replaces the linear identity `x` with an exact-range-reduced degree-23 Taylor polynomial approximation of `sin(x)` on `[-pi, pi]`:\n\n1. **Symmetry range reduction to `[-pi/2, pi/2]`**: Using `sin(x) = sin(pi - x)` for `x > pi/2` and `sin(x) = sin(-pi - x)` for `x < -pi/2`, every `x` in `[-pi, pi]` is mapped into `[-pi/2, pi/2]`. Extended-precision (`pi_hi + pi_lo`) subtraction preserves full IEEE-754 float64 accuracy near `x = +-pi`.\n2. **Degree-23 Horner-form Taylor polynomial**: On `[-pi/2, pi/2]`, `sin(x)` is evaluated via nested Horner form `x * (1 - x^2/(2*3) * (1 - x^2/(4*5) * ... * (1 - x^2/(22*23))))` using exact integer denominators `2k*(2k+1)` up to `k = 11` (`506.0`). Because `|x| <= pi/2`, the remainder term is bounded by `(pi/2)^25 / 25! < 1e-20`, which is well below float64 machine epsilon (`~2.22e-16`), and alternating terms have magnitudes below 1 so there is no catastrophic cancellation.\n3. **No standard math library calls**: Uses only basic floating-point arithmetic and comparisons, preserving the exact `approximate(x: float) -> float` signature and `EVOLVE-BLOCK` markers.",
+  "error_msg": null,
+  "timestamp": "2026-12-04T11:13:57.087493",
+  "llm_cost": 0.0,
+  "llm_model": "headless/antigravity",
+  "headless_prompt_path": "/tmp/shinka-antigravity-sine.cIP5aWuU/gen_1/attempts/novelty_1/resample_1/patch_1/headless_prompt.md",
+  "headless_route": "acp",
+  "headless_acp_exit_code": 0
+}
