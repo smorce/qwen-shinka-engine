@@ -2,6 +2,10 @@
 
 ## 差し戻し後の再実行
 
+2026-12-04 16:39（日本時間）の再確認でも、Antigravity の週次枠は残量 **0%**、回復予定は **2026-12-08 15:19:30（日本時間）** だった。Codex と Claude の課金経路の照会は通過し、Antigravity の利用枠チェックで終了コード `1` を返した。この起動での推論回数は 0 回。 [事前確認の JSON](results/attempt_1/reruns/20261204T073958006169221Z/billing_preflight.json)・[実行ログ](results/attempt_1/reruns/20261204T073958006169221Z/run.log)・[キーの unset 記録](results/attempt_1/reruns/20261204T073958006169221Z/environment.log)
+
+枠回復予定を過ぎた **2026-12-08 15:21（日本時間）** に、この作業コピーの `run_smoke.sh attempt_1` を実行するユーザータイマー `qwen-smoke-3d058ade-t2.timer` を登録した。再実行時にも無料枠と追加課金設定を確認する。検証に通過すると集計 JSON と同じデータから、この文書の冒頭にスコア表と各系統の証跡を記録する。
+
 2026-12-04 16:36（日本時間）に提出版の `run_smoke.sh attempt_1` を起動した。Antigravity の `agy usage --json` は Gemini の週次枠の残量 **0%**、回復予定 **2026-12-08 15:19:30（日本時間）** を返した。煙試験は事前確認で終了コード `1` を返した。Shinka の起動と変異生成はこの段階で止まったため、新しい採点や Shinka 終了コードはない。 [事前確認の JSON](results/attempt_1/reruns/20261204T073620319963306Z/billing_preflight.json)・[実行ログ](results/attempt_1/reruns/20261204T073620319963306Z/run.log)・[終了コード](results/attempt_1/reruns/20261204T073620319963306Z/EXIT)
 
 実行前の照会で Codex は ChatGPT Plus、追加クレジット残高 0、通常枠使用可を確認した。Claude は Pro の first-party 認証で、`/usage` に `Usage credits are off` と表示された。Antigravity は個人 OAuth 認証で、AI クレジットの設定は CLI 既定のオフだった。指定したキー類はすべて unset と記録した。 [環境ログ](results/attempt_1/reruns/20261204T073620319963306Z/environment.log)・[Antigravity CLI の設定仕様](https://antigravity.google/docs/cli/reference)

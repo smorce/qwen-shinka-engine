@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import sqlite3
 import sys
+from tempfile import NamedTemporaryFile
 
 
 def read_events(path):
@@ -15,6 +16,48 @@ def read_events(path):
     for line in path.read_text().splitlines():
         if line.startswith("{"):
             yield json.loads(line)
+
+
+def update_smoke_report(task, out, report):
+    document = task / "SMOKE_EVOLUTION.md"
+    title, _, history = document.read_text().partition("\n")
+    heading = "## 合格した再実行\n"
+    end = "<!-- 合格した再実行の記録ここまで -->"
+    if history.lstrip().startswith(heading):
+        history = history.split(end, 1)[1]
+    run = out.relative_to(task)
+    lines = [
+        title, "", heading.rstrip(), "",
+        f"同じ実行で世代 0〜4 を採点し、Shinka の終了コードは `{report['shinka_exit']}`。",
+        f"[集計]({run}/summary.json)・[SQLite]({run}/shinka/programs.sqlite)・"
+        f"[設定]({run}/config.yaml)・[実行ログ]({run}/run.log)・[キーの unset 記録]({run}/environment.log)",
+        "", "スコアはデコード速度の中央値（tok/s）。", "",
+        "| 世代 | 系統 | correct | スコア | 証跡 |",
+        "|---:|---|---|---:|---|",
+    ]
+    for program in report["programs"]:
+        generation = program["generation"]
+        model = f"`{program['model']}`" if generation else "初期プログラム"
+        correct = str(program["correct"]).lower()
+        score = program["combined_score"]
+        evidence = f"[評価]({run}/shinka/gen_{generation}/results/correct.json)"
+        lines.append(f"| {generation} | {model} | {correct} | {score} | {evidence} |")
+    lines.append("")
+    for model, count in report["correct_mutations"].items():
+        lines.append(f"- `{model}` の有効変異は {count} 件。")
+    lines.extend([
+        "", f"Codex の実モデルは `gpt-6.2-sol`。 [モデル記録]({run}/codex_turn_contexts.json)",
+        "", end, "", history.lstrip(),
+    ])
+    # 中断されても報告書が途中までの内容で上書きされないようにする。
+    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=task, delete=False) as stream:
+        temporary = Path(stream.name)
+        stream.write("\n".join(lines))
+    try:
+        temporary.chmod(document.stat().st_mode & 0o777)
+        temporary.replace(document)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def main():
@@ -161,7 +204,13 @@ def main():
     summary = json.dumps(report, ensure_ascii=False, indent=2)
     (out / "summary.json").write_text(summary + "\n")
     print(summary)
-    return int(bool(failures) or shinka_exit != 0)
+    if failures or shinka_exit != 0:
+        return 1
+    task = root / "task/qwen"
+    attempt = task / "results/attempt_1"
+    if out == attempt or out.parent == attempt / "reruns":
+        update_smoke_report(task, out, report)
+    return 0
 
 
 if __name__ == "__main__":
