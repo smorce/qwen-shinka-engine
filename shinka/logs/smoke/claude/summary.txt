@@ -1,14 +1,14 @@
 $ .venv/bin/python logs/smoke/summarize.py logs/smoke/claude/results
 {
   "results_dir": "logs/smoke/claude/results",
-  "total_programs": 3,
-  "evolved_programs": 2,
-  "valid_mutations": 2,
-  "best_valid_mutation_score": 0.9999999999999303,
+  "total_programs": 2,
+  "evolved_programs": 1,
+  "valid_mutations": 1,
+  "best_valid_mutation_score": 0.9999999999901625,
   "seed_score": 0.1045206624370383,
   "programs": [
     {
-      "id": "949d7afa-cb21-4a3b-a362-f9ffe6f33cb3",
+      "id": "6c8c78ef-feca-4079-90da-fb5790ecabb7",
       "generation": 0,
       "parent_id": null,
       "correct": true,
@@ -26,41 +26,22 @@ $ .venv/bin/python logs/smoke/summarize.py logs/smoke/claude/results
       "api_costs": 0.0
     },
     {
-      "id": "9bfa803c-1c0b-48f4-ae5d-c123c673f0b0",
+      "id": "7b591184-981f-432d-8a3c-f9a94db011e1",
       "generation": 1,
-      "parent_id": "949d7afa-cb21-4a3b-a362-f9ffe6f33cb3",
+      "parent_id": "6c8c78ef-feca-4079-90da-fb5790ecabb7",
       "correct": true,
-      "combined_score": 0.9999999999999303,
+      "combined_score": 0.9999999999901625,
       "public_metrics": {
-        "score": 0.9999999999999303,
-        "mean_abs_error": 2.203090110305705e-15,
-        "rmse": 6.989342094187905e-15,
-        "max_abs_error": 4.163336342344337e-14
+        "score": 0.9999999999901625,
+        "mean_abs_error": 3.3303644943775274e-13,
+        "rmse": 1.017969341979463e-12,
+        "max_abs_error": 5.7657212337858255e-12
       },
       "embedding_len": 0,
       "patch_type": "full",
-      "patch_name": "range_reduced_horner_sin",
+      "patch_name": "horner_taylor_range_reduced_sin",
       "model_name": "headless/claude",
-      "api_costs": 0.168713
-    },
-    {
-      "id": "38dd2e48-b2de-4e19-8811-c8f4e176bdbc",
-      "generation": 2,
-      "parent_id": "9bfa803c-1c0b-48f4-ae5d-c123c673f0b0",
-      "correct": true,
-      "combined_score": 0.9999999999999303,
-      "public_metrics": {
-        "score": 0.9999999999999303,
-        "mean_abs_error": 2.203090110305705e-15,
-        "rmse": 6.989342094187905e-15,
-        "max_abs_error": 4.163336342344337e-14
-      },
-      "embedding_len": 0,
-      "patch_type": "full",
-      "patch_name": "minimax_chebyshev_horner",
-      "model_name": "headless/claude",
-      "api_costs": 0.084113
+      "api_costs": 0.16691799999999998
     }
   ]
 }
-EXIT=0

@@ -1,9 +1,12 @@
-Looking at the current program — it just returns `x`, which is only the first term of the Taylor series for sin(x). I'll implement a proper approximation using range reduction and Horner's method evaluation of the Taylor polynomial.
 <NAME>
-range_reduced_horner_sin
+horner_taylor_range_reduced_sin
 </NAME>
 <DESCRIPTION>
-Structural redesign from identity function to a two-phase architecture: (1) range reduction using sin(x) symmetry properties to map any x in [-pi, pi] down to [0, pi/2], then (2) Horner's method evaluation of the Taylor polynomial for sin(x) through the x^17 term. Range reduction halves the input domain, which means fewer polynomial terms are needed for machine-precision accuracy. Horner's method minimizes floating-point operations and rounding error by nesting the polynomial evaluation.
+Structural redesign from identity function to a modular sin(x) approximation using three stages:
+1. Range reduction exploiting odd symmetry sin(-x)=-sin(x) and reflection sin(pi-x)=sin(x) to map any input from [-pi,pi] down to [0, pi/2].
+2. Horner-form evaluation of the Taylor series through x^15 (8 nested levels), which achieves ~1e-11 accuracy on the reduced range.
+3. Sign restoration.
+This architecture separates concerns (reduction, core polynomial, reconstruction) and uses Horner's method for numerical stability and efficiency (no powers, no factorials stored).
 </DESCRIPTION>
 <CODE>
 ```python
@@ -12,21 +15,19 @@ def approximate(x: float) -> float:
     PI = 3.141592653589793
     sign = 1.0
     if x < 0.0:
-        sign = -1.0
         x = -x
+        sign = -1.0
     if x > PI * 0.5:
         x = PI - x
-    u = x * x
-    s = 1.0 / 355687428096000.0
-    s = s * u - 1.0 / 1307674368000.0
-    s = s * u + 1.0 / 6227020800.0
-    s = s * u - 1.0 / 39916800.0
-    s = s * u + 1.0 / 362880.0
-    s = s * u - 1.0 / 5040.0
-    s = s * u + 1.0 / 120.0
-    s = s * u - 1.0 / 6.0
-    s = s * u + 1.0
-    return sign * x * s
+    x2 = x * x
+    r = 1.0 - x2 / 210.0
+    r = 1.0 - x2 / 156.0 * r
+    r = 1.0 - x2 / 110.0 * r
+    r = 1.0 - x2 / 72.0 * r
+    r = 1.0 - x2 / 42.0 * r
+    r = 1.0 - x2 / 20.0 * r
+    r = 1.0 - x2 / 6.0 * r
+    return sign * x * r
 # EVOLVE-BLOCK-END
 ```
 </CODE>

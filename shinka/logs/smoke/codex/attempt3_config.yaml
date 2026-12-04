@@ -1,7 +1,7 @@
-# Smoke test config for headless/codex (loaded via shinka_run --config-fname).
-# Shinka core files / examples are NOT modified; this file is a copy-style override.
-# NOTE: headless default codex model gpt-5.5 is rejected for ChatGPT-account auth (see attempt1_gpt-5.5_failed.log);
-# the model from ~/.codex/config.toml (gpt-6.1-sol) is pinned explicitly.
+# headless/codex 煙試験用の設定（shinka_run --config-fname で読み込む）。
+# Shinka のコアファイル・examples は変更せず、本ファイルで設定を上書きする。
+# 注意: headless の codex 既定モデル gpt-5.5 は ChatGPT アカウント認証では拒否される（attempt1_gpt-5.5_failed.log 参照）。
+# そのため ~/.codex/config.toml のモデル（gpt-6.1-sol）を明示的に固定する。
 evo:
   llm_models: ["headless/codex@gpt-6.1-sol"]
   llm_dynamic_selection: fixed

@@ -1,6 +1,6 @@
-"""Summarize a smoke run's programs.sqlite into JSON (read-only).
+"""スモーク実行結果の programs.sqlite を読み取り専用で集計し JSON 化する。
 
-Usage: python logs/smoke/summarize.py logs/smoke/<agent>/results
+使い方: python logs/smoke/summarize.py logs/smoke/<agent>/results
 """
 import json
 import sqlite3

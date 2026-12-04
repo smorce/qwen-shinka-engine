@@ -5,11 +5,11 @@
   "patch_attempt": 1,
   "success": true,
   "num_applied": 1,
-  "patch_name": "range_reduced_horner_sin",
-  "patch_description": "Structural redesign from identity function to a two-phase architecture: (1) range reduction using sin(x) symmetry properties to map any x in [-pi, pi] down to [0, pi/2], then (2) Horner's method evaluation of the Taylor polynomial for sin(x) through the x^17 term. Range reduction halves the input domain, which means fewer polynomial terms are needed for machine-precision accuracy. Horner's method minimizes floating-point operations and rounding error by nesting the polynomial evaluation.",
+  "patch_name": "horner_taylor_range_reduced_sin",
+  "patch_description": "Structural redesign from identity function to a modular sin(x) approximation using three stages:\n1. Range reduction exploiting odd symmetry sin(-x)=-sin(x) and reflection sin(pi-x)=sin(x) to map any input from [-pi,pi] down to [0, pi/2].\n2. Horner-form evaluation of the Taylor series through x^15 (8 nested levels), which achieves ~1e-11 accuracy on the reduced range.\n3. Sign restoration.\nThis architecture separates concerns (reduction, core polynomial, reconstruction) and uses Horner's method for numerical stability and efficiency (no powers, no factorials stored).",
   "error_msg": null,
-  "timestamp": "2026-12-04T11:16:07.259688",
-  "llm_cost": 0.168713,
+  "timestamp": "2026-12-04T11:27:13.637420",
+  "llm_cost": 0.16691799999999998,
   "llm_model": "headless/claude",
   "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/4c4c0bab54b1/T2/shinka/logs/smoke/claude/results/gen_1/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
 }

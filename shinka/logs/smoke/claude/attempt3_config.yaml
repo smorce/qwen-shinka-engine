@@ -1,5 +1,5 @@
-# Smoke test config for headless/claude (loaded via shinka_run --config-fname).
-# Shinka core files / examples are NOT modified; this file is a copy-style override.
+# headless/claude 煙試験用の設定（shinka_run --config-fname で読み込む）。
+# Shinka のコアファイル・examples は変更せず、本ファイルで設定を上書きする。
 evo:
   llm_models: ["headless/claude"]
   llm_dynamic_selection: fixed

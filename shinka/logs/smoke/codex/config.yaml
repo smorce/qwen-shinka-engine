@@ -1,13 +1,13 @@
-# Smoke test config for headless/codex (loaded via shinka_run --config-fname).
-# Shinka core files / examples are NOT modified; this file is a copy-style override.
-# NOTE: headless default codex model gpt-5.5 is rejected for ChatGPT-account auth (see attempt1_gpt-5.5_failed.log);
-# the model from ~/.codex/config.toml (gpt-6.1-sol) is pinned explicitly.
+# headless/codex 煙試験用の設定（shinka_run --config-fname で読み込む）。
+# Shinka のコアファイル・examples は変更せず、本ファイルで設定を上書きする。
+# 注意: headless の codex 既定モデル gpt-5.5 は ChatGPT アカウント認証では拒否される（attempt1_gpt-5.5_failed.log 参照）。
+# そのため ~/.codex/config.toml のモデル（gpt-6.1-sol）を明示的に固定する。
 evo:
   llm_models: ["headless/codex@gpt-6.1-sol"]
   llm_dynamic_selection: fixed
-  # The example ships no task_sys_msg, so the default prompt does not mention that
-  # evaluate.py rejects math.sin / numpy.sin. Without it both agents returned
-  # math.sin(x) (see attempt3_no_task_sys_msg_0valid.log). This only overrides config.
+  # この example には task_sys_msg が無く、既定プロンプトでは evaluate.py が
+  # math.sin / numpy.sin を拒否することが伝わらない。指定しないと両エージェントとも
+  # math.sin(x) を返した（attempt3_no_task_sys_msg_0valid.log 参照）。設定の上書きのみで対応する。
   task_sys_msg: >-
     You are improving a Python function approximate(x) that approximates sin(x)
     for x in [-pi, pi]. The evaluator REJECTS any source containing math.sin,
