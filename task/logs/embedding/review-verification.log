@@ -1,0 +1,5 @@
+Fixed input: 20 unique pairs, 4 in each of 5 categories.
+nomic-ai/CodeRankEmbed: offline created=1730663220, curl embedding dimensions=768, 60 batch requests verified against raw vectors, 3 GPU probes show no compute process. Lower cosine best TP/FP/TN/FN=(4, 0, 12, 4), combined TP/FP/TN/FN=(8, 0, 12, 0).
+jinaai/jina-code-embeddings-0.5b: offline created=1755613817, curl embedding dimensions=896, 60 batch requests verified against raw vectors, 3 GPU probes show no compute process. Lower cosine best TP/FP/TN/FN=(3, 0, 12, 5), combined TP/FP/TN/FN=(7, 0, 12, 1).
+Port 18080 stopped: benchmark exit=1, input and config retained with exception and traceback.
+BENCHMARK.md: local links verified.

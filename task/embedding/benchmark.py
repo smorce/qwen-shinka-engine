@@ -1,14 +1,17 @@
 import argparse
+import ast
 import gzip
 import hashlib
 import json
 import math
+import operator
 import os
 import shutil
 import statistics
 import subprocess
 import tempfile
 import time
+import traceback
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,6 +24,10 @@ CATEGORIES = (
     "rename_only", "comment_only", "same_algo_diff_impl", "optimized_version", "different_algo"
 )
 GPU_COMMAND = "/usr/lib/wsl/lib/nvidia-smi"
+REVIEW_THRESHOLDS = {
+    "nomic-ai/CodeRankEmbed": 0.7880,
+    "jinaai/jina-code-embeddings-0.5b": 0.8362,
+}
 
 
 def write_json(path, data):
@@ -31,37 +38,77 @@ def stats(values):
     return {"min": min(values), "mean": statistics.mean(values), "max": max(values)}
 
 
+def confusion_matrix(pairs, predictions):
+    outcomes = [
+        (row["category"] in CATEGORIES[:2], predicted)
+        for row, predicted in zip(pairs, predictions, strict=True)
+    ]
+    tp = outcomes.count((True, True))
+    fp = outcomes.count((False, True))
+    tn = outcomes.count((False, False))
+    fn = outcomes.count((True, False))
+    return {
+        "tp": tp,
+        "fp": fp,
+        "tn": tn,
+        "fn": fn,
+        "balanced_accuracy": (tp / (tp + fn) + tn / (tn + fp)) / 2,
+    }
+
+
 def threshold_results(pairs):
     positives = [row["cosine"] for row in pairs if row["category"] in CATEGORIES[:2]]
     negatives = [row["cosine"] for row in pairs if row["category"] in CATEGORIES[2:]]
 
-    def evaluate(threshold):
-        tp = sum(score >= threshold for score in positives)
-        fp = sum(score >= threshold for score in negatives)
-        return {
-            "threshold": threshold,
-            "tp": tp,
-            "fp": fp,
-            "tn": len(negatives) - fp,
-            "fn": len(positives) - tp,
-            "balanced_accuracy": (tp / len(positives) + (len(negatives) - fp) / len(negatives)) / 2,
-        }
+    def evaluate(threshold, compare):
+        predictions = [compare(row["cosine"], threshold) for row in pairs]
+        return {"threshold": threshold, **confusion_matrix(pairs, predictions)}
 
+    # 各観測値を境界に取り、最大値の直上も含めて全通りの分類を評価する。
     scores = sorted(set(positives + negatives))
-    thresholds = [scores[0], *[statistics.mean(interval) for interval in zip(scores, scores[1:])]]
-    thresholds.append(math.nextafter(scores[-1], math.inf))
-    candidates = [evaluate(threshold) for threshold in thresholds]
-    return {
-        "rule": "predict rename/comment when cosine >= threshold",
-        "equivalent": stats(positives),
-        "meaningful_change": stats(negatives),
-        "baseline_0_99": evaluate(0.99),
-        "best_balanced_accuracy": max(
-            candidates, key=lambda row: (row["balanced_accuracy"], -row["fp"], row["threshold"])
-        ),
-        "first_without_false_positives": next(row for row in candidates if not row["fp"]),
-        "sweep": candidates,
-    }
+    thresholds = [*scores, math.nextafter(scores[-1], math.inf)]
+    result = {"equivalent": stats(positives), "meaningful_change": stats(negatives)}
+    for rule, compare in (("cosine >= threshold", operator.ge), ("cosine < threshold", operator.lt)):
+        candidates = [evaluate(threshold, compare) for threshold in thresholds]
+        result[rule] = {
+            "baseline_0_99": evaluate(0.99, compare),
+            "best_balanced_accuracy": max(
+                candidates, key=lambda row: (row["balanced_accuracy"], -row["fp"])
+            ),
+            "sweep": candidates,
+        }
+    return result
+
+
+def structure_without_docstrings(source):
+    tree = ast.parse(source, type_comments=True)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            if ast.get_docstring(node, clean=False) is not None:
+                del node.body[0]
+    return ast.dump(tree, include_attributes=False)
+
+
+def review_results(pairs, pair_scores, threshold):
+    scores = {row["id"]: row["cosine"] for row in pair_scores}
+    decisions = []
+    for pair in pairs:
+        try:
+            left = structure_without_docstrings(pair["left"])
+            right = structure_without_docstrings(pair["right"])
+        except SyntaxError:
+            reason = "parse_failed"
+        else:
+            if left == right:
+                reason = "matching_structure"
+            elif scores[pair["id"]] < threshold:
+                reason = "below_threshold"
+            else:
+                reason = "keep"
+        decisions.append({"id": pair["id"], "category": pair["category"], "reason": reason})
+    # 閾値未満は名前変更の確認候補として数える。構文解析失敗時は保持する。
+    candidates = [row["reason"] in ("matching_structure", "below_threshold") for row in decisions]
+    return {"low_threshold": threshold, **confusion_matrix(decisions, candidates), "pairs": decisions}
 
 
 def gpu_snapshot(stream, stage, pid):
@@ -123,6 +170,16 @@ def request(client, raw, model, payload, phase, pair_id=None, repeat=None):
         raw.flush()
 
 
+def record_endpoint(client, endpoint, path):
+    try:
+        response = client.get(endpoint)
+        path.write_text(response.text + "\n")
+        response.raise_for_status()
+    except httpx.HTTPError as error:
+        error.add_note(f"GET {client.base_url.join(endpoint)}")
+        raise
+
+
 def run(args, run_dir):
     shutil.copyfile(args.pairs, run_dir / "code_pairs.json")
     source = (run_dir / "code_pairs.json").read_bytes()
@@ -155,9 +212,7 @@ def run(args, run_dir):
         (run_dir / "nvidia-smi.log").open("w") as gpu_log,
     ):
         for endpoint, name in (("/health", "health.json"), ("/v1/models", "models.json")):
-            response = client.get(endpoint)
-            (run_dir / name).write_text(response.text + "\n")
-            response.raise_for_status()
+            record_endpoint(client, endpoint, run_dir / name)
         health = json.loads((run_dir / "health.json").read_text())
         if (
             health["model"] != args.model or health["device"] != "cpu"
@@ -195,10 +250,9 @@ def run(args, run_dir):
                 results.write(json.dumps(row) + "\n")
                 results.flush()
         gpu_snapshot(gpu_log, "after measurements, server still ready", pid)
-        response = client.get("/health")
-        (run_dir / "health-after.json").write_text(response.text + "\n")
-        response.raise_for_status()
-        if response.json()["torch_cuda_initialized"]:
+        health_after = run_dir / "health-after.json"
+        record_endpoint(client, "/health", health_after)
+        if json.loads(health_after.read_text())["torch_cuda_initialized"]:
             raise ValueError("CUDA initialized during measurement.")
 
     pair_scores = [
@@ -219,6 +273,8 @@ def run(args, run_dir):
         },
         "thresholds": threshold_results(pair_scores),
     }
+    if args.model in REVIEW_THRESHOLDS:
+        summary["review"] = review_results(pairs, pair_scores, REVIEW_THRESHOLDS[args.model])
     write_json(run_dir / "summary.json", summary)
 
 
@@ -236,7 +292,11 @@ def main():
     model_name = args.model.rsplit("/", 1)[-1]
     run_dir = Path(tempfile.mkdtemp(prefix=f"benchmark-{model_name}-", dir=args.log_dir))
     print(run_dir, flush=True)
-    run(args, run_dir)
+    try:
+        run(args, run_dir)
+    except (Exception, KeyboardInterrupt):
+        (run_dir / "failure.log").write_text(traceback.format_exc(), encoding="utf-8")
+        raise
 
 
 if __name__ == "__main__":

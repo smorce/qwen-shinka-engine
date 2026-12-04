@@ -1,5 +1,6 @@
 import argparse
 import base64
+import json
 import os
 import sys
 
@@ -8,6 +9,7 @@ os.environ["CUDA_VISIBLE_DEVICES"] = ""
 
 import threading
 from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
@@ -38,6 +40,10 @@ class EmbeddingRequest(BaseModel):
 
 def create_app(model_id: str, threads: int, model_dir: Path | None) -> FastAPI:
     inference_lock = threading.Lock()
+    # 提供元の Hub API で確認した作成日時をローカルファイルから読む。
+    metadata_path = Path(__file__).with_name("model_metadata.json")
+    created_at = json.loads(metadata_path.read_text(encoding="utf-8"))[model_id]["createdAt"]
+    created = int(datetime.fromisoformat(created_at).timestamp())
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -99,7 +105,7 @@ def create_app(model_id: str, threads: int, model_dir: Path | None) -> FastAPI:
     def models():
         return {
             "object": "list",
-            "data": [{"object": "model", "id": model_id, "created": 0, "owned_by": model_id.split("/")[0]}],
+            "data": [{"object": "model", "id": model_id, "created": created, "owned_by": model_id.split("/")[0]}],
         }
 
     @app.post("/v1/embeddings")

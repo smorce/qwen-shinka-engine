@@ -1,0 +1,10 @@
+{
+  "nomic-ai/CodeRankEmbed": {
+    "createdAt": "2024-11-03T19:47:00.000Z",
+    "source": "https://huggingface.co/api/models/nomic-ai/CodeRankEmbed?expand%5B%5D=createdAt"
+  },
+  "jinaai/jina-code-embeddings-0.5b": {
+    "createdAt": "2025-08-19T14:30:17.000Z",
+    "source": "https://huggingface.co/api/models/jinaai/jina-code-embeddings-0.5b?expand%5B%5D=createdAt"
+  }
+}
