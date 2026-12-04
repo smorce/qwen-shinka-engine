@@ -5,8 +5,13 @@
 親プロセスが事前の nvidia-smi 記録・環境記録を vllm/raw.log に書き、認証なし・オフラインの環境で子プロセス
 （--child）を起動して出力を raw.log に流し込み、最後に EXIT=<終了コード> を追記する。
 子が results.json を書かずに終了した場合は、親が status=failed と理由（raw.log 末尾）を results.json に書く。
-計測中の nvidia-smi 生出力（compute-apps と GPU 全体の memory.used）は vllm/nvidia_smi.log へ逐次追記・flush する。
+計測中の nvidia-smi 生出力（compute-apps）は <出力先>/nvidia_smi.log へ逐次追記・flush する。
+出力先は既定で vllm/、--out-dir で変更できる（追加の回避策で得た参考記録は vllm/reference/ に置く）。
 既存の raw.log・results.json・nvidia_smi.log は消さずに vllm/attempts/<時刻>-<pid>-<連番>/ へ退避する。
+
+VRAM ピーク: bench_hf.py と同じく、推論を実際に行う GPU ワーカープロセスで、ウォームアップ直後に
+torch.cuda.synchronize() → reset_peak_memory_stats() を行い、計測区間の max_memory_allocated / max_memory_reserved を取る
+（vllm/bench_vllm_worker_ext.py を worker_extension_cls として混ぜ込み、collective_rpc で呼ぶ）。
 
 計測方法: vLLM の LLMEngine（既定のエンジン構成）にトークン ID 列を直接渡し、step() を回してストリーミング出力を受け取る。
 TTFT = add_request 直前〜1 トークン目を含む出力を受け取った時刻、total = 〜128 トークン目を受け取った時刻。
@@ -32,34 +37,8 @@ import common as C  # noqa: E402
 ENGINE = "vllm"
 OUT_DIR = HERE
 HF_HOME = HERE / ".venv-vllm" / "hf-home"
-GPU_MEM_QUERY = [C.NVIDIA_SMI, "--query-gpu=memory.used,memory.total,utilization.gpu", "--format=csv"]
 MAX_MODEL_LEN = max(C.CONTEXT_LENGTHS) + C.MAX_NEW_TOKENS
 GPU_MEMORY_UTILIZATION = 0.80  # 画面表示等で ~2GB 使用中の 24GB GPU。既定 0.9 では起動時の空き不足になり得るため
-
-
-class SmiPoller(C.ComputeAppsPoller):
-    """common.ComputeAppsPoller に GPU 全体の memory.used 照会を足したもの（別プロセスのエンジンは torch のピーク統計が取れないため）。"""
-
-    def __init__(self, *a, **kw):
-        super().__init__(*a, **kw)
-        self.mem_records: list[dict] = []
-
-    def _poll(self):
-        super()._poll()
-        rec = C.run_cmd(GPU_MEM_QUERY)
-        rec["time"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
-        self.mem_records.append(rec)
-        if self.log_path is not None:
-            C.append_smi_log(self.log_path, rec, self.label)
-
-    def mem_used_mib(self) -> list[int]:
-        out = []
-        for r in self.mem_records:
-            if r["returncode"] == 0:
-                for line in r["stdout"].splitlines()[1:]:
-                    if line.strip():
-                        out.append(int(line.split(",")[0].strip().split()[0]))
-        return out
 
 
 def child(results_path: Path, smi_log: Path) -> None:
@@ -81,6 +60,8 @@ def child(results_path: Path, smi_log: Path) -> None:
         gpu_memory_utilization=GPU_MEMORY_UTILIZATION,
         enable_prefix_caching=False, disable_log_stats=True,
         limit_mm_per_prompt={"image": 0, "video": 0},  # テキストのみ（視覚塔のプロファイル・入力を無効化）
+        # GPU ワーカー側でピーク統計をリセット・取得するための拡張（PYTHONPATH に vllm/ を入れて import させる）
+        worker_extension_cls="bench_vllm_worker_ext.BenchPeakExtension",
     )
     extra = json.loads(os.environ.get("BENCH_VLLM_EXTRA_ENGINE_ARGS", "{}"))  # 回避策を試すときだけ使う（raw.log に記録）
     engine_kwargs.update(extra)
@@ -131,9 +112,11 @@ def child(results_path: Path, smi_log: Path) -> None:
         for w in range(C.WARMUP):
             ttft, total, gen, fr = one_run(ids)
             print(f"[{n}] warmup {w}: ttft_ms={ttft:.2f} total_ms={total:.2f} gen={len(gen)} finish={fr}", flush=True)
-        # ピークはウォームアップ後から計測ループ終了までの nvidia-smi 照会で取る（ここで記録を開始＝リセット）。
+        # ピーク VRAM は計測ループだけを対象にする: ウォームアップ完了後・計測開始直前に、GPU ワーカーで同期してからリセットする。
+        reset_info = engine.collective_rpc("bench_reset_peak")
+        print(f"[{n}] reset_peak_memory_stats on GPU worker(s): {json.dumps(reset_info)}", flush=True)
         trials, outputs = [], []
-        with SmiPoller(interval_s=1.0, log_path=smi_log, label=f"[{n}] during trials") as poller:
+        with C.ComputeAppsPoller(interval_s=1.0, log_path=smi_log, label=f"[{n}] during trials") as poller:
             for i in range(C.TRIALS):
                 ttft, total, gen, fr = one_run(ids)
                 if len(gen) != C.MAX_NEW_TOKENS:
@@ -143,24 +126,27 @@ def child(results_path: Path, smi_log: Path) -> None:
                 outputs.append(gen)
                 print(f"[{n}] trial {i}: ttft_ms={ttft:.2f} total_ms={total:.2f} "
                       f"prefill_tok_s={m['prefill_tok_s']:.1f} decode_tok_s={m['decode_tok_s']:.2f}", flush=True)
+        peaks = engine.collective_rpc("bench_read_peak")
+        print(f"[{n}] peak memory on GPU worker(s): {json.dumps(peaks)}", flush=True)
+        assert len(peaks) == 1 and peaks[0]["pid"] == reset_info[0]["pid"], (reset_info, peaks)
         r = C.aggregate(trials)
-        mem = poller.mem_used_mib()
         out_text = tok.decode(outputs[0])
         r.update({
             "prompt_tokens": n,
             "generated_tokens": C.MAX_NEW_TOKENS,
             "trials": trials,
-            "vram_peak_scope": "max of nvidia-smi memory.used (whole GPU, all processes; includes vLLM's preallocated KV cache) "
-                               "polled every 1s during measured trials only (polling starts after warmup)",
-            "vram_gpu_used_peak_mib": max(mem) if mem else None,
-            "vram_gpu_used_samples_mib": mem,
+            "vram_peak_scope": "measured trials only (on the vLLM GPU worker process: synchronize + reset_peak_memory_stats "
+                               "after warmup, max_memory_allocated/reserved after trials; includes vLLM's preallocated KV cache "
+                               "and CUDA graph pool held in torch's caching allocator)",
+            "vram_peak_allocated_mib": peaks[0]["max_memory_allocated_mib"],
+            "vram_peak_reserved_mib": peaks[0]["max_memory_reserved_mib"],
+            "vram_peak_worker_pid": peaks[0]["pid"],
             "eos_tokens_in_output_trial0": sum(t in eos_ids for t in outputs[0]),
             "outputs_identical_across_trials": all(o == outputs[0] for o in outputs),
             "output_text_trial0": out_text,
             "output_text_trial0_equals_hf": out_text == hf_res[str(n)]["output_text_trial0"],
             "prompt_head": text[:120],
             "nvidia_smi_compute_apps_during": poller.records,
-            "nvidia_smi_gpu_memory_during": poller.mem_records,
             "nvidia_smi_compute_apps_during_summary": C.summarize_compute_apps(poller.records, own_pid=os.getpid()),
         })
         sm = r["nvidia_smi_compute_apps_during_summary"]
@@ -169,7 +155,8 @@ def child(results_path: Path, smi_log: Path) -> None:
               f"with_other_apps={sm['polls_with_other_compute_apps']} other={json.dumps(sm['other_compute_apps'])}", flush=True)
         print(f"[{n}] median ttft_ms={r['ttft_ms']['median']:.2f} (iqr {r['ttft_ms']['iqr']:.2f}) "
               f"prefill_tok_s={r['prefill_tok_s']['median']:.1f} decode_tok_s={r['decode_tok_s']['median']:.2f} "
-              f"(iqr {r['decode_tok_s']['iqr']:.2f}) vram_gpu_used_peak_mib={r['vram_gpu_used_peak_mib']} "
+              f"(iqr {r['decode_tok_s']['iqr']:.2f}) vram_peak_allocated_mib={r['vram_peak_allocated_mib']:.1f} "
+              f"vram_peak_reserved_mib={r['vram_peak_reserved_mib']:.1f} "
               f"identical={r['outputs_identical_across_trials']} equals_hf={r['output_text_trial0_equals_hf']}", flush=True)
         results[str(n)] = r
 
@@ -188,6 +175,7 @@ def child(results_path: Path, smi_log: Path) -> None:
             "engine_args": engine_kwargs, "sampling_params": repr(sp),
             "timing": "LLMEngine.add_request -> step() loop; TTFT = first output containing >=1 token received by caller",
             "prompt": "token ids from common.build_prompt (HF tokenizer of the same snapshot) passed as prompt_token_ids",
+            "child_env_workarounds": {k: os.environ.get(k) for k in ("CUDA_MODULE_LOADING", "VLLM_USE_FLASHINFER_SAMPLER")},
         },
         "env": {**C.env_info(), "torch": torch.__version__, "torch_cuda": torch.version.cuda,
                 "transformers": transformers.__version__, "vllm": vllm.__version__,
@@ -209,8 +197,9 @@ def write_failed(res: Path, raw: Path, rc: int) -> None:
     res.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def parent() -> int:
-    raw, res, smi = OUT_DIR / "raw.log", OUT_DIR / "results.json", OUT_DIR / "nvidia_smi.log"
+def parent(out_dir: Path) -> int:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    raw, res, smi = out_dir / "raw.log", out_dir / "results.json", out_dir / "nvidia_smi.log"
     if raw.exists() or res.exists() or smi.exists():  # 失敗試行も消さずに退避する
         (OUT_DIR / "attempts").mkdir(exist_ok=True)
         stamp = f"{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}"
@@ -232,7 +221,8 @@ def parent() -> int:
     env.update({"CUDA_MODULE_LOADING": "LAZY", "HF_HUB_OFFLINE": "1", "PYTHONUNBUFFERED": "1", "VLLM_NO_USAGE_STATS": "1", "DO_NOT_TRACK": "1",
                 # 起動時のサンプラーウォームアップが FlashInfer の JIT ビルド（ninja/nvcc 必要）で失敗するため、
                 # PyTorch 実装のサンプラーを使う（計測は greedy なので fused サンプラーはもともと使われない）。
-                "VLLM_USE_FLASHINFER_SAMPLER": "0"})
+                "VLLM_USE_FLASHINFER_SAMPLER": "0",
+                "PYTHONPATH": os.pathsep.join([str(HERE)] + [p for p in os.environ.get("PYTHONPATH", "").split(os.pathsep) if p])})
     cmd = [sys.executable, str(Path(__file__).resolve()), "--child", "--results", str(res), "--smi-log", str(smi)]
     with open(raw, "w", encoding="utf-8") as log:
         def w(s=""):
@@ -246,7 +236,7 @@ def parent() -> int:
         w(f"hf env: {json.dumps(C.hf_env_report(env))}")
         w(f"CUDA_MODULE_LOADING={env['CUDA_MODULE_LOADING']} HF_HUB_OFFLINE={env['HF_HUB_OFFLINE']} VLLM_NO_USAGE_STATS={env['VLLM_NO_USAGE_STATS']} "
           f"VLLM_USE_FLASHINFER_SAMPLER={env['VLLM_USE_FLASHINFER_SAMPLER']} "
-          f"BENCH_VLLM_EXTRA_ENGINE_ARGS={env.get('BENCH_VLLM_EXTRA_ENGINE_ARGS', '<unset>')}")
+          f"PYTHONPATH={env['PYTHONPATH']} BENCH_VLLM_EXTRA_ENGINE_ARGS={env.get('BENCH_VLLM_EXTRA_ENGINE_ARGS', '<unset>')}")
         w("=== pre-run: nvidia-smi ===")
         w(C.run_cmd([C.NVIDIA_SMI])["stdout"])
         pre = C.compute_apps()
@@ -280,8 +270,9 @@ if __name__ == "__main__":
     ap.add_argument("--child", action="store_true")
     ap.add_argument("--results", type=Path)
     ap.add_argument("--smi-log", type=Path)
+    ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
     a = ap.parse_args()
     if a.child:
         child(a.results, a.smi_log)
     else:
-        sys.exit(parent())
+        sys.exit(parent(a.out_dir.resolve()))
