@@ -123,6 +123,9 @@ evo:
     exact text appears once inside its EVOLVE-BLOCK. Preserve indentation
     and all spaces. Use the exact markers without a Markdown code fence.
     Avoid changing the decode algorithm or introducing CUDA graph capture.
+    Known dead end: wrapping the model or model.forward in torch.compile
+    (any mode, including fullgraph) fails evaluation on this hybrid
+    DeltaNet model; do not propose it. Prefer small, local changes.
     Edit only inside the EVOLVE-BLOCK; preserve the markers and all bytes
     outside them. Preserve the model, dtype, token outputs, logits, KV cache,
     shapes and EOS behavior. The evaluator requires at least 98% token
