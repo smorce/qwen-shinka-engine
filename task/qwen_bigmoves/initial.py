@@ -329,16 +329,55 @@ def _screen_graph(d, weight, h):
     return d["ids_static"]
 
 
+_LAST_HEAD = [None, None]  # 直前の (device, weight.data_ptr()) と状態。LM_HEAD_ARTIFACTS_DIR が未設定のときだけ使う
+
+
+def _head_for(weight):
+    """decode ごとの _get_head（_artifacts_dir() のパス解決とキー作成）を省く近道。
+    成果物の場所を環境変数で変えている場合は従来どおり _get_head でキーを作り直す。"""
+    if "LM_HEAD_ARTIFACTS_DIR" not in os.environ:
+        key = (weight.device, weight.data_ptr())
+        if _LAST_HEAD[0] == key:
+            return _LAST_HEAD[1]
+        d = _get_head(weight)
+        _LAST_HEAD[0], _LAST_HEAD[1] = key, d
+        return d
+    return _get_head(weight)
+
+
 @torch.inference_mode()
 def decode_greedy(model, input_ids, max_new_tokens, eos_token_id=None, return_logits=False):
     weight = model.lm_head.weight
-    head = _get_head(weight)
-    head["maxcnt"].zero_()
-    result = _decode(model, head, weight, input_ids, max_new_tokens, eos_token_id, return_logits, False)
-    if int(head["maxcnt"].item()) > _CAP:
+    head = _head_for(weight)
+    maxcnt = head["maxcnt"]
+    maxcnt.zero_()
+    if input_ids.shape[0] == 1 and eos_token_id is None and not return_logits and max_new_tokens > 0:
+        result = _decode_fast(model, head, weight, input_ids, max_new_tokens)
+    else:
+        result = _decode(model, head, weight, input_ids, max_new_tokens, eos_token_id, return_logits, False)
+    if int(maxcnt.item()) > _CAP:
         # どこかのステップで生存行が CAP を超え、そのステップのトークンが未確定だった。同期版で最初からやり直す。
         result = _decode(model, head, weight, input_ids, max_new_tokens, eos_token_id, return_logits, True)
     return result
+
+
+def _decode_fast(model, head, weight, input_ids, max_new_tokens):
+    """速度計測の経路（B=1、EOS なし、logits なし）。_decode と同じ演算列だが、ステップごとの
+    dict 参照・スライス・ビュー生成をループの外へ出し、head はグラフの replay だけにする。"""
+    generated_ids = input_ids.new_empty((1, max_new_tokens))
+    cols = generated_ids.unbind(1)  # cols[step] は generated_ids[:, step] のビュー（形 [1]）
+    mm = model.model
+    out = mm(input_ids=input_ids, past_key_values=None, use_cache=True)
+    _screen_graph(head, weight, out.last_hidden_state[:, -1, :])  # 初回はここでグラフを捕捉する
+    g, h_static, ids_static = head["graph"], head["h_static"], head["ids_static"]
+    cur = ids_static[:, None]  # 次ステップの入力（静的バッファのビュー。埋め込みが replay より先に読む）
+    cols[0].copy_(ids_static)
+    for step in range(1, max_new_tokens):
+        out = mm(input_ids=cur, past_key_values=out.past_key_values, use_cache=True)
+        h_static.copy_(out.last_hidden_state[:, -1, :])
+        g.replay()
+        cols[step].copy_(ids_static)
+    return generated_ids
 
 
 def _decode(model, head, weight, input_ids, max_new_tokens, eos_token_id, return_logits, sync):

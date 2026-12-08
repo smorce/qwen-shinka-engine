@@ -1,0 +1,231 @@
+{
+  "args": {
+    "seed": "task/qwen_bigmoves/initial.py",
+    "baseline": "task/qwen/initial.py",
+    "prompts": "/home/smorce/agent-manager-local/swarm-worktrees/f0770382c2db/T2/task/qwen_bigmoves/prompts_holdout.json",
+    "quick": false,
+    "runs": 5,
+    "LM_HEAD_ARTIFACTS_DIR": null
+  },
+  "env": {
+    "measured_at": "2026-12-08T16:46:51+09:00",
+    "nvidia_smi": "/usr/lib/wsl/lib/nvidia-smi",
+    "gpu_processes": [],
+    "gpu_processes_note": "WSL2 では nvidia-smi が他プロセスを列挙しないことがある。空でも他プロセスがいないとは限らない（gpu 欄の memory.used は本スクリプトが CUDA を初期化する前の値）",
+    "gpu": "NVIDIA GeForce RTX 4090, 2 %, 2417 MiB, 24564 MiB",
+    "loadavg": [
+      1.779296875,
+      1.67578125,
+      1.7919921875
+    ],
+    "top_cpu_processes": [
+      "1360071 74.5 python3",
+      "1756840  8.0 python",
+      "6235  4.7 MainThread",
+      "6591  3.0 MainThread",
+      "6620  2.7 MainThread"
+    ],
+    "cpu_count": 28
+  },
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "seed_tok_s": 41.7956,
+  "baseline_tok_s": 40.5108,
+  "ratio": 1.03171,
+  "seed_tok_s_runs": [
+    40.4977,
+    41.1679,
+    41.7956,
+    42.3816,
+    42.5766
+  ],
+  "baseline_tok_s_runs": [
+    39.6125,
+    40.5108,
+    42.0003,
+    36.2786,
+    42.5392
+  ],
+  "ratio_pairwise_median": 1.01622,
+  "tokens_equal": true,
+  "ms_per_token": {
+    "seed": 23.926,
+    "baseline": 24.6848,
+    "diff_seed_minus_baseline": -0.7588
+  },
+  "gc_during_e2e": {
+    "seed": {
+      "collections_per_run": 0.2,
+      "ms_per_token": 0.0
+    },
+    "baseline": {
+      "collections_per_run": 0.0,
+      "ms_per_token": 0.0
+    }
+  },
+  "insitu_ms": {
+    "seed": {
+      "step_total": 23.985,
+      "model_model": 23.5459,
+      "gap": 0.0665,
+      "gap_minus_wrapped": 0.0658,
+      "lm_head": null,
+      "gap_minus_lm_head": null,
+      "prologue": 0.0774,
+      "epilogue": 0.4222,
+      "tail_sync": 0.0436,
+      "decode_wall": 1511.5859,
+      "fn_ms_per_step": {
+        "_screen_graph": 0.0007,
+        "_screen_graph_calls_per_decode": 1.0
+      }
+    },
+    "baseline": {
+      "step_total": 24.3652,
+      "model_model": 23.8536,
+      "gap": 0.1327,
+      "gap_minus_wrapped": null,
+      "lm_head": 0.0246,
+      "gap_minus_lm_head": 0.1084,
+      "prologue": 0.0385,
+      "epilogue": 0.1655,
+      "tail_sync": 0.4591,
+      "decode_wall": 1535.6812,
+      "fn_ms_per_step": {}
+    },
+    "note": "ms。model_model/gap/step_total/lm_head は ms/step、prologue/epilogue/tail_sync/decode_wall は ms/decode。gap = model.model の後フックから次ステップの前フックまで（シード：head + 帳簿、ベースライン：CausalLM の外側 + lm_head + argmax + 帳簿）。フックとラッパの分だけ実測より数 µs/step 重い。CPU 律速なので CPU 時刻の差がほぼそのまま wall の差になる。"
+  },
+  "per_step_ms": {
+    "model_model": {
+      "cpu_enqueue": 22.7278,
+      "wall": 22.7286,
+      "method": "prefill 後に model.model を 64 回積む（キャッシュ成長込み）。各プロンプト×反復の中央値",
+      "insitu_cpu_seed": 23.5459,
+      "insitu_cpu_baseline": 23.8536
+    },
+    "head_seed": {
+      "cpu_enqueue": 0.0134,
+      "wall": 0.308,
+      "matches_ref": true,
+      "method": "seed._screen_graph(d, W, h) を 1000 回（h は holdout[0] の prefill 最終位置）",
+      "insitu_cpu": 0.0007,
+      "insitu_gap_cpu": 0.0665
+    },
+    "head_ref": {
+      "cpu_enqueue": 0.0259,
+      "wall": 0.5966,
+      "method": "F.linear(h, W).argmax(-1)",
+      "lm_head_module_path": {
+        "cpu_enqueue": 0.034,
+        "wall": 0.5974
+      },
+      "insitu_lm_head_cpu": 0.0246,
+      "insitu_gap_cpu_baseline": 0.1327
+    },
+    "loop_bookkeeping": {
+      "cpu_enqueue": 0.0105,
+      "wall": 0.0108,
+      "method": "last_hidden_state[:, -1, :] + generated_ids[:, step] = next_ids + next_ids[:, None]",
+      "insitu_seed_gap_minus_head": 0.0658,
+      "insitu_baseline_gap_minus_lm_head": 0.1084,
+      "insitu_note": "insitu_seed_gap_minus_head = シードの隙間 − ラップした head 関数。insitu_baseline_gap_minus_lm_head = ベースラインの隙間 − lm_head（CausalLM の外側処理と argmax を含む）"
+    }
+  },
+  "per_decode_ms": {
+    "get_head": {
+      "cpu_enqueue": 0.0219,
+      "wall": 0.022
+    },
+    "artifacts_dir_only": 0.0184,
+    "maxcnt_zero": {
+      "cpu_enqueue": 0.0048,
+      "wall": 0.0051
+    },
+    "maxcnt_item_idle_gpu": 0.0184,
+    "maxcnt_item_note": "GPU が空のときの .item() 往復だけ。実 decode では最後に積んだ GPU 仕事の完了待ちを含むが、ベースラインも計測側の synchronize で同じだけ待つので差にはならない",
+    "insitu_prologue_seed": 0.0774,
+    "insitu_prologue_baseline": 0.0385,
+    "insitu_epilogue_seed": 0.4222,
+    "insitu_epilogue_baseline": 0.1655,
+    "insitu_tail_sync_seed": 0.0436,
+    "insitu_tail_sync_baseline": 0.4591,
+    "note": "ms/decode（1 decode = 64 トークン）。insitu_prologue = decode_greedy 入口〜最初の model.model、insitu_epilogue = 最後の model.model の戻り〜decode_greedy の戻り（最後の head・maxcnt.item() の待ちを含む）、insitu_tail_sync = 戻った後の synchronize の待ち"
+  },
+  "host_syncs_per_step": 0.01562,
+  "host_syncs_detail": {
+    "seed_warnings_per_decode": 1,
+    "steps": 64,
+    "seed_locations": [
+      "/home/smorce/agent-manager-local/swarm-worktrees/f0770382c2db/T2/task/qwen_bigmoves/initial.py:358"
+    ],
+    "baseline_warnings_per_decode": 0,
+    "baseline_locations": [],
+    "calibration_item_warnings": 1
+  },
+  "aten_ops_per_step": {
+    "seed": 8227.23,
+    "baseline": 8249.09,
+    "top_diff_seed_minus_baseline": [
+      [
+        "aten::as_strided",
+        -7.97
+      ],
+      [
+        "aten::slice",
+        -4.98
+      ],
+      [
+        "aten::transpose",
+        -1.0
+      ],
+      [
+        "aten::matmul",
+        -1.0
+      ],
+      [
+        "aten::linear",
+        -1.0
+      ],
+      [
+        "aten::copy_",
+        1.0
+      ],
+      [
+        "aten::_unsafe_view",
+        -1.0
+      ],
+      [
+        "aten::view",
+        -1.0
+      ],
+      [
+        "aten::mm",
+        -1.0
+      ],
+      [
+        "aten::argmax",
+        -1.0
+      ],
+      [
+        "aten::t",
+        -1.0
+      ],
+      [
+        "aten::reshape",
+        -1.0
+      ],
+      [
+        "aten::unsqueeze",
+        -0.98
+      ],
+      [
+        "aten::zero_",
+        0.02
+      ],
+      [
+        "aten::fill_",
+        0.02
+      ]
+    ]
+  },
+  "elapsed_s": 179.8
+}

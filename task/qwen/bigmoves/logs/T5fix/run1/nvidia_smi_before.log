@@ -1,0 +1,27 @@
+Tue Dec  8 16:49:57 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+|  0%   47C    P2    72W / 450W |   2408MiB / 24564MiB |      2%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|    0   N/A  N/A       643      G   /Xwayland                       N/A      |
++-----------------------------------------------------------------------------+
+
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+smorce   1360071 74.5  0.8 466380 435364 ?       S    09:06 345:20 /home/smorce/Memorium/services/avatar-ui/server/.venv/bin/python3 main.py
+smorce   1758620 18.7  0.0  52192 47096 ?        D    16:49   0:07 python3 -
+smorce      6235  4.7  2.3 15939012 1170536 ?    Sl   Nov27 753:09 /home/smorce/.cursor-server/bin/25b52e7d03ebf2d5608914158e119f7992432a30/node --dns-result-order=ipv4first --inspect-port=0 --experimental-network-inspection /home/smorce/.cursor-server/bin/25b52e7d03ebf2d5608914158e119f7992432a30/out/bootstrap-fork --type=extensionHost --transformURIs --useHostProxy=true
+smorce      6591  3.0  2.2 18024720 1108584 ?    Sl   Nov27 491:44 /home/smorce/.cursor-server/bin/25b52e7d03ebf2d5608914158e119f7992432a30/node --dns-result-order=ipv4first --inspect-port=0 --experimental-network-inspection /home/smorce/.cursor-server/bin/25b52e7d03ebf2d5608914158e119f7992432a30/out/bootstrap-fork --type=extensionHost --transformURIs --useHostProxy=true
+smorce      6620  2.7  1.8 15735280 919392 ?     Sl   Nov27 438:13 /home/smorce/.cursor-server/bin/25b52e7d03ebf2d5608914158e119f7992432a30/node --dns-result-order=ipv4first --inspect-port=0 --experimental-network-inspection /home/smorce/.cursor-server/bin/25b52e7d03ebf2d5608914158e119f7992432a30/out/bootstrap-fork --type=extensionHost --transformURIs --useHostProxy=true
