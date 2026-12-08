@@ -1,0 +1,83 @@
+[check] calib=48 excluded_files=['prompts_evolve.json', 'prompts_holdout.json'] problems=0
+[calib] 1/48 calib-01 prompt_tokens=112
+[calib] 2/48 calib-02 prompt_tokens=260
+[calib] 3/48 calib-03 prompt_tokens=118
+[calib] 4/48 calib-04 prompt_tokens=112
+[calib] 5/48 calib-05 prompt_tokens=217
+[calib] 6/48 calib-06 prompt_tokens=114
+[calib] 7/48 calib-07 prompt_tokens=109
+[calib] 8/48 calib-08 prompt_tokens=260
+[calib] 9/48 calib-09 prompt_tokens=132
+[calib] 10/48 calib-10 prompt_tokens=102
+[calib] 11/48 calib-11 prompt_tokens=191
+[calib] 12/48 calib-12 prompt_tokens=101
+[calib] 13/48 calib-13 prompt_tokens=96
+[calib] 14/48 calib-14 prompt_tokens=221
+[calib] 15/48 calib-15 prompt_tokens=100
+[calib] 16/48 calib-16 prompt_tokens=120
+[calib] 17/48 calib-17 prompt_tokens=179
+[calib] 18/48 calib-18 prompt_tokens=105
+[calib] 19/48 calib-19 prompt_tokens=113
+[calib] 20/48 calib-20 prompt_tokens=189
+[calib] 21/48 calib-21 prompt_tokens=107
+[calib] 22/48 calib-22 prompt_tokens=96
+[calib] 23/48 calib-23 prompt_tokens=201
+[calib] 24/48 calib-24 prompt_tokens=107
+[calib] 25/48 calib-25 prompt_tokens=103
+[calib] 26/48 calib-26 prompt_tokens=312
+[calib] 27/48 calib-27 prompt_tokens=113
+[calib] 28/48 calib-28 prompt_tokens=95
+[calib] 29/48 calib-29 prompt_tokens=180
+[calib] 30/48 calib-30 prompt_tokens=100
+[calib] 31/48 calib-31 prompt_tokens=105
+[calib] 32/48 calib-32 prompt_tokens=182
+[calib] 33/48 calib-33 prompt_tokens=103
+[calib] 34/48 calib-34 prompt_tokens=120
+[calib] 35/48 calib-35 prompt_tokens=179
+[calib] 36/48 calib-36 prompt_tokens=90
+[calib] 37/48 calib-37 prompt_tokens=125
+[calib] 38/48 calib-38 prompt_tokens=216
+[calib] 39/48 calib-39 prompt_tokens=97
+[calib] 40/48 calib-40 prompt_tokens=106
+[calib] 41/48 calib-41 prompt_tokens=181
+[calib] 42/48 calib-42 prompt_tokens=111
+[calib] 43/48 calib-43 prompt_tokens=99
+[calib] 44/48 calib-44 prompt_tokens=201
+[calib] 45/48 calib-45 prompt_tokens=111
+[calib] 46/48 calib-46 prompt_tokens=106
+[calib] 47/48 calib-47 prompt_tokens=194
+[calib] 48/48 calib-48 prompt_tokens=102
+[calib] N=12288
+[basis] hidden eig top/256th=2322.89/13.5218 captured=0.799597
+[basis] weight eig top/256th=21037/86.5611
+[basis] Q_hidden max|QtQ-I|=4.043e-08
+[save] Q_hidden.pt torch.float32 [1024, 256]
+[save] Q_hidden/W64.pt torch.bfloat16 [248320, 64]
+[save] Q_hidden/W64_256.pt torch.bfloat16 [248320, 192]
+[save] Q_hidden/rem_norm_64.pt torch.float32 [248320]
+[save] Q_hidden/proj_err_64.pt torch.float32 [248320]
+[stats] Q_hidden k=64 {'ortho_spectral_norm': 4.770078051101213e-08, 'rem_norm_mean': 0.6006168659615195, 'rem_norm_max': 0.9765019239766193, 'proj_err_mean': 0.00029543094360838187, 'proj_err_max': 0.0008423930906669019}
+[save] Q_hidden/rem_norm_256.pt torch.float32 [248320]
+[save] Q_hidden/proj_err_256.pt torch.float32 [248320]
+[stats] Q_hidden k=256 {'ortho_spectral_norm': 5.331015081301622e-08, 'rem_norm_mean': 0.5397396169547889, 'rem_norm_max': 0.908971583316896, 'proj_err_mean': 0.0005279764440125802, 'proj_err_max': 0.001115377742355398}
+[basis] Q_weight max|QtQ-I|=3.567e-08
+[save] Q_weight.pt torch.float32 [1024, 256]
+[save] Q_weight/W64.pt torch.bfloat16 [248320, 64]
+[save] Q_weight/W64_256.pt torch.bfloat16 [248320, 192]
+[save] Q_weight/rem_norm_64.pt torch.float32 [248320]
+[save] Q_weight/proj_err_64.pt torch.float32 [248320]
+[stats] Q_weight k=64 {'ortho_spectral_norm': 4.2894573707324776e-08, 'rem_norm_mean': 0.5172319023057818, 'rem_norm_max': 0.8379572204159054, 'proj_err_mean': 0.0005563606552593726, 'proj_err_max': 0.0020344497058429663}
+[save] Q_weight/rem_norm_256.pt torch.float32 [248320]
+[save] Q_weight/proj_err_256.pt torch.float32 [248320]
+[stats] Q_weight k=256 {'ortho_spectral_norm': 5.02803615638091e-08, 'rem_norm_mean': 0.4380108625232997, 'rem_norm_max': 0.7512157763402544, 'proj_err_mean': 0.0007303731449495387, 'proj_err_max': 0.0020835044024673168}
+[basis] Q_rand max|QtQ-I|=9.153e-09
+[save] Q_rand.pt torch.float32 [1024, 256]
+[save] Q_rand/W64.pt torch.bfloat16 [248320, 64]
+[save] Q_rand/W64_256.pt torch.bfloat16 [248320, 192]
+[save] Q_rand/rem_norm_64.pt torch.float32 [248320]
+[save] Q_rand/proj_err_64.pt torch.float32 [248320]
+[stats] Q_rand k=64 {'ortho_spectral_norm': 1.951069564407816e-08, 'rem_norm_mean': 0.6068500847167938, 'rem_norm_max': 1.0274524414381176, 'proj_err_mean': 0.00026045033489423557, 'proj_err_max': 0.0005284632256553963}
+[save] Q_rand/rem_norm_256.pt torch.float32 [248320]
+[save] Q_rand/proj_err_256.pt torch.float32 [248320]
+[stats] Q_rand k=256 {'ortho_spectral_norm': 3.640421273847432e-08, 'rem_norm_mean': 0.5433650396161527, 'rem_norm_max': 0.9172880257656012, 'proj_err_mean': 0.0005185169064700206, 'proj_err_max': 0.0008939260016850681}
+[done] wrote /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/artifacts/lm_head_basis/2fc06364715b967f1860aea9cf38778875588b17/manifest.json and /home/smorce/agent-manager-local/swarm-worktrees/9929017e4af7/T2/task/qwen/bigmoves/lm_head_manifest.json

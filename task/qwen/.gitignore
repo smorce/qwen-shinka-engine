@@ -2,3 +2,4 @@
 __pycache__/
 *.pyc
 setup_logs/*.tmp
+artifacts/
