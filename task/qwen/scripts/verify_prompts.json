@@ -1,0 +1,165 @@
+{
+  "max_new_tokens": 250,
+  "prompts": [
+    {
+      "id": "verify-01",
+      "text": "An astronomy club has two sketches of Saturn made months apart. The drawings show matching ring tilt but a different position for one dot near the planet. Describe a practical way to determine whether the dot could be a moon, a background star, or a smudge in the optics. Include what to record in a follow-up sketch and what an inverted eyepiece image might change."
+    },
+    {
+      "id": "verify-02",
+      "text": "春の夜に郊外の公園で星座の案内を頼まれました。参加者の半分は地図を読むのが苦手で、残りはスマートフォンの画面に頼りがちです。北の空の目印を一つ見つけてから東へ視線を移す流れを、地上の建物や木を手掛かりに描写してください。方角を覚える短い遊びも一つ考えてください。講師の言葉と参加者の素朴な疑問を交互に置き、雲が途中で広がった場合でも観察できる事柄を会話に含めてください。観察の終盤では、次の週に同じ時刻に来た場合に何を比べるとよいかを話し合います。その場の照明に目が慣れるまでの時間も考慮し、暗い環境で無理なく足元を確かめる工夫を参加者自身に提案させてください。最後に、地名や観察日を入れずに使える一行の観察記録例を示してください。"
+    },
+    {
+      "id": "verify-03",
+      "text": "Write a Kotlin function that takes timestamped brightness samples of a variable star and labels every return to the median after a dip. Treat a plateau at the median as a single return. Give an example with duplicate timestamps, explain the tie rule you picked, and describe one case in which this heuristic would mistake weather for a stellar event."
+    },
+    {
+      "id": "verify-04",
+      "text": "Summarize these observatory notes for a club newsletter: “The telescope was aimed at Jupiter at dusk. A broad belt was visible before the surrounding air steadied. As the image sharpened, a small dark spot moved across the bright disk. A bystander marked its position against the rim three times. Another observer saw only the belt.” Preserve the difference between an observation and an interpretation."
+    },
+    {
+      "id": "verify-05",
+      "text": "観望会の片付け中に、二人のボランティアが明け方に見える細い月について話します。一人は月が毎晩まったく同じ道を通ると思い込んでおり、もう一人は前日に描いた月と近くの明るい星の位置関係を手帳から示します。二人の会話を通して、同じ場所でも時刻や日付が違えば見え方が変わることを説明してください。手帳には方角しか書かれておらず、地平線の高さが分からないという制約があります。翌朝にもう一枚の絵を描くとしたら何を基準にして比べるか、二人が具体的に決めるところまで会話を続けてください。途中で、空を撮った一枚の写真だけから判断できることと、連日の記録があって初めて判断できることをそれぞれ挙げてください。最後は参加者に問いかける一言で終えてください。"
+    },
+    {
+      "id": "verify-06",
+      "text": "A volleyball team finds that three players often call for the same short serve. Design a ten-minute drill that makes responsibility visible before anyone moves. Describe what a coach should record, how to adapt the drill to a gym with only half a court available, and what outcome would show better communication even if the team still loses the rally."
+    },
+    {
+      "id": "verify-07",
+      "text": "陸上競技のリレーで、四人が同じ速度で走れるとは限りません。受け手が早く出過ぎる場面と遅く出る場面を区別できるように、練習で見るべき手掛かりを考えてください。ビデオを使わず、引き継ぎ区間の外にいる観察役と紙のメモだけで試せる方法にしてください。試行を重ねるうちに走者が疲れる場合、成功した回数だけを数えると何を見落とすかも説明してください。最初の数本はあえて合図の位置を固定し、安定した後で少しずつ位置を変える方針について、利点と困る点を一つずつ示してください。同じ練習で初めて組んだ二人にも使えるよう、練習を止めて話し合う目安を入れてください。最後に、次回の練習に持ち越す記録を三項目に絞って、走者に伝える文章を書いてください。"
+    },
+    {
+      "id": "verify-08",
+      "text": "Create a Lua routine for a rowing coach reviewing equally spaced stroke readings. Return the longest stretch whose rolling median stays within a specified band. Explain what happens at the start of a recording, provide a small example that contains a brief pause, and distinguish a noisy sensor from a genuine interruption in the coach's interpretation."
+    },
+    {
+      "id": "verify-09",
+      "text": "Distill this field hockey note into a short briefing for substitutes: “The visitors pressed the left sideline after each restart. Our nearest midfielder dropped toward the ball before the fullback was ready. When the ball moved through the center, their far winger stayed high and the right sideline opened.” Identify two observations and one tactical choice still open to the team."
+    },
+    {
+      "id": "verify-10",
+      "text": "A youth baseball catcher tells a pitcher that changing speeds makes the next pitch easier to predict. Write a dialogue in which they examine the sequence from one inning and realize they were each talking about a different kind of predictability. Have them settle on an observation a teammate in the dugout can make with pencil and paper during the next inning."
+    },
+    {
+      "id": "verify-11",
+      "text": "A classroom has a sealed clear container, a small amount of water, and a lamp. The students see droplets forming on the cooler side. Give an explanation that follows the water through the container and proposes two small changes they could try to distinguish a temperature effect from a lighting effect. Discuss what would happen once the lamp was turned off."
+    },
+    {
+      "id": "verify-12",
+      "text": "振り子の実験で、前の列は五往復を数え、後ろの列は十往復を数えました。ところが、どちらの班も同じ長さの糸を使ったと主張します。二つの班の記録をまとめる係として、往復の始点と終点の決め方、ストップウォッチを押す人の役割、何回か繰り返す意味を説明してください。糸の長さを測るときは、支点からおもりのどの位置まで測るべきかも話題にしてください。最初におもりを離す角度が班ごとに違っていたと気づいたとき、その違いを次の実験にどう持ち越すかを考えてください。計算を始める前に、二つの班が記録用紙の見出しをどのようにそろえるとよいかを提案してください。最後に、少数の観察から確かな結論を急がないための、教室で使える短い説明を添えてください。"
+    },
+    {
+      "id": "verify-13",
+      "text": "Sketch a Rust program that estimates the position of a cart at a requested time from a table of unevenly spaced measurements. Use linear interpolation, and specify the result when the time exactly matches a sample. Include an example in which the cart reverses direction and explain why estimating an instant of zero velocity would require extra information."
+    },
+    {
+      "id": "verify-14",
+      "text": "A science museum educator writes: “The large wheel slowed more slowly than expected. Its rim was loaded, but the bearings were also freshly serviced. The string slipped twice while the wheel was starting. We tried the same mass again with the string wound nearer the axle.” Condense the note into three sentences about evidence for rotational inertia and limits of the comparison."
+    },
+    {
+      "id": "verify-15",
+      "text": "水平な机で二種類の球を転がした小学生が、重い方が遠くまで進んだと報告します。聞き役の先生は、球を放したときの速さが同じだったか、机の継ぎ目を通ったか、止まった位置を誰が読んだかを順に聞き出してください。児童には自分の最初の説明を言い換える機会を与え、二人が別々の予想を持ったまま次の試し方を決める対話にしてください。途中で、机の手前側と奥側で球の曲がり方が違うという新しい観察を加えてください。球の材質や形が関わる可能性も認めつつ、授業中に扱える変数の数に絞ります。最後は、同じ方向に三回転がしたときの止まり方のばらつきを、どんな記録なら別の班に伝えられるかについて話し合ってください。二人が合意した記入例も添えてください。"
+    },
+    {
+      "id": "verify-16",
+      "text": "A student mixes vinegar with a pinch of baking soda and reports that the mixture became colder while bubbling. Explain how to separate evidence about gas production from evidence about heat exchange with the surroundings. Suggest a comparison using two identical cups, and state what measurements would help when the cups themselves begin at different temperatures."
+    },
+    {
+      "id": "verify-17",
+      "text": "工作の時間に、同じ食塩を細かく砕いたものと粒のままのものを水に入れました。一方の班が「細かい方がたくさん溶ける」と言い、もう一方が「早く見えなくなるだけだ」と反論します。両方の主張をそれぞれ確かめる観察を、台所でも手に入る器具を想定して説明してください。使う水の量をそろえるほか、水温、かき混ぜ方、投入した塩の重さをいつ決めるかも書いてください。溶け残りを見極めようとする間に水が蒸発すると、記録の意味がどう変わるかを話題にしてください。初めから飽和に近い溶液を使う場合と、透明な水から始める場合に見えやすい現象の違いも取り上げます。最後に、時間を変えて撮った写真と秤の値を一緒に残す理由を、生徒向けの言葉で説明してください。"
+    },
+    {
+      "id": "verify-18",
+      "text": "Implement a Julia function that estimates the concentration of a colored solution from a nearby pair of calibration samples. Return a missing value when a reading falls outside the measured range. Provide a numerical example with uneven calibration intervals and describe how a clouded cuvette could disturb the estimate even when the interpolation is implemented correctly."
+    },
+    {
+      "id": "verify-19",
+      "text": "Make a concise summary for a chemistry class from this journal entry: “One iron strip was placed above a dish of water and one rested in it, with part of the strip exposed. Orange patches were most visible around the waterline. A strip kept in a dry jar showed little change by the next morning.” Include a question about oxygen access that the entry leaves open."
+    },
+    {
+      "id": "verify-20",
+      "text": "Two students disagree about the color change in a red cabbage indicator after adding water to a sample. Write their conversation as they distinguish dilution of the indicator's color from an actual change in acidity. Let them design a comparison with equal liquid volumes in transparent cups and decide how to record the results under a shared light source."
+    },
+    {
+      "id": "verify-21",
+      "text": "A community center is renovating an atrium with concrete walls and a glass roof. The reading area is pleasant in the morning but loud and glaring at noon. Describe two design changes a small budget could support. Explain how to test each change temporarily and how to handle different priorities from readers, staff, and people crossing the atrium on their way upstairs."
+    },
+    {
+      "id": "verify-22",
+      "text": "小さな図書館の改修で、入口から受付までの距離は変えられません。晴れた日の午後だけ逆光で表示が読みづらくなり、雨の日は玄関マットの近くに人が固まります。現地を見る設計者として、いつ、どこに立って、何を記録するかを提案してください。通路の幅だけでなく、複数の人が立ち止まる場所や、足を止めた人が次に何を見るかにも注目してください。壁の工事を始める前に、仮の表示と移動できる家具で二通りの配置を試すとしたら、結果をどう比較するかを書いてください。幼い子どもを連れた利用者と杖を使う利用者が、急がなくても行き先を把握できるような確認方法を含めてください。記録をまとめる際は、一度だけ起きた出来事と時間帯ごとに繰り返した問題が区別できる形にしてください。"
+    },
+    {
+      "id": "verify-23",
+      "text": "Write a TypeScript function that receives windows as horizontal wall intervals and reports the longest clear span for a movable exhibit panel. Include tolerance at the endpoints and overlapping window records. Give an example that shows why merging intervals is useful, and describe what a person measuring the wall would still need to check in the room."
+    },
+    {
+      "id": "verify-24",
+      "text": "Summarize this architectural walk-through for the next project meeting: “The courtyard door is recognizable from the entrance. Visitors queued across the ramp when offered leaflets. Deliveries used the same ramp early in the day. Light from the upper windows highlighted the stairs, and the elevator signs were shaded.” Retain separate observations for circulation and wayfinding."
+    },
+    {
+      "id": "verify-25",
+      "text": "An architect and a violin teacher walk through a room where the sound rings long after a note stops. Let the teacher describe a lesson disrupted by the ringing and the architect propose a small change they can test with existing furniture. End with both people deciding where to listen and what they will write down before considering a permanent alteration to the room."
+    },
+    {
+      "id": "verify-26",
+      "text": "A branch railway has a passing loop at its midpoint. Two trains meet there, but the slower service occasionally arrives after the faster train is ready to leave. Explain how to read the timetable as a sequence of dependencies, show where a small delay might spread, and describe a scheduling adjustment that leaves passengers with a predictable interchange."
+    },
+    {
+      "id": "verify-27",
+      "text": "鉄道の駅で、一番線から三番線へ移る人が階段の手前で迷うそうです。現地を観察すると、一番線で降りる車両によって正面に見える案内が違い、時刻によってホームを使う列車も入れ替わります。駅員と利用者への聞き取りをどの順番で行い、どんな形で記録を残すかを説明してください。通常の乗り換えと移動に時間がかかる場合の両方を考え、階段とエレベーターの入口を結ぶ案内の位置を提案してください。新しい案内を試すときには、関係するホームに降りてから地上に出るまでの経路を複数の時刻で実際に歩きます。古い表示が残った場合にどの場面で判断が割れるかを想像し、確認表に入れる項目を考えてください。最後に、現場で一日観察しただけでは調べ切れない事柄を一つ挙げてください。"
+    },
+    {
+      "id": "verify-28",
+      "text": "Use Ruby to group railway arrival records by service day when a working day crosses midnight. Each record has a station, a timestamp with offset, and a train identifier. Give an example with two arrivals on opposite sides of midnight belonging to one working day, and describe how an explicit boundary time affects an arrival exactly on the boundary."
+    },
+    {
+      "id": "verify-29",
+      "text": "Turn this rail dispatch log into a paragraph for a passenger report: “A connecting train arrived late at the junction. Dispatch held the branch unit for three minutes. The branch unit then met the inbound service at its regular passing loop. Passengers on the inbound service had already boarded when the hold was decided.” Identify both a known outcome and an open question."
+    },
+    {
+      "id": "verify-30",
+      "text": "A conductor and a station volunteer are preparing an announcement for a train that divides at a junction. Write a dialogue about how to make the announcement understandable to someone arriving just as the train pulls in. Include how the cars are marked, where the passenger can ask for help, and how the staff will handle a changed stopping position."
+    },
+    {
+      "id": "verify-31",
+      "text": "In a cooperative board game, a team must share six action points each round and can see hazards two turns ahead. Propose a way for new players to decide how much to reserve without a single person directing every move. Include a sample round where a risky shortcut makes sense and a rule for discussing the outcome once the hidden hazard is revealed."
+    },
+    {
+      "id": "verify-32",
+      "text": "ボードゲームの試作会で、特定の資源を集めると有利になるという感想が続きました。ところが、ある参加者は資源を使わずに得点を伸ばし、同じ卓の別の参加者は終盤まで使い道が分からなかったと言います。進行役として、得点表、手番順、資源を手に入れた時刻のうち、次の試遊で何を記録するかを説明してください。卓ごとに参加人数が異なるため、得点の合計をそのまま並べると起きる問題も考えてください。新しい説明を配る卓と従来の説明を使う卓を用意するとして、どの時点で読みやすさについて質問するかを決めます。最後に、ルール上の有利さと説明を理解するまでの速さを、別の観察としてどうまとめるかを書いてください。試遊の終わりに参加者へ伝える次回の目標も一文で提案してください。"
+    },
+    {
+      "id": "verify-33",
+      "text": "Write an Elixir function for a board game's turn order. The next living player clockwise should act, but a player who spent a skip marker loses only their next turn and remains in the circle. Include a short worked example in which two neighbors both skip and explain how the routine handles one remaining player who has a marker."
+    },
+    {
+      "id": "verify-34",
+      "text": "Summarize this feedback for a board game designer: “Players recognized matching pieces by color but missed their shape cues. The person teaching the game pointed to an example only after the first disputed move. Three groups reached the last round with spare tokens. One group deliberately spent everything because they expected a bonus.” Preserve the observation that each outcome admits multiple explanations."
+    },
+    {
+      "id": "verify-35",
+      "text": "At a game night, a visitor asks why a trading rule allows gifts at the end of a round but charges a fee earlier. Write a dialogue between that visitor and a player who likes the existing rule. Have them play through a specific offer, identify who has time to react, and agree on how to try an alternate rule for a single round without changing their scores."
+    },
+    {
+      "id": "verify-36",
+      "text": "A coastal survey crew finds a layer of colder water below warmer water on several casts near a headland. Explain how tide, wind, and coastline shape can each affect this pattern. Describe a follow-up survey that can distinguish a water layer moving past the boat from a local change over time, using a modest number of observations."
+    },
+    {
+      "id": "verify-37",
+      "text": "海辺の観察会で、潮が引いた後にできる水たまりの温度を測ります。波が届きやすい場所と岩陰の場所を比べたいのですが、どちらも日の当たる時間が同じではありません。潮位の変化と日なたの影響を混同しないため、参加者を二人一組にして観察する段取りを説明してください。温度計を入れる深さ、水たまりを選んだ理由、すぐ近くで風が遮られるかどうかを記録に含めます。短時間で値が変わったときに、水が新たに入ったのか、測り方に違いがあったのかを調べるヒントも提案してください。現地には深さが不明な水たまりがあり、手の届く範囲で観察する前提です。最後に、別の日に同じ場所を訪れる人が水たまりを見つけやすいよう、地図に書いておく情報を二つ挙げてください。"
+    },
+    {
+      "id": "verify-38",
+      "text": "Design a Swift function that pairs measurements from a drifting ocean buoy with the nearest depth reading within a time tolerance. Preserve input order, and describe a rule for an exact tie. Give a small example near the tolerance boundary and explain how a gap in samples would appear to the person reviewing the matched records."
+    },
+    {
+      "id": "verify-39",
+      "text": "Summarize this ocean expedition note for a museum label: “Foam gathered in ribbons across the surface. Small plant fragments clustered in the same ribbons. The boat drifted steadily while the ribbon nearest it broke into patches. A later pass along the coast found smooth water and scattered debris.” Convey the sequence and leave room for competing explanations for the pattern."
+    },
+    {
+      "id": "verify-40",
+      "text": "A marine educator and a fisher discuss why a shallow bay can look clear near low tide and cloudy during the following flood tide. Write a conversation that tests two explanations against what they can see from a pier. Include a comparison between the surface and the bed, and finish with a simple observation to repeat at a different pier on the next tide."
+    }
+  ]
+}

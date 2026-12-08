@@ -1,0 +1,11 @@
++ /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python -
+OK: reference tie rule, screening counters, BF16 bit comparison, checksum rejection, and duplicate rejection
++ result=0
++ echo exit_code=0
+exit_code=0
++ exit 0
++ /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python -m py_compile task/qwen/scripts/bench_lm_head.py
++ result=0
++ echo exit_code=0
+exit_code=0
++ exit 0
