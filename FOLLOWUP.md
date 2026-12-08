@@ -96,3 +96,18 @@
   - Phase 3 の進化ラン設定（1 島、`patch_types=["full","diff"]`、最大 12 世代・24 個体・2.5 時間、変異子モデル固定、シード `task/qwen_bigmoves/initial.py`）。
     E2E を伸ばす余地は head ではなく `model.model` の CPU 起動コスト（DeltaNet のカーネル化、デコードステップの CUDA グラフ化）にある。課題文でここへ誘導することを推奨する。
   - INT8 方式（2.2 節からの逸脱）の承認。cublasLt の内部アルゴリズム（algoId 13 / customOption 11）への依存は、初期化時の全幅一致チェックで検出する。
+
+## Supervisor ruling 2026-12-08 (big-moves Phase 1-2, swarm thread 40)
+
+### Design amendment: screening bound method changed (CS projection -> INT8 quantization-error bound)
+- The frozen design section 2.2 (Cauchy-Schwarz residual bound over 64/256-dim projections) was implemented faithfully in T4 and PROVEN infeasible with measurements: one-sided slack median 55.5 (k=64) / 37.5 (k=256) vs the rank-1 to rank-12416 logit gap median 18.2; zero rows pruned for all 3 bases and both dims (bench_screening_torch.json: full_eval_rate 1.0, head ratio 4.61). The bound is valid (0 violations) but 30-50x looser than the true error. Evidence: task/qwen/bigmoves/notes_T4.md + logs/T4/feasibility*.log. The worker stopped and escalated twice instead of faking a pass - correct conduct per GUIDELINES.
+- Adopted instead: per-row symmetric INT8 coarse scoring with bound |s_i - c_i| <= b_i*||h|| from the quantization error ||w_i - wq_i|| (plus FP32 accumulation margins), survivors rescored with the reference cuBLAS algorithm so top-1 id and BF16 logit are bitwise identical to full-width F.linear+argmax. This is the fallback the original T4 design doc itself specified ("if the two-stage does not reach the INT8 one-stage, keep the simple one-stage").
+- Frozen numeric conditions are UNCHANGED and now MET: cond.2 exactness 0 violations / 0 token mismatches / 0 top1 BF16 mismatches over 10,000 steps; cond.3 full-eval rate p95 = 2.8e-05 (<= 0.050); cond.4 head-only p50 ratio 0.697 (<= 0.800; 0.382 ms vs 0.548 ms). Cond.5 (basis comparison) is superseded by this amendment: the INT8 route uses no basis; the torch comparison is preserved in notes_T4.md (residual rate Q_hidden < Q_weight < Q_rand, all prune 0).
+- T4 implementation note: final-stage rescore depends on matching the reference cublasLt algorithm choice; the head self-checks full-width agreement at init and raises on mismatch (documented in notes_T4.md).
+
+### Phase 0 baseline (T1, landed/pass)
+- BASELINE.json: initial.py x3 = 41.41 / 39.80 / 41.05 tok/s, median 41.05, VRAM peak 1505 MiB, revision 2fc0636...
+
+### T5 seed integration: gate PASS, condition 6 OPEN
+- Seed (task/qwen_bigmoves/, supervisor-merged 5bae8e7): evaluate.py + prompts byte-identical to task/qwen (cmp verified in the task verify run); accuracy gate passed; speeds x3 = 42.23 / 39.88 / 40.29, median 40.29 = 98.1% of baseline median 41.05. Condition 6 (>=100%) NOT met - recorded as open, not relabelled.
+- Suspected cause: per-step integration overhead (kernel launches + a per-step .item() sync in _screen_argmax) exceeding the 0.166 ms/step head saving. One bounded fix round (thread 41) targets this; if the median still falls short, escalate to the user before Phase 3.
