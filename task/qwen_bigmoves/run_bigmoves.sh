@@ -20,7 +20,7 @@ fi
 /usr/bin/mkdir -- "$out"
 exec > >( /usr/bin/tee "$out/run.log" ) 2>&1
 
-server="$root/task/embedding/run_server.sh"
+server="/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/embedding/run_server.sh"  # embedding venv exists only in the T2 worktree
 server_started=0
 runtime=
 finish() {
@@ -100,7 +100,7 @@ for file in "$task_dir"/{evaluate.py,initial.py,prompts_evolve.json,prompts_hold
     fi
     /usr/bin/sha256sum "$file"
 done > "$out/inputs.sha256"
-for executable in "$python" "$shinka_python" "$runner" "$root/task/embedding/.venv/bin/python" \
+for executable in "$python" "$shinka_python" "$runner" "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/embedding/.venv/bin/python" \
     "$codex" "$claude" "$SHINKA_ANTIGRAVITY_BINARY" /usr/bin/npx; do
     if [[ ! -x "$executable" ]]; then
         printf 'Missing executable: %s\n' "$executable" >&2
