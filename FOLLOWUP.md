@@ -130,3 +130,7 @@
 ## Backbone Phase 3 run 1 STOPPED by supervisor 2026-12-08
 - Seed scored 147.28, then 5 consecutive Codex full-rewrite mutations all failed correctness (e.g. gen1: tokens differ between return_logits modes). Full rewrites of the 638-line graphed program are systematically too error-prone; results preserved in results/backbone_run1_full/.
 - Run 2 switches patch mix to diff-dominant (full 0.25 / diff 0.75) and adds the return_logits consistency + small-local-changes guidance to the task message.
+
+## Backbone Phase 3 evolution run (run 4) 2026-12-08: best 146.13, target 175 not reached
+- Seed 145.01; gen1 Codex diff = 146.13 (correct); gen2 incorrect; gens 3-5 all failed at PROPOSAL stage (patch application: num_applied=0, SEARCH mismatch against the 638-line program; ideas themselves were sound, e.g. fused residual+RMSNorm). Shinka then wound down (EXIT=0, 3 individuals evaluated). Codex quota was NOT the cause (checked after: 5h window 61%, weekly 93%).
+- Supervisor decision: stop blind-patching this large program via Shinka for now. One deterministic optimization round (thread 46) attacks the measured overheads instead (K-step readback batching, residual+RMSNorm fusion, prefill path), verify-gated at >=160 tok/s with token match 100%.
