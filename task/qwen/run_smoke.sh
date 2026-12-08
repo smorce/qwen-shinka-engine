@@ -126,6 +126,9 @@ evo:
     Known dead end: wrapping the model or model.forward in torch.compile
     (any mode, including fullgraph) fails evaluation on this hybrid
     DeltaNet model; do not propose it. Prefer small, local changes.
+    Do not use tools, do not read or list files, and do not ask
+    questions. The full current program is in the user message.
+    Reply with the SEARCH/REPLACE block as plain text only.
     Edit only inside the EVOLVE-BLOCK; preserve the markers and all bytes
     outside them. Preserve the model, dtype, token outputs, logits, KV cache,
     shapes and EOS behavior. The evaluator requires at least 98% token
