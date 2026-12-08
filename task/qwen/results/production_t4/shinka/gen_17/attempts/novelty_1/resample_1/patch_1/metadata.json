@@ -1,0 +1,15 @@
+{
+  "generation": 17,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 2,
+  "patch_name": "cache_model_call_and_inplace_ops",
+  "patch_description": "Cache the model's __call__ method to avoid repeated attribute lookup, and use in-place operations (argmax with out=, masked_fill_, eq with out=) to reduce tensor allocations per step.",
+  "error_msg": null,
+  "timestamp": "2026-12-08T13:58:28.325331",
+  "llm_cost": 0.066316,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_17/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

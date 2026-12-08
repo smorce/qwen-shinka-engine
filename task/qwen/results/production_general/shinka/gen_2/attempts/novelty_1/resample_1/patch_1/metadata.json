@@ -1,0 +1,17 @@
+{
+  "generation": 2,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "precompute_cache_position",
+  "patch_description": "In `decode_greedy`, `model(...)` is called without `cache_position`, causing `Qwen3_5Model.forward` to call `past_key_values.get_seq_length()` and launch a `torch.arange` CUDA kernel on every decode step to construct `cache_position`. Precomputing a single 1D `all_positions` tensor once before the loop and passing a zero-kernel slice view `cache_position` into `model(...)` eliminates both the repeated `get_seq_length()` lookup and the per-step `torch.arange` kernel launch while producing identical cache positions, KV cache updates, logits, and output tokens.",
+  "error_msg": null,
+  "timestamp": "2026-12-08T12:40:53.373527",
+  "llm_cost": 0.0,
+  "llm_model": "headless/antigravity",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_general/shinka/gen_2/attempts/novelty_1/resample_1/patch_1/headless_prompt.md",
+  "headless_route": "acp",
+  "headless_acp_exit_code": 0
+}

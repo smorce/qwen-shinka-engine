@@ -1,0 +1,15 @@
+{
+  "generation": 5,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "prefetch_next_input_with_unsqueeze",
+  "patch_description": "Replace `next_ids[:, None]` with `next_ids.unsqueeze(1)` which avoids creating an intermediate slice object and is marginally faster. Also move the `current_ids` assignment earlier so it can overlap with the conditional EOS logic. More importantly, skip the EOS check entirely when eos_token_id is None by restructuring the loop to avoid the branch on every step.",
+  "error_msg": null,
+  "timestamp": "2026-12-08T12:44:08.215972",
+  "llm_cost": 0.12353499999999999,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_general/shinka/gen_5/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

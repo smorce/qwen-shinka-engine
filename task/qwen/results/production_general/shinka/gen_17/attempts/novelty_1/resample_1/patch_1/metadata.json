@@ -1,0 +1,15 @@
+{
+  "generation": 17,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "pad_vocab_to_multiple_of_64",
+  "patch_description": "Padding the vocabulary size to a multiple of 64 allows the final linear (lm_head) projection to use optimally aligned tensor cores on NVIDIA GPUs during BF16 matmul. This is done once before the loop by resizing the embedding, so every decode step benefits from faster lm_head computation. The argmax still produces valid token IDs since real tokens occupy the original range and padded logits are initialized to very negative values.",
+  "error_msg": null,
+  "timestamp": "2026-12-08T13:00:23.724080",
+  "llm_cost": 0.059350999999999994,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_general/shinka/gen_17/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

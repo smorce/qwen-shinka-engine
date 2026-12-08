@@ -1,0 +1,52 @@
+{
+  "active_proposals_at_start": 1,
+  "api_costs": 0.0,
+  "archive_inspiration_ids": [
+    "ccb4b17c-3cfd-4276-9131-8612a95ce853"
+  ],
+  "artifacts": {
+    "attempt_dir": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_18/attempts/novelty_1/resample_2/patch_2",
+    "attempt_metadata_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_18/attempts/novelty_1/resample_2/patch_2/metadata.json",
+    "generated_code_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_18/main.py",
+    "generation_diff_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_18/edit.diff",
+    "generation_dir": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_18",
+    "generation_original_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_18/original.py",
+    "generation_search_replace_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_18/search_replace.txt",
+    "llm_response_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_18/attempts/novelty_1/resample_2/patch_2/llm_response.txt",
+    "results_dir": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_18/results"
+  },
+  "attempts": {
+    "novelty_attempt": 1,
+    "patch_attempt": 2,
+    "resample_attempt": 2
+  },
+  "code_embedding_available": false,
+  "downstream_eval_submitted": false,
+  "embed_cost": 0.0,
+  "endpoint_error": null,
+  "error_attempt": "Max attempts reached without successful patch",
+  "failure_class": "patch_apply_failed",
+  "failure_json_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_18/failure.json",
+  "failure_reason": "No changes applied",
+  "failure_stage": "proposal",
+  "generated_code_available": true,
+  "generation": 18,
+  "language": "python",
+  "last_error_msg": "No changes applied",
+  "max_similarity": null,
+  "node_kind": "failed_proposal",
+  "novelty_checks_performed": 0,
+  "novelty_cost": 0.0,
+  "novelty_explanation": "",
+  "parent_id": "901096a1-c486-461a-aff3-0f5533498b83",
+  "patch_description": "none",
+  "patch_name": "none",
+  "patch_type": "diff",
+  "proposal_started_at": 1796705960.5920606,
+  "sampling_worker_id": null,
+  "system_prompt_id": null,
+  "timestamp": "2026-12-08T14:17:47.677645",
+  "top_k_inspiration_ids": [
+    "48b8e3de-f41e-4836-84b3-b88e722788ae"
+  ]
+}

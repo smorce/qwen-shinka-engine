@@ -1,0 +1,21 @@
+<NAME>
+cache_model_call
+</NAME>
+<DESCRIPTION>
+Cache the model's __call__ method to avoid repeated Python attribute lookup overhead each iteration.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+    current_ids = input_ids
+    past_key_values = None
+=======
+    _model_forward = model.__call__
+    current_ids = input_ids
+    past_key_values = None
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        outputs = model(
+=======
+        outputs = _model_forward(
+>>>>>>> REPLACE
+</DIFF>

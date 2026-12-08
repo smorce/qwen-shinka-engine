@@ -1,0 +1,36 @@
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 320/320 [00:00<00:00, 5604.31it/s]
+Traceback (most recent call last):
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/evaluate.py", line 203, in main
+    score = _evaluate(program_path, public)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/evaluate.py", line 125, in _evaluate
+    cand_ids, cand_logits = decode(
+                            ^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_14/main.py", line 140, in decode_greedy
+    reduce_vocab_tiles[(tile_count,)](
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 347, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 569, in run
+    kernel = self.compile(src, target=target, options=options.__dict__)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/triton/compiler/compiler.py", line 278, in compile
+    module = src.make_ir(options, codegen_fns, module_map, context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/triton/compiler/compiler.py", line 81, in make_ir
+    return ast_to_ttir(self.fn, self, context=context, options=options, codegen_fns=codegen_fns,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+triton.compiler.errors.CompilationError: at 2:41:
+def reduce_vocab_tiles(
+    Logits, Scores, Indices, vocab_size: tl.constexpr,
+                                         ^
+NameError('tl is not defined')

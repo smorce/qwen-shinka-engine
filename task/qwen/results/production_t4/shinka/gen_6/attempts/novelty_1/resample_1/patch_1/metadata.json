@@ -1,0 +1,15 @@
+{
+  "generation": 6,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "reuse_eos_mask",
+  "patch_description": "LM \u30d8\u30c3\u30c9\u306e argmax \u304c\u751f\u6210\u30d0\u30c3\u30d5\u30a1\u3078\u76f4\u63a5\u66f8\u304d\u8fbc\u3080\u305f\u3081\u3001\u540c\u3058\u9818\u57df\u3078\u306e\u518d\u4ee3\u5165\u3092\u7701\u304d\u307e\u3059\u3002EOS \u5224\u5b9a\u306b\u306f\u65e2\u5b58\u306e\u30d6\u30fc\u30eb\u30d0\u30c3\u30d5\u30a1\u3092\u518d\u5229\u7528\u3057\u3001\u5404\u30b9\u30c6\u30c3\u30d7\u3067\u306e\u65b0\u898f\u5272\u308a\u5f53\u3066\u3092\u524a\u6e1b\u3057\u307e\u3059\u3002\u30c8\u30fc\u30af\u30f3\u3001logits\u3001KV \u30ad\u30e3\u30c3\u30b7\u30e5\u3001EOS \u306e\u6319\u52d5\u306f\u7dad\u6301\u3055\u308c\u307e\u3059\u3002\u901f\u5ea6\u5411\u4e0a\u306f\u672a\u8a08\u6e2c\u3067\u3059\u3002",
+  "error_msg": null,
+  "timestamp": "2026-12-08T13:29:44.299245",
+  "llm_cost": 0.046956,
+  "llm_model": "headless/codex@gpt-6.2-sol",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_6/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

@@ -1,0 +1,23 @@
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 320/320 [00:00<00:00, 5277.45it/s]
+Traceback (most recent call last):
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/evaluate.py", line 203, in main
+    score = _evaluate(program_path, public)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/evaluate.py", line 141, in _evaluate
+    speed_ids = decode(
+                ^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_12/main.py", line 112, in decode_greedy
+    for layer_past in outputs.past_key_values:
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/transformers/cache_utils.py", line 1333, in __iter__
+    yield layer.keys, layer.values, getattr(layer, "_sliding_window_tensor", None)
+          ^^^^^^^^^^
+AttributeError: 'LinearAttentionLayer' object has no attribute 'keys'

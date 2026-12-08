@@ -1,0 +1,15 @@
+{
+  "generation": 10,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "prompt_lookup_speculative_decoding",
+  "patch_description": "The current code has a complex branching for hidden_states that likely never triggers (since output_hidden_states isn't passed). Simplify back to the clean path and add prompt-lookup speculative decoding: look for the last N tokens in the already-generated sequence, and if found, speculatively verify multiple tokens in one forward pass. This amortizes the per-step overhead across multiple tokens when repetitive patterns exist. Verification is exact (greedy argmax match), so token outputs are preserved.",
+  "error_msg": null,
+  "timestamp": "2026-12-08T13:52:19.896029",
+  "llm_cost": 0.099101,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_10/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

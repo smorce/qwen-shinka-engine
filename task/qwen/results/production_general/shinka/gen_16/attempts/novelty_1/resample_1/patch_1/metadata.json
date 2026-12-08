@@ -1,0 +1,15 @@
+{
+  "generation": 16,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "prefill_cuda_sync_and_remove_redundant_settings",
+  "patch_description": "Move the cudnn/matmul settings outside the hot loop (they only need to be set once and add overhead each call). More importantly, add a CUDA stream synchronization before the decode loop starts, ensuring the prefill is fully complete before we begin timing/decoding. Also, pre-extract the model's forward method to avoid repeated attribute lookup in the loop.",
+  "error_msg": null,
+  "timestamp": "2026-12-08T12:59:21.534253",
+  "llm_cost": 0.060121,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_general/shinka/gen_16/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

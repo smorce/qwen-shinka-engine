@@ -1,0 +1,18 @@
+<NAME>
+reuse_finished_buffer_and_skip_step0_mask
+</NAME>
+
+<DESCRIPTION>
+In `decode_greedy`, when `eos_token_id` is provided, each decode step currently allocates a new boolean tensor via `finished = next_ids == eos_token_id`, and on `step == 0` it launches `next_ids.masked_fill_(finished, eos_token_id)` even though `finished` was just initialized to all `False`. Updating `finished` in place with `torch.eq(next_ids, eos_token_id, out=finished)` eliminates per-step CUDA tensor allocation and deallocation overhead, and guarding `masked_fill_` with `if step:` skips the redundant step-0 kernel launch while preserving identical token outputs, logits, shapes, and EOS behavior.
+</DESCRIPTION>
+
+<DIFF>
+<<<<<<< SEARCH
+            next_ids.masked_fill_(finished, eos_token_id)
+            finished = next_ids == eos_token_id
+=======
+            if step:
+                next_ids.masked_fill_(finished, eos_token_id)
+            torch.eq(next_ids, eos_token_id, out=finished)
+>>>>>>> REPLACE
+</DIFF>

@@ -1,0 +1,15 @@
+{
+  "generation": 19,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "direct_lm_head",
+  "patch_description": "Qwen \u306e\u30d0\u30c3\u30af\u30dc\u30fc\u30f3\u3092\u76f4\u63a5\u547c\u3073\u51fa\u3057\u3001\u6700\u5f8c\u306e\u4f4d\u7f6e\u3060\u3051\u3092\u65e2\u5b58\u306e LM \u30d8\u30c3\u30c9\u306b\u6e21\u3057\u307e\u3059\u3002\u5404\u30b9\u30c6\u30c3\u30d7\u3067 CausalLM \u30e9\u30c3\u30d1\u30fc\u306e\u51e6\u7406\u3068\u51fa\u529b\u306e\u7d44\u307f\u7acb\u3066\u3092\u7701\u304d\u307e\u3059\u3002BF16 \u306e\u5c04\u5f71\u3001\u5168\u8a9e\u5f59\u306e logits\u3001argmax\u3001KV \u30ad\u30e3\u30c3\u30b7\u30e5\u3001EOS \u51e6\u7406\u306f\u5f93\u6765\u3068\u540c\u3058\u3067\u3059\u3002\u901f\u5ea6\u5411\u4e0a\u306f\u672a\u8a08\u6e2c\u3067\u3059\u3002",
+  "error_msg": null,
+  "timestamp": "2026-12-08T14:18:11.449255",
+  "llm_cost": 0.049034,
+  "llm_model": "headless/codex@gpt-6.2-sol",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_19/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

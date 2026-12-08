@@ -1,0 +1,17 @@
+<NAME>
+inplace_eos_mask_and_eq
+</NAME>
+
+<DESCRIPTION>
+Replace the out-of-place `masked_fill` and `==` comparison in the EOS tracking branch with in-place `masked_fill_` on the newly created `next_ids` tensor and `torch.eq(..., out=finished)` into the preallocated `finished` boolean buffer. This eliminates two per-step CUDA tensor allocations and their allocator overhead inside the greedy decode loop while preserving exact token outputs, logits, KV cache, shapes, and EOS behavior.
+</DESCRIPTION>
+
+<DIFF>
+<<<<<<< SEARCH
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+            finished = next_ids == eos_token_id
+=======
+            next_ids.masked_fill_(finished, eos_token_id)
+            torch.eq(next_ids, eos_token_id, out=finished)
+>>>>>>> REPLACE
+</DIFF>

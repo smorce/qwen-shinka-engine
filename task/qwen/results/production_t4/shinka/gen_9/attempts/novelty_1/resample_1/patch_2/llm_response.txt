@@ -1,0 +1,7 @@
+This task cannot be completed because the current program is missing from the prompt.
+
+Specifically:
+- `# Previous Messages` is `[]` and `# User Request` contains only `The previous attempt failed. Try again.`, with no source file or `EVOLVE-BLOCK-START` / `EVOLVE-BLOCK-END` section provided.
+- The instructions prohibit using tools or reading/listing files, and require copying 1–4 contiguous lines verbatim from the current program's `EVOLVE-BLOCK` into the `SEARCH` block.
+
+Provide the current program text (including its `EVOLVE-BLOCK-START` and `EVOLVE-BLOCK-END` markers) in the prompt so a valid `SEARCH/REPLACE` diff can be generated.

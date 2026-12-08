@@ -1,0 +1,15 @@
+{
+  "generation": 16,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "prompt_lookup_speculative_decoding",
+  "patch_description": "The current code has a complex hidden_states branch that likely never triggers (since `output_hidden_states` isn't passed). Simplify back to the clean path but add prompt-lookup speculative decoding: look for the last N tokens in the already-generated sequence, and if found, speculatively verify multiple tokens in one forward pass. This amortizes the per-step overhead. For the non-return_logits path, we skip full logits computation when possible.\nActually, prompt-lookup spec decoding is complex and risky. Let me instead focus on a simpler optimization: pre-extract the model's internal forward to skip Module.__call__ overhead, and use a more direct path.\nLooking at the code more carefully - the hidden_states branch never fires because `output_hidden_states` defaults to False. This dead code adds branch overhead. Let me simplify and instead try to reduce per-step Python overhead by caching more lookups and avoiding the conditional branching.",
+  "error_msg": null,
+  "timestamp": "2026-12-08T13:57:25.640599",
+  "llm_cost": 0.020158999999999996,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_16/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

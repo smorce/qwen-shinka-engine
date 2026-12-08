@@ -1,0 +1,42 @@
+<NAME>
+cache_model_call_and_inplace_ops
+</NAME>
+<DESCRIPTION>
+Cache the model's __call__ method to avoid repeated attribute lookup, and use in-place operations (argmax with out=, masked_fill_, eq with out=) to reduce tensor allocations per step.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+    current_ids = input_ids
+    past_key_values = None
+    finished = None
+    if eos_token_id is not None:
+        finished = torch.zeros(batch_size, dtype=torch.bool, device=input_ids.device)
+    for step in range(max_new_tokens):
+        outputs = model(
+=======
+    _model_forward = model.__call__
+    current_ids = input_ids
+    past_key_values = None
+    finished = None
+    if eos_token_id is not None:
+        finished = torch.zeros(batch_size, dtype=torch.bool, device=input_ids.device)
+    for step in range(max_new_tokens):
+        outputs = _model_forward(
+>>>>>>> REPLACE
+</DIFF>
+<DIFF>
+<<<<<<< SEARCH
+        next_ids = logits.argmax(dim=-1)
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+            finished = next_ids == eos_token_id
+        generated_ids[:, step] = next_ids
+=======
+        next_ids = generated_ids[:, step]
+        torch.argmax(logits, dim=-1, out=next_ids)
+        if finished is not None:
+            next_ids.masked_fill_(finished, eos_token_id)
+            torch.eq(next_ids, eos_token_id, out=finished)
+>>>>>>> REPLACE
+</DIFF>

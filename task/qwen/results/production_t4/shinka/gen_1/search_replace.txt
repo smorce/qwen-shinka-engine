@@ -1,0 +1,20 @@
+<NAME>
+argmax_into_generated_ids
+</NAME>
+<DESCRIPTION>
+LM ヘッドの logits に対する argmax の結果を、事前確保した出力バッファの該当列に直接書き込みます。トークン ID 用の一時テンソルを省き、後続の代入は同じ領域への自己コピーになります。EOS のマスクもその列に直接適用するため、argmax の同点処理、固定長出力、logits、KV キャッシュを維持します。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        next_ids = logits.argmax(dim=-1)
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+=======
+        next_ids = generated_ids[:, step]
+        torch.ops.aten.argmax.out(logits, dim=-1, keepdim=False, out=next_ids)
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids.masked_fill_(finished, eos_token_id)
+>>>>>>> REPLACE
+</DIFF>

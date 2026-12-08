@@ -1,0 +1,15 @@
+{
+  "generation": 3,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "return_dict_false",
+  "patch_description": "The current code uses the default return_dict=True, which constructs a ModelOutput dataclass with named fields. The best-performing prior program uses return_dict=False to get a plain tuple, avoiding the dataclass overhead on every step. This is a small but measurable win per decode step.",
+  "error_msg": null,
+  "timestamp": "2026-12-08T12:41:56.261846",
+  "llm_cost": 0.057982,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_general/shinka/gen_3/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

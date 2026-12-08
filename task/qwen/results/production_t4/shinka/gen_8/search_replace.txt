@@ -1,0 +1,56 @@
+<NAME>
+lm_head_manual_matmul_with_argmax
+</NAME>
+<DESCRIPTION>
+The LM head projection (hidden_states @ weight.T) produces a full vocab_size logits tensor before argmax. For greedy decoding without return_logits, we can skip materializing the full logits tensor on most steps by computing the matmul and argmax in a fused manner. However, since we need exact outputs, a safer approach is to bypass the LM head's full forward and directly compute the last hidden state dot product with the LM head weight, avoiding any unnecessary overhead from the model's lm_head module wrapper. We also cache the lm_head weight reference outside the loop to avoid repeated attribute lookups.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+    _model_forward = model.__call__
+    current_ids = input_ids
+    past_key_values = None
+=======
+    _model_forward = model.__call__
+    _lm_weight = model.lm_head.weight
+    current_ids = input_ids
+    past_key_values = None
+>>>>>>> REPLACE
+</DIFF>
+<DIFF>
+<<<<<<< SEARCH
+        past_key_values = outputs.past_key_values
+        logits = outputs.logits[:, -1, :]
+        next_ids = generated_ids[:, step]
+        torch.argmax(logits, dim=-1, out=next_ids)
+=======
+        past_key_values = outputs.past_key_values
+        if step_logits is not None:
+            logits = outputs.logits[:, -1, :]
+            step_logits[:, step, :] = logits
+            next_ids = generated_ids[:, step]
+            torch.argmax(logits, dim=-1, out=next_ids)
+        else:
+            hidden = outputs.hidden_states[:, -1, :] if hasattr(outputs, 'hidden_states') and outputs.hidden_states is not None else None
+            if hidden is not None:
+                logits = torch.nn.functional.linear(hidden, _lm_weight)
+                next_ids = generated_ids[:, step]
+                torch.argmax(logits, dim=-1, out=next_ids)
+            else:
+                logits = outputs.logits[:, -1, :]
+                next_ids = generated_ids[:, step]
+                torch.argmax(logits, dim=-1, out=next_ids)
+>>>>>>> REPLACE
+</DIFF>
+<DIFF>
+<<<<<<< SEARCH
+        if finished is not None:
+            next_ids.masked_fill_(finished, eos_token_id)
+            torch.eq(next_ids, eos_token_id, out=finished)
+        if step_logits is not None:
+            step_logits[:, step, :] = logits
+=======
+        if finished is not None:
+            next_ids.masked_fill_(finished, eos_token_id)
+            torch.eq(next_ids, eos_token_id, out=finished)
+>>>>>>> REPLACE
+</DIFF>

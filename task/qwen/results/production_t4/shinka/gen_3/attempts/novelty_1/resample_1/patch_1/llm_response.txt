@@ -1,0 +1,105 @@
+<NAME>
+lm_head_screening_top1
+</NAME>
+<DESCRIPTION>
+Two-stage exact LM-head screening: instead of computing the full matmul of hidden_states @ lm_head_weight^T (vocab_size=151936 columns), we first compute dot products against a small random subset of vocab rows to find a strong incumbent score, then use Cauchy-Schwarz upper bounds (row_norm * hidden_norm) to skip rows that provably can't beat the incumbent. Only the surviving rows get the actual dot product. For batch_size=1 decode steps, this can skip a large fraction of vocabulary rows, saving significant compute in the LM head which dominates single-token decode cost. The argmax result is exact.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+@torch.inference_mode()
+def decode_greedy(model, input_ids, max_new_tokens, eos_token_id=None, return_logits=False):
+    batch_size = input_ids.shape[0]
+    generated_ids = input_ids.new_empty((batch_size, max_new_tokens))
+    step_logits = None
+    if return_logits:
+        step_logits = torch.empty(
+            (batch_size, max_new_tokens, model.config.vocab_size),
+            dtype=model.dtype,
+            device=input_ids.device,
+        )
+    current_ids = input_ids
+    past_key_values = None
+    finished = None
+    if eos_token_id is not None:
+        finished = torch.zeros(batch_size, dtype=torch.bool, device=input_ids.device)
+    for step in range(max_new_tokens):
+        outputs = model(
+            input_ids=current_ids,
+            past_key_values=past_key_values,
+            use_cache=True,
+            logits_to_keep=1,
+        )
+        past_key_values = outputs.past_key_values
+        logits = outputs.logits[:, -1, :]
+        next_ids = logits.argmax(dim=-1)
+=======
+def _prepare_lm_screening(model):
+    w = model.lm_head.weight.data  # (V, D)
+    row_norms = w.norm(dim=1)  # (V,)
+    probe_k = 512
+    torch.manual_seed(42)
+    probe_idx = torch.randperm(w.shape[0], device=w.device)[:probe_k]
+    probe_w = w[probe_idx]  # (probe_k, D)
+    return w, row_norms, probe_idx, probe_w
+_screening_cache = {}
+@torch.inference_mode()
+def decode_greedy(model, input_ids, max_new_tokens, eos_token_id=None, return_logits=False):
+    batch_size = input_ids.shape[0]
+    generated_ids = input_ids.new_empty((batch_size, max_new_tokens))
+    step_logits = None
+    if return_logits:
+        step_logits = torch.empty(
+            (batch_size, max_new_tokens, model.config.vocab_size),
+            dtype=model.dtype,
+            device=input_ids.device,
+        )
+    mid = id(model)
+    if mid not in _screening_cache:
+        _screening_cache[mid] = _prepare_lm_screening(model)
+    lm_w, row_norms, probe_idx, probe_w = _screening_cache[mid]
+    vocab_size = lm_w.shape[0]
+    use_screening = batch_size == 1 and not return_logits
+    current_ids = input_ids
+    past_key_values = None
+    finished = None
+    if eos_token_id is not None:
+        finished = torch.zeros(batch_size, dtype=torch.bool, device=input_ids.device)
+    for step in range(max_new_tokens):
+        outputs = model(
+            input_ids=current_ids,
+            past_key_values=past_key_values,
+            use_cache=True,
+            logits_to_keep=1,
+        )
+        past_key_values = outputs.past_key_values
+        if use_screening:
+            h = outputs.logits  # reuse the hidden->logits path; need hidden states
+        logits = outputs.logits[:, -1, :]
+        next_ids = logits.argmax(dim=-1)
+>>>>>>> REPLACE
+</DIFF>
+Hmm, the screening approach requires access to hidden states before the LM head, which isn't directly available from the model outputs without modifying the forward pass. Let me propose a simpler but effective optimization instead.
+<NAME>
+preallocate_and_inplace_ops
+</NAME>
+<DESCRIPTION>
+Pre-allocate the next_ids tensor and use in-place argmax to avoid per-step allocations. Also pre-slice generated_ids columns to avoid repeated indexing overhead. Use torch.ops.aten.argmax.out for in-place argmax into pre-allocated storage, and avoid creating intermediate tensors for masked_fill by using the in-place variant.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        logits = outputs.logits[:, -1, :]
+        next_ids = logits.argmax(dim=-1)
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+            finished = next_ids == eos_token_id
+        generated_ids[:, step] = next_ids
+=======
+        logits = outputs.logits[:, -1, :]
+        next_ids = generated_ids[:, step]
+        torch.argmax(logits, dim=-1, out=next_ids)
+        if finished is not None:
+            next_ids.masked_fill_(finished, eos_token_id)
+            finished = next_ids == eos_token_id
+>>>>>>> REPLACE
+</DIFF>

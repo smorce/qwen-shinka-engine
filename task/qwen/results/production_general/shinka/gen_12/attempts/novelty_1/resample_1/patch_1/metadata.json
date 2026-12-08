@@ -1,0 +1,15 @@
+{
+  "generation": 12,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "pad_to_multiple_vocab_disable_reduce_overhead",
+  "patch_description": "Use torch.backends.cuda.matmul.allow_bf16_reduced_precision_reduction and set cudnn benchmark mode to speed up the BF16 matmul operations in the model forward pass. Also skip the finished check when eos_token_id is None to avoid unnecessary branching.",
+  "error_msg": null,
+  "timestamp": "2026-12-08T12:53:58.927642",
+  "llm_cost": 0.05801100000000001,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_general/shinka/gen_12/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

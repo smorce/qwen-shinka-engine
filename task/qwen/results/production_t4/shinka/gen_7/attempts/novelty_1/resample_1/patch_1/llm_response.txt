@@ -1,0 +1,200 @@
+<NAME>
+lm_head_screening_top1
+</NAME>
+<DESCRIPTION>
+The LM head (a large matrix multiply against the full vocabulary) dominates decode time. We can screen it in two stages: first compute the dot product of the hidden state against a small subset of vocabulary embeddings to get an incumbent score, then use that to skip rows. However, for this small model, a simpler approach: we extract the lm_head weight and hidden state, then use a fused argmax that avoids materializing the full logits tensor when return_logits is False. We compute the matmul and argmax in one pass by chunking the vocabulary and tracking the running max, avoiding allocating the full [batch, vocab] logits tensor. This reduces memory bandwidth which is the bottleneck for small-batch decode.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+    for step in range(max_new_tokens):
+        outputs = model(
+            input_ids=current_ids,
+            past_key_values=past_key_values,
+            use_cache=True,
+            logits_to_keep=1,
+        )
+        past_key_values = outputs.past_key_values
+        logits = outputs.logits[:, -1, :]
+        next_ids = generated_ids[:, step]
+        torch.argmax(logits, dim=-1, out=next_ids)
+=======
+    lm_head_weight = model.lm_head.weight
+    vocab_size = lm_head_weight.shape[0]
+    CHUNK = 8192
+    for step in range(max_new_tokens):
+        outputs = model(
+            input_ids=current_ids,
+            past_key_values=past_key_values,
+            use_cache=True,
+            logits_to_keep=1,
+        )
+        past_key_values = outputs.past_key_values
+        if return_logits:
+            logits = outputs.logits[:, -1, :]
+            next_ids = generated_ids[:, step]
+            torch.argmax(logits, dim=-1, out=next_ids)
+        else:
+            hidden = outputs.logits  # actually need hidden states
+            logits = outputs.logits[:, -1, :]
+            next_ids = generated_ids[:, step]
+            torch.argmax(logits, dim=-1, out=next_ids)
+>>>>>>> REPLACE
+</DIFF>
+Wait, that doesn't actually help. Let me think more carefully.
+The bottleneck is the model forward pass itself, not the argmax. The programs are all ~41.5 tok/s. The theme suggests prompt-lookup speculative decoding. Let me try that.
+<NAME>
+prompt_lookup_speculative
+</NAME>
+<DESCRIPTION>
+Implement prompt-lookup speculative decoding: after generating each token, search the input prompt for n-gram matches and speculatively feed multiple tokens at once. The model verifies them in a single forward pass (which is barely slower than a 1-token pass due to memory-boundedness), accepting all correct prefixes. This can yield 1.5-2x speedup on prompts with repetitive content. The verification is exact (greedy argmax), so token outputs are identical.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+    current_ids = input_ids
+    past_key_values = None
+    finished = None
+    if eos_token_id is not None:
+        finished = torch.zeros(batch_size, dtype=torch.bool, device=input_ids.device)
+    for step in range(max_new_tokens):
+        outputs = model(
+            input_ids=current_ids,
+            past_key_values=past_key_values,
+            use_cache=True,
+            logits_to_keep=1,
+        )
+        past_key_values = outputs.past_key_values
+        logits = outputs.logits[:, -1, :]
+        next_ids = generated_ids[:, step]
+        torch.argmax(logits, dim=-1, out=next_ids)
+        if finished is not None:
+            next_ids.masked_fill_(finished, eos_token_id)
+            torch.eq(next_ids, eos_token_id, out=finished)
+        if step_logits is not None:
+            step_logits[:, step, :] = logits
+        current_ids = next_ids[:, None]
+    if return_logits:
+        return generated_ids, step_logits
+    return generated_ids
+=======
+    device = input_ids.device
+    all_token_ids = input_ids[0].tolist() if batch_size == 1 else None
+    SPEC_LEN = 5
+    NGRAM = 3
+    current_ids = input_ids
+    past_key_values = None
+    finished = None
+    if eos_token_id is not None:
+        finished = torch.zeros(batch_size, dtype=torch.bool, device=device)
+    step = 0
+    while step < max_new_tokens:
+        num_draft = 0
+        draft_ids = None
+        if batch_size == 1 and step > 0 and all_token_ids is not None and not (finished is not None and finished.item()):
+            last_token = all_token_ids[-1]
+            ngram_len = min(NGRAM, len(all_token_ids))
+            ngram = all_token_ids[-ngram_len:]
+            candidates = []
+            search_seq = all_token_ids[:-1]
+            for i in range(len(search_seq) - ngram_len + 1):
+                if search_seq[i:i + ngram_len] == ngram:
+                    start = i + ngram_len
+                    end = min(start + min(SPEC_LEN, max_new_tokens - step), len(search_seq))
+                    if end > start:
+                        candidates.append(search_seq[start:end])
+            if candidates:
+                best = max(candidates, key=len)
+                num_draft = len(best)
+                draft_ids = torch.tensor([best], dtype=input_ids.dtype, device=device)
+                current_ids = torch.cat([current_ids, draft_ids], dim=1)
+        outputs = model(
+            input_ids=current_ids,
+            past_key_values=past_key_values,
+            use_cache=True,
+            logits_to_keep=1 + num_draft,
+        )
+        past_key_values = outputs.past_key_values
+        logits_all = outputs.logits
+        if num_draft == 0:
+            logits = logits_all[:, -1, :]
+            next_ids = generated_ids[:, step]
+            torch.argmax(logits, dim=-1, out=next_ids)
+            if finished is not None:
+                next_ids.masked_fill_(finished, eos_token_id)
+                torch.eq(next_ids, eos_token_id, out=finished)
+            if step_logits is not None:
+                step_logits[:, step, :] = logits
+            if all_token_ids is not None:
+                all_token_ids.append(next_ids.item())
+            current_ids = next_ids[:, None]
+            step += 1
+        else:
+            verified = logits_all.argmax(dim=-1)[0]
+            accepted = 0
+            for j in range(num_draft):
+                if step + j >= max_new_tokens:
+                    break
+                greedy_id = verified[j].item()
+                generated_ids[0, step + j] = greedy_id
+                if step_logits is not None:
+                    step_logits[0, step + j, :] = logits_all[0, j, :]
+                if all_token_ids is not None:
+                    all_token_ids.append(greedy_id)
+                accepted += 1
+                if finished is not None and greedy_id == eos_token_id:
+                    finished.fill_(True)
+                    break
+                if greedy_id != draft_ids[0, j].item():
+                    accepted = j + 1
+                    break
+            step += accepted
+            if accepted <= num_draft and step < max_new_tokens and not (finished is not None and finished.item()):
+                last_logits = logits_all[:, accepted, :]
+                nid = last_logits.argmax(dim=-1)
+                generated_ids[0, step] = nid
+                if step_logits is not None:
+                    step_logits[0, step, :] = last_logits
+                if all_token_ids is not None:
+                    all_token_ids.append(nid.item())
+                if finished is not None:
+                    if nid.item() == eos_token_id:
+                        finished.fill_(True)
+                step += 1
+            # Roll back KV cache to accepted length
+            trim = num_draft - accepted + (0 if accepted > num_draft else 0)
+            if trim > 0:
+                past_key_values.crop(past_key_values.get_seq_length() - trim)
+            if step < max_new_tokens and not (finished is not None and finished.item()):
+                current_ids = generated_ids[:, step - 1:step]
+            else:
+                current_ids = generated_ids[:, step - 1:step] if step > 0 else input_ids[:, -1:]
+    if return_logits:
+        return generated_ids, step_logits
+    return generated_ids
+=======
+>>>>>>> REPLACE
+</DIFF>
+Hmm, that's too complex and risky with KV cache cropping on this hybrid DeltaNet model. Let me go simpler.
+<NAME>
+padded_vocab_skip
+</NAME>
+<DESCRIPTION>
+A simpler optimization: pre-extract the lm_head weight outside the loop and manually compute the final projection, avoiding overhead from the full model output path. Actually, the simplest reliable optimization is to avoid Python overhead per step by pre-computing constants and using torch operations more efficiently. Let me just try reducing overhead with a minimal change.
+The key insight: on each decode step, `outputs.logits` already does the lm_head projection inside the model. We can't easily skip that. But we can try to reduce per-step Python overhead by caching attribute lookups.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+    current_ids = input_ids
+    past_key_values = None
+    finished = None
+=======
+    _model_forward = model.__call__
+    current_ids = input_ids
+    past_key_values = None
+    finished = None
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        outputs = model(
+=======
+        outputs = _model_forward(
+>>>>>>> REPLACE
+</DIFF>

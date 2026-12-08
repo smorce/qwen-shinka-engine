@@ -1,0 +1,26 @@
+<NAME>
+compile_deltanet_recurrent_rule
+</NAME>
+
+<DESCRIPTION>
+In Qwen3.5-0.8B, 18 of the 24 decoder layers are GatedDeltaNet layers whose decode path falls back to the pure-PyTorch `torch_recurrent_gated_delta_rule` helper when fused kernels are unavailable, launching dozens of small elementwise and reduction CUDA kernels per layer per decode step. Instead of wrapping the full `model` or `model.forward` (which fails due to `DynamicCache` state and hybrid control flow), this change selectively compiles only the stateless pure-PyTorch `torch_recurrent_gated_delta_rule` function once via `torch.compile` (default mode, without CUDA graphs) and shares the compiled callable across all DeltaNet layers on `model`. This fuses the L2 normalization, float32 cast, gating, and state update ops into a few Inductor/Triton kernels while preserving exact inputs/outputs, KV cache behavior, shapes, and EOS handling.
+</DESCRIPTION>
+
+<DIFF>
+<<<<<<< SEARCH
+    batch_size = input_ids.shape[0]
+=======
+    if not getattr(model, "_compiled_deltanet_rule", False):
+        compiled_cache = {}
+        for module in model.modules():
+            fn = getattr(module, "recurrent_gated_delta_rule", None)
+            if fn is not None and getattr(fn, "__name__", None) == "torch_recurrent_gated_delta_rule":
+                compiled_fn = compiled_cache.get(fn)
+                if compiled_fn is None:
+                    compiled_fn = torch.compile(fn)
+                    compiled_cache[fn] = compiled_fn
+                module.recurrent_gated_delta_rule = compiled_fn
+        model._compiled_deltanet_rule = True
+    batch_size = input_ids.shape[0]
+>>>>>>> REPLACE
+</DIFF>
