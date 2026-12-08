@@ -1,0 +1,309 @@
+{
+  "model_id": "Qwen/Qwen3.5-0.8B",
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "vocab_size": 248320,
+  "hidden_size": 1024,
+  "dims": [
+    64,
+    256
+  ],
+  "bases": [
+    "Q_hidden",
+    "Q_weight",
+    "Q_rand"
+  ],
+  "calib_prompt_ids": [
+    "calib-01",
+    "calib-02",
+    "calib-03",
+    "calib-04",
+    "calib-05",
+    "calib-06",
+    "calib-07",
+    "calib-08",
+    "calib-09",
+    "calib-10",
+    "calib-11",
+    "calib-12",
+    "calib-13",
+    "calib-14",
+    "calib-15",
+    "calib-16",
+    "calib-17",
+    "calib-18",
+    "calib-19",
+    "calib-20",
+    "calib-21",
+    "calib-22",
+    "calib-23",
+    "calib-24",
+    "calib-25",
+    "calib-26",
+    "calib-27",
+    "calib-28",
+    "calib-29",
+    "calib-30",
+    "calib-31",
+    "calib-32",
+    "calib-33",
+    "calib-34",
+    "calib-35",
+    "calib-36",
+    "calib-37",
+    "calib-38",
+    "calib-39",
+    "calib-40",
+    "calib-41",
+    "calib-42",
+    "calib-43",
+    "calib-44",
+    "calib-45",
+    "calib-46",
+    "calib-47",
+    "calib-48"
+  ],
+  "calib_prompts_sha256": "984778878ec4d209d5808826cfa590be509412a990296158db22aece964e6935",
+  "calib_steps": 12288,
+  "rand_seed": 20261208,
+  "orthonormality_err": {
+    "Q_hidden": 4.043182422197589e-08,
+    "Q_weight": 3.566683481892596e-08,
+    "Q_rand": 9.153307001241728e-09
+  },
+  "excluded_prompt_files": [
+    "prompts_evolve.json",
+    "prompts_holdout.json"
+  ],
+  "bound_stats": {
+    "Q_hidden": {
+      "64": {
+        "ortho_spectral_norm": 4.770078051101213e-08,
+        "rem_norm_mean": 0.6006168659615195,
+        "rem_norm_max": 0.9765019239766193,
+        "proj_err_mean": 0.00029543094360838187,
+        "proj_err_max": 0.0008423930906669019
+      },
+      "256": {
+        "ortho_spectral_norm": 5.331015081301622e-08,
+        "rem_norm_mean": 0.5397396169547889,
+        "rem_norm_max": 0.908971583316896,
+        "proj_err_mean": 0.0005279764440125802,
+        "proj_err_max": 0.001115377742355398
+      }
+    },
+    "Q_weight": {
+      "64": {
+        "ortho_spectral_norm": 4.2894573707324776e-08,
+        "rem_norm_mean": 0.5172319023057818,
+        "rem_norm_max": 0.8379572204159054,
+        "proj_err_mean": 0.0005563606552593726,
+        "proj_err_max": 0.0020344497058429663
+      },
+      "256": {
+        "ortho_spectral_norm": 5.02803615638091e-08,
+        "rem_norm_mean": 0.4380108625232997,
+        "rem_norm_max": 0.7512157763402544,
+        "proj_err_mean": 0.0007303731449495387,
+        "proj_err_max": 0.0020835044024673168
+      }
+    },
+    "Q_rand": {
+      "64": {
+        "ortho_spectral_norm": 1.951069564407816e-08,
+        "rem_norm_mean": 0.6068500847167938,
+        "rem_norm_max": 1.0274524414381176,
+        "proj_err_mean": 0.00026045033489423557,
+        "proj_err_max": 0.0005284632256553963
+      },
+      "256": {
+        "ortho_spectral_norm": 3.640421273847432e-08,
+        "rem_norm_mean": 0.5433650396161527,
+        "rem_norm_max": 0.9172880257656012,
+        "proj_err_mean": 0.0005185169064700206,
+        "proj_err_max": 0.0008939260016850681
+      }
+    }
+  },
+  "files": {
+    "Q_hidden.pt": {
+      "sha256": "18fef9c8d2f373aefbca80889f57c5caf95aa26f9650638b9cfa40cbb0e0c15e",
+      "bytes": 1050160,
+      "dtype": "torch.float32",
+      "shape": [
+        1024,
+        256
+      ]
+    },
+    "Q_hidden/W64.pt": {
+      "sha256": "aab7f3389f67c230980cc6ed015fe8dc3cb0028c8ddc8f1e73b5e5dbc93a2ff3",
+      "bytes": 31786445,
+      "dtype": "torch.bfloat16",
+      "shape": [
+        248320,
+        64
+      ]
+    },
+    "Q_hidden/W64_256.pt": {
+      "sha256": "f7bc99d2625371625cbd62da4207a5e7a4dcfc8634e522f71c84ecdcbd732a14",
+      "bytes": 95356457,
+      "dtype": "torch.bfloat16",
+      "shape": [
+        248320,
+        192
+      ]
+    },
+    "Q_hidden/proj_err_256.pt": {
+      "sha256": "d154f7af25ea423c9b9b050073d9d49b5a3815210ebabd57e16eb6b7e9500f4c",
+      "bytes": 994892,
+      "dtype": "torch.float32",
+      "shape": [
+        248320
+      ]
+    },
+    "Q_hidden/proj_err_64.pt": {
+      "sha256": "eb5d0d17767b92857cf9539edc057562d7895267ba2ba39ce3209f7613045aa8",
+      "bytes": 994885,
+      "dtype": "torch.float32",
+      "shape": [
+        248320
+      ]
+    },
+    "Q_hidden/rem_norm_256.pt": {
+      "sha256": "52abed2da42a132523ee37fc3dc41d62327607b7c64080c9c921dfc095b9469e",
+      "bytes": 994892,
+      "dtype": "torch.float32",
+      "shape": [
+        248320
+      ]
+    },
+    "Q_hidden/rem_norm_64.pt": {
+      "sha256": "b2648dba2624e7562a1ee2789b3521e7ffc93090e1c2f0143c46d54512b560bc",
+      "bytes": 994885,
+      "dtype": "torch.float32",
+      "shape": [
+        248320
+      ]
+    },
+    "Q_rand.pt": {
+      "sha256": "765265e3481ef74a1a808fa83694329123f275550f96eefcc0d764aaed92fb17",
+      "bytes": 1050082,
+      "dtype": "torch.float32",
+      "shape": [
+        1024,
+        256
+      ]
+    },
+    "Q_rand/W64.pt": {
+      "sha256": "fb15dc8214907c954128a19f5976ff2aec31e7375b73afb5ebd791a92911683a",
+      "bytes": 31786445,
+      "dtype": "torch.bfloat16",
+      "shape": [
+        248320,
+        64
+      ]
+    },
+    "Q_rand/W64_256.pt": {
+      "sha256": "609eb92b70c08a9336ac5c0b3de52186c67ffb00cb6bac8b536d639449e6520a",
+      "bytes": 95356457,
+      "dtype": "torch.bfloat16",
+      "shape": [
+        248320,
+        192
+      ]
+    },
+    "Q_rand/proj_err_256.pt": {
+      "sha256": "7554ef139f8a1393ab54629ed2339a9a70c45eee7ceab833c0645441a8e251bb",
+      "bytes": 994892,
+      "dtype": "torch.float32",
+      "shape": [
+        248320
+      ]
+    },
+    "Q_rand/proj_err_64.pt": {
+      "sha256": "047b1bd12d6fdafc6e2f83eb1e6eadc090fccde022d620c67a0dd50262ac4f1a",
+      "bytes": 994885,
+      "dtype": "torch.float32",
+      "shape": [
+        248320
+      ]
+    },
+    "Q_rand/rem_norm_256.pt": {
+      "sha256": "744d5ffe2f7330a3655d6a6b4e48a1f1a1fdc0e093d0554ed0bd23e20d45894d",
+      "bytes": 994892,
+      "dtype": "torch.float32",
+      "shape": [
+        248320
+      ]
+    },
+    "Q_rand/rem_norm_64.pt": {
+      "sha256": "8878e0cd697136350b87d569c27a4145c41aa84d6a0fc4ebe15591f65ada6ca1",
+      "bytes": 994885,
+      "dtype": "torch.float32",
+      "shape": [
+        248320
+      ]
+    },
+    "Q_weight.pt": {
+      "sha256": "eb6f8866160d771769cfd87dfd1b83fdbf8a97bb4073ece1bbca17d024b3aab9",
+      "bytes": 1050160,
+      "dtype": "torch.float32",
+      "shape": [
+        1024,
+        256
+      ]
+    },
+    "Q_weight/W64.pt": {
+      "sha256": "94426b3c829e81f6b3dfb527b07772002543e4f207334df011ff23a78e094297",
+      "bytes": 31786445,
+      "dtype": "torch.bfloat16",
+      "shape": [
+        248320,
+        64
+      ]
+    },
+    "Q_weight/W64_256.pt": {
+      "sha256": "ad5f1ae03cfb35b58d02941b4597790ab605f4b42202f4adcf18e5f467f2a937",
+      "bytes": 95356457,
+      "dtype": "torch.bfloat16",
+      "shape": [
+        248320,
+        192
+      ]
+    },
+    "Q_weight/proj_err_256.pt": {
+      "sha256": "f31699286aee11094430c1476f7e63cfb2d93d5efd5be30d298c864bf00315e6",
+      "bytes": 994892,
+      "dtype": "torch.float32",
+      "shape": [
+        248320
+      ]
+    },
+    "Q_weight/proj_err_64.pt": {
+      "sha256": "f419e58a7c062f857c61cc7abe262b0bf727df08b7bb018492fcfd6cc5f3268d",
+      "bytes": 994885,
+      "dtype": "torch.float32",
+      "shape": [
+        248320
+      ]
+    },
+    "Q_weight/rem_norm_256.pt": {
+      "sha256": "006c542d0ba2e6afac316bf30cd561f1b2ef4cf9e5522aa30e2f3e3d98d760d5",
+      "bytes": 994892,
+      "dtype": "torch.float32",
+      "shape": [
+        248320
+      ]
+    },
+    "Q_weight/rem_norm_64.pt": {
+      "sha256": "2123b019dac1692d78f18f7e160c91a20551707a4937ce8a520837acb55543bd",
+      "bytes": 994885,
+      "dtype": "torch.float32",
+      "shape": [
+        248320
+      ]
+    }
+  },
+  "torch": "2.7.1+cu118",
+  "command": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python task/qwen/scripts/build_lm_head_artifacts.py",
+  "created_at": "2026-12-08T06:29:03+00:00"
+}

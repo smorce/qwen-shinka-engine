@@ -1,0 +1,197 @@
+{
+  "max_new_tokens": 256,
+  "prompts": [
+    {
+      "id": "calib-01",
+      "text": "Write a short lecture outline for high school students about the Hanseatic League. Cover how merchant towns such as Lübeck, Bergen and Novgorod cooperated to protect trade along the Baltic and North Seas between roughly 1250 and 1450. Explain what a 'Kontor' was, why the league never had a single ruler or standing army, and how it pressured kings by closing ports and refusing to buy their grain or timber. Finish with two discussion questions that ask students to compare the league with a modern customs union."
+    },
+    {
+      "id": "calib-02",
+      "text": "次の年表をもとに、江戸時代の参勤交代が地方の経済に与えた影響を、中学生にもわかる言葉で400字程度にまとめてください。\n\n| 年 | 出来事 |\n|---|---|\n| 1635 | 武家諸法度の改定で参勤交代が制度として定まる |\n| 1660年代 | 五街道の宿場町が整備され、本陣や旅籠が増える |\n| 1722 | 上米の制により、在府期間が一時的に半年へ短縮される |\n| 1862 | 文久の改革で参勤の頻度が大幅に緩和される |\n\n特に、大名行列の費用が宿場町や街道沿いの商人にどう流れたかを中心に説明してください。\n\n補足として、参勤交代が大名の財政を圧迫した結果、藩が特産品づくりや新田開発に力を入れるようになった流れにも一言触れてください。江戸の大名屋敷で消費された米や酒、着物がどこから運ばれてきたのかを想像させる問いかけで締めくくると、授業の導入として使いやすくなります。"
+    },
+    {
+      "id": "calib-03",
+      "text": "You are a museum docent preparing a placard for a display of Roman surveying tools. The display includes a groma (a cross-shaped sighting instrument with plumb lines), a set of bronze dividers, and a fragment of a stone map that once showed property boundaries in the colony of Arausio. Draft a placard text of about 150 words that explains how surveyors called agrimensores divided conquered land into square plots, why straight roads mattered to the army, and how the stone map helped settle tax disputes. Then add one sentence suitable for children."
+    },
+    {
+      "id": "calib-04",
+      "text": "Compare the printing press workshops of Mainz around 1455 with the woodblock printing shops of Song dynasty China. Present the answer as a table with the columns 'Feature', 'Mainz', and 'Song China', and include rows for: type of material used for characters, typical number of distinct characters needed, labor organization, main customers, and the kind of book most often produced. After the table, write a paragraph arguing which system was better suited to its own writing system, and be careful not to claim that one invention was simply superior overall."
+    },
+    {
+      "id": "calib-05",
+      "text": "明治初期の岩倉使節団について、以下の手順で調べ学習のレポートを作るための計画書を書いてください。\n1. 使節団の目的（不平等条約の改正交渉と欧米の制度視察）を整理する。\n2. 訪問した主な国と期間を一覧にする。\n3. 帰国後に取り入れられた制度の例を三つ挙げ、それぞれ何を参考にしたかを書く。\n4. 留学生として同行した若者たちのその後を一人選んで調べる。\n各手順について、使えそうな資料の種類（公文書、日記、写真、博物館の展示など）と、一つの手順にかけるおおよその時間も添えてください。\n\nなお、レポートは班で分担して作る予定です。四人の班を想定し、誰がどの手順を担当するとよいか、途中で集まって進み具合を確認するタイミングはいつがよいかも提案してください。参考文献の書き方（著者名、書名、出版年）の例も一つ示してください。"
+    },
+    {
+      "id": "calib-06",
+      "text": "Explain to a curious adult why the Little Ice Age is still debated among historians and climate scientists. Mention the period roughly from 1300 to 1850, the frozen Thames 'frost fairs', failed harvests in Scandinavia, and the abandonment of Norse settlements in Greenland. Then describe at least three kinds of evidence researchers use, such as tree rings, parish records of grain prices, and the dates of grape harvests in Burgundy, and point out one weakness of each source. Keep the tone conversational and avoid bullet points."
+    },
+    {
+      "id": "calib-07",
+      "text": "Describe, step by step, what happens inside a plant leaf during one sunny afternoon. Start with water rising from the roots through the xylem, then explain how stomata open, how carbon dioxide enters, and how the light-dependent reactions in the thylakoid membranes split water and release oxygen. Continue with the Calvin cycle in the stroma and the export of sugar through the phloem. End by explaining what changes when the afternoon becomes very hot and dry, and why some plants such as maize and sugarcane cope better."
+    },
+    {
+      "id": "calib-08",
+      "text": "以下は生物の授業で使う観察記録の表です。この結果からわかることを考察として300字程度で書き、さらに次の実験で確かめるべき仮説を一つ提案してください。\n\n| 条件 | ゾウリムシの数（開始時） | 3日後 | 6日後 |\n|---|---|---|---|\n| 稲わら煮汁のみ | 20 | 180 | 410 |\n| 稲わら煮汁＋ミドリムシ | 20 | 150 | 260 |\n| 稲わら煮汁＋水温を5℃下げる | 20 | 70 | 140 |\n\n個体数の増え方の違いについて、餌の量、競争、代謝速度の三つの観点から触れてください。\n\nなお、観察は毎日同じ時刻に、スライドガラス上の一滴を顕微鏡で数えて10倍した値です。この数え方による誤差の大きさについても一言触れ、結果を信頼するために何回繰り返して平均をとるべきかを提案してください。グラフにするなら縦軸と横軸に何をとるかも書いてください。"
+    },
+    {
+      "id": "calib-09",
+      "text": "Write a JavaScript function named simulateLogisticGrowth(initial, rate, capacity, days) that returns an array with the population size for each day using the discrete logistic model N(t+1) = N(t) + r * N(t) * (1 - N(t) / K). Round every value to two decimals. Add input validation that throws a RangeError when the capacity is not positive or the rate is negative. Then write three example calls with comments explaining what a biologist might be modelling, for example yeast in a flask, deer on an island, or bacteria on an agar plate, and describe how the curve differs when rate exceeds 2."
+    },
+    {
+      "id": "calib-10",
+      "text": "A student asks: 'If all cells in my body have the same DNA, why is a liver cell so different from a neuron?' Answer in four short sections with headings. Section one introduces gene expression and transcription factors. Section two explains chromatin, histone modification and DNA methylation as ways of switching regions on or off. Section three gives the example of how stem cells in bone marrow become red blood cells. Section four briefly mentions what can go wrong when this regulation fails, without going into frightening detail."
+    },
+    {
+      "id": "calib-11",
+      "text": "渡り鳥がどのようにして何千キロも離れた越冬地へ迷わずにたどり着くのか、現在有力とされている仮説を整理してください。太陽の位置を使うコンパス、星座を使う夜間の方向づけ、地磁気を感じ取る仕組み（網膜のクリプトクロムなど）、においや地形の記憶について、それぞれ根拠となった実験を一つずつ紹介し、まだよくわかっていない点も正直に書いてください。最後に、若い鳥と経験を積んだ鳥で方向の誤りの直し方が違うという観察結果にも触れてください。\n\n読者は野鳥観察が好きな一般の大人を想定しています。専門用語を使うときは、かっこ書きで短い言い換えを付けてください。また、ハトの帰巣実験や、プラネタリウムの星空を回転させた実験など、印象に残りやすい研究の場面を、その場の様子が目に浮かぶように描写してください。"
+    },
+    {
+      "id": "calib-12",
+      "text": "Create a field guide entry for an imaginary freshwater amphibian discovered in a mountain stream. Use these headings: Name, Identification, Habitat, Diet, Life Cycle, Conservation Notes. The animal should be plausible: about 9 cm long, mottled olive skin, breathes partly through its skin, lays eggs under flat stones, and is sensitive to rising water temperature. In the Conservation Notes, explain why amphibians in general are good indicators of environmental change and list two simple monitoring methods volunteers could use."
+    },
+    {
+      "id": "calib-13",
+      "text": "Explain the difference between a contract that is void, one that is voidable, and one that is unenforceable, using plain English suitable for a small business owner. Give one realistic example of each: an agreement to do something illegal, a deal signed by a minor or under pressure, and a verbal promise that the law requires to be written down. Add a short note reminding the reader that rules differ between countries and that this is general information rather than legal advice."
+    },
+    {
+      "id": "calib-14",
+      "text": "次の事例を読んで、民法上の論点を整理してください。\n\nAさんは友人Bさんから中古の自転車を3万円で買う約束をし、手付として5千円を払った。引き渡しの前日、Bさんの家に泥棒が入り、自転車が盗まれてしまった。Bさんは「盗まれたのだから仕方ない」と言って手付を返そうとしない。\n\n論点として、危険負担、債務不履行の帰責事由、手付の性質（解約手付か証約手付か）の三つを挙げ、それぞれについて考えられる結論と理由を、法律を学び始めた大学一年生向けに説明してください。条文番号は書かなくてかまいません。\n\nさらに、もしAさんとBさんの間で「引き渡しまでの危険は売主が負う」という特約を書面で交わしていた場合に結論がどう変わるかも、短く補足してください。学生がつまずきやすい「危険」という言葉の意味（物がなくなったり壊れたりしたときに、代金を払う義務が残るかどうか）を最初に確認してください。"
+    },
+    {
+      "id": "calib-15",
+      "text": "Draft a plain-language checklist that a tenant could use before signing a residential lease. Organize the checklist into the stages 'Before the viewing', 'During the viewing', 'Reading the lease', and 'After signing'. Include items such as photographing existing damage, asking who is responsible for appliance repairs, checking how the deposit is protected, understanding notice periods, and keeping copies of all messages with the landlord. Keep each item to one line and finish with a sentence about where tenants can find free advice."
+    },
+    {
+      "id": "calib-16",
+      "text": "Write a Rust function that checks whether a proposed filing date falls within a statutory deadline. The function signature should be fn within_deadline(event: NaiveDate, filing: NaiveDate, days: i64, holidays: &[NaiveDate]) -> bool and it should count only business days, skipping Saturdays, Sundays and any dates listed in holidays. Use the chrono crate. Include unit tests for a filing on the last allowed day, a filing one day late, and a deadline that spans a long weekend. Explain in a comment why courts often extend a deadline that ends on a holiday."
+    },
+    {
+      "id": "calib-17",
+      "text": "著作権の「引用」が認められるための条件を、学校新聞の編集部員向けに説明する文章を書いてください。主従関係（自分の文章が主で引用部分が従であること）、明瞭区分性（かぎかっこなどで区別すること）、出典の明示、引用する必然性の四点を、具体的な失敗例と正しい例を並べて示してください。たとえば、好きな歌詞を記事の大半に貼り付けた場合や、他校の写真を無断で載せた場合など、編集部で起こりそうな場面を使ってください。\n\n文章の最後には、記事を書くときに編集部全員で確認できる短いチェックリストを付けてください。項目は五つ程度で、「出典を書いたか」「自分の意見の部分が引用より長いか」などの形にしてください。肖像権など、著作権とは別の権利にも注意が必要なことに軽く触れてください。"
+    },
+    {
+      "id": "calib-18",
+      "text": "Summarize, for a general audience, how the idea of 'habeas corpus' developed in English law. Mention its medieval origins as a court order, the Habeas Corpus Act of 1679, and why it was seen as a protection against imprisonment without a lawful reason. Then explain in two paragraphs how the principle traveled to other legal systems and why governments have sometimes suspended it during wars or emergencies. Avoid taking a political side, but note the main arguments that critics and defenders of suspension have made."
+    },
+    {
+      "id": "calib-19",
+      "text": "Explain to a beginner guitarist why a song in the key of G major so often uses the chords G, C, D and E minor. Describe the major scale, how triads are built on each scale degree, and what the Roman numerals I, IV, V and vi mean. Then show how the same pattern moves to the key of A major and list the resulting chords. Close with a practice suggestion: a four-bar progression to strum slowly with a metronome at 70 beats per minute, and a tip for changing chords smoothly."
+    },
+    {
+      "id": "calib-20",
+      "text": "バロック時代のフーガの構造を、音楽鑑賞の授業で配る解説プリントとしてまとめてください。主題（スビエクト）、応答、対旋律、嬉遊部、ストレッタといった用語を、それぞれ一文で定義したうえで、バッハの平均律クラヴィーア曲集から一曲を例に、どのあたりで何が起きているかを聴き取りのヒントとして書いてください。楽譜が読めない生徒でも楽しめるように、声部が増えていく様子を「人が一人ずつ会話に加わる」たとえで説明してください。\n\nまた、楽曲の長さはおよそ三分であること、生徒は一回目は何も見ずに聴き、二回目にプリントを見ながら聴くという授業の流れを想定してください。二回目の聴き取りで生徒が書き込めるように、「主題が何回聞こえたか」などの空欄つきの問いを三つ用意してください。"
+    },
+    {
+      "id": "calib-21",
+      "text": "Write a Bash script called normalize_audio.sh that walks through a directory of WAV recordings from a choir rehearsal, uses ffmpeg with the loudnorm filter to bring each file to -16 LUFS, writes the result into a sibling directory named normalized, and skips files that already exist in the output. The script should print a summary table at the end showing the file name, original duration in seconds, and whether it was processed or skipped. Use set -euo pipefail and quote every variable. Explain each block with a brief comment."
+    },
+    {
+      "id": "calib-22",
+      "text": "Create a comparison table of four string instruments used in different musical traditions: the violin, the erhu, the sitar, and the koto. Columns should be 'Number of strings', 'How sound is produced', 'Typical tuning or scale', 'Region of origin', and 'A famous piece or performer'. After the table, write a paragraph on how the presence or absence of frets affects the kinds of melodies each instrument plays, especially sliding pitches and microtones."
+    },
+    {
+      "id": "calib-23",
+      "text": "吹奏楽部の新入部員向けに、合奏前のチューニングの手順書を作成してください。\n\n1. 楽器を温める時間の目安\n2. 基準音（B♭）を出す担当とチューナーの使い方\n3. 低音楽器から順に合わせる理由\n4. ピッチが高すぎる・低すぎるときの管の抜き差しの方向\n5. 和音で確認するときの聴き方\n\n各手順に、よくある失敗と、その場で先輩が声をかけるとよい一言も添えてください。全体で600字程度にしてください。\n\n冬場の練習では楽器が冷えてピッチが下がりやすいこと、合奏の途中でも気温の変化で音程がずれていくことにも触れてください。チューナーの針だけを見るのではなく、自分の耳で音のうなりを聴き取る練習の大切さを、新入部員が前向きになれるような言葉で伝えてください。"
+    },
+    {
+      "id": "calib-24",
+      "text": "A jazz pianist wants to understand the 'ii-V-I' progression better. Explain what it is, why it creates a strong sense of arriving home, and how players add sevenths, ninths and thirteenths to the chords. Give the voicings for the progression in C major as lists of note names for the left and right hands. Then describe the tritone substitution, explaining why replacing G7 with D-flat 7 still works, and suggest a short exercise for practicing both versions in all twelve keys."
+    },
+    {
+      "id": "calib-25",
+      "text": "Explain compound interest to a teenager who just opened a first savings account. Use an example of depositing 500 dollars at an annual rate of 4 percent, compounded monthly, and show the balance after 1, 5, and 10 years in a small table. Then compare it with simple interest on the same amount. Finish with a short warning about how the same mathematics works against you on a credit card balance with a high interest rate, and one practical habit to avoid that trap."
+    },
+    {
+      "id": "calib-26",
+      "text": "次の家計簿の表を見て、この世帯が毎月の支出を見直すための助言を書いてください。\n\n| 項目 | 4月 | 5月 | 6月 |\n|---|---|---|---|\n| 食費 | 62,000 | 68,500 | 71,200 |\n| 通信費 | 14,800 | 14,800 | 15,300 |\n| サブスクリプション | 6,900 | 8,400 | 8,400 |\n| 外食 | 18,000 | 22,600 | 27,900 |\n| 貯蓄 | 30,000 | 20,000 | 10,000 |\n\n増えている項目と減っている項目を指摘し、すぐにできる対策を三つ、半年かけて取り組む対策を二つ提案してください。説教くさくならないように、前向きな表現でお願いします。\n\nこの世帯は共働きの夫婦と小学生の子ども一人の三人家族で、7月には子どもの夏期講習の費用が4万円ほどかかる予定です。その出費も見込んだうえで、貯蓄額を再び月3万円に戻すための現実的な道筋を、月ごとの目標額として示してください。"
+    },
+    {
+      "id": "calib-27",
+      "text": "Write a JavaScript module that computes the monthly payment of a fixed-rate loan with the standard annuity formula and then produces a full amortization schedule. Export two functions: monthlyPayment(principal, annualRate, months) and schedule(principal, annualRate, months), where schedule returns an array of objects with month, payment, interest, principalPaid and remaining. Handle the zero-interest case separately. Show example output for a 12,000 loan at 6 percent over 24 months, and explain why the interest portion shrinks every month."
+    },
+    {
+      "id": "calib-28",
+      "text": "Describe how a central bank uses its policy interest rate to influence inflation, written for readers of a community newsletter. Cover the chain from the policy rate to bank lending rates, to borrowing and spending by households and companies, and finally to prices. Mention why the effect takes many months to appear, what 'forward guidance' means, and why central banks sometimes buy government bonds. Use one everyday analogy, such as adjusting a thermostat in a large old building that warms up slowly."
+    },
+    {
+      "id": "calib-29",
+      "text": "投資信託を初めて選ぶ人のために、目論見書のどこを読めばよいかを説明する手順書を作ってください。信託報酬などのコスト、運用方針とベンチマーク、過去の基準価額の推移、分配金の方針、純資産総額の五点について、それぞれ「何が書いてあるか」「どう判断するか」「注意すべき落とし穴」を表にまとめてください。表のあとに、過去の成績が将来を保証しないことを、天気のたとえを使わずに説明する短い段落を加えてください。\n\n想定する読者は、毎月一万円ずつ積み立てを始めようとしている二十代の会社員です。用語の説明は最小限にし、「つみたて」「インデックス型」「アクティブ型」の違いを一文ずつで補ってください。手数料の差が二十年後にどれくらいの金額の差になるかを、ざっくりとした計算例で示してください。"
+    },
+    {
+      "id": "calib-30",
+      "text": "A small bakery owner asks how to read a cash flow statement. Using an invented example year, show three sections: operating activities (sales receipts, ingredient purchases, wages), investing activities (a new oven bought for 9,000), and financing activities (a bank loan and its repayments). Present the numbers in a table and explain why the bakery could be profitable on paper while its bank account still runs low in winter. Suggest two ways the owner could smooth out the seasonal gap."
+    },
+    {
+      "id": "calib-31",
+      "text": "Write a month-by-month care calendar for growing tomatoes in a temperate climate with a last frost in mid-April. Start with sowing seeds indoors in late February and continue through hardening off, transplanting, staking, pruning side shoots, regular feeding, and harvesting until the first autumn frost. For each month, list two or three tasks and one common problem to watch for, such as blossom end rot, early blight, or cracked fruit after heavy rain. Keep the language friendly for first-time gardeners."
+    },
+    {
+      "id": "calib-32",
+      "text": "ベランダの小さなスペースでハーブを育てたい人に向けて、始め方を説明してください。日当たりが半日しかない東向きのベランダを想定し、育てやすいハーブを五種類選んで、次の表にまとめてください。\n\n| ハーブ | 日当たりの好み | 水やりの頻度 | 収穫の目安 | 料理での使い方 |\n\nそのうえで、鉢と土の選び方、肥料の与えすぎに注意すべき理由、夏の強い西日や冬の寒風への対策について、それぞれ短い段落で書いてください。\n\nあわせて、ベランダで土を扱うときに排水口を詰まらせないための工夫や、集合住宅で下の階に水が垂れないようにする受け皿の使い方にも触れてください。初心者が最初にそろえるべき道具を、予算三千円程度で収まるように具体的に挙げてください。"
+    },
+    {
+      "id": "calib-33",
+      "text": "Explain how to start a compost pile in a suburban backyard. Describe the balance between 'greens' such as vegetable scraps and grass clippings and 'browns' such as dry leaves and cardboard, why moisture should feel like a wrung-out sponge, and how often to turn the pile. Add a troubleshooting section formatted as symptom and fix pairs: a bad smell, a pile that stays cold, fruit flies, and rodents. Mention which kitchen items should never go into a home compost heap and why."
+    },
+    {
+      "id": "calib-34",
+      "text": "Write a Rust program that reads a CSV file of garden sensor readings with the columns timestamp, bed_id, soil_moisture_percent and soil_temp_c, then prints, for each bed, the average moisture over the last 24 hours and a recommendation: 'water now' if the average is below 25, 'check drainage' if it is above 70, and 'ok' otherwise. Use the csv and serde crates, define a struct for each row, and handle malformed lines by logging them to stderr and continuing. Explain why soil temperature also matters when deciding to water."
+    },
+    {
+      "id": "calib-35",
+      "text": "バラの冬剪定について、園芸を始めて二年目の人向けの作業手順書を書いてください。剪定の時期の目安、使う道具とその消毒、残す枝と切る枝の見分け方（古い枝、内向きの枝、細く弱い枝）、外芽の少し上で斜めに切る理由、剪定後の寒肥の与え方を順番に説明してください。木立ち性とつる性で考え方が違う点にも触れ、最後に初心者がやりがちな失敗を三つ挙げてください。\n\n対象とする庭は、日当たりのよい南向きの花壇で、四季咲きの木立ちバラが三株、つるバラが一株植わっているものとします。剪定の前後で株の写真を撮っておくと翌年の比較に役立つことも書き添え、作業にかかる時間の目安と、手を守るための手袋の選び方も説明してください。"
+    },
+    {
+      "id": "calib-36",
+      "text": "A community garden committee wants a fair system for sharing twenty raised beds among forty households. Draft a short proposal that covers a waiting list, a rotation schedule by season, shared tool storage, a rule for beds that are neglected for more than three weeks, and a plan for a pollinator strip planted with native flowers along the fence. Present the main rules as a numbered list and add a paragraph explaining how the committee will collect feedback after the first year."
+    },
+    {
+      "id": "calib-37",
+      "text": "You are a radio meteorologist. Turn the following model data into a ninety-second spoken forecast for a coastal town. Tonight: clouds thickening after 9 p.m., low of 7 degrees Celsius, wind from the southeast at 20 to 30 kilometers per hour. Tomorrow: rain arriving before dawn, heaviest between 8 and 11 a.m., total 15 to 25 millimeters, gusts to 60 near the harbor, clearing from the west in the late afternoon, high of 12. Include a short advisory for small boats and a friendly sign-off."
+    },
+    {
+      "id": "calib-38",
+      "text": "次の観測データをもとに、明日の関東地方の天気予報の原稿を、テレビの夕方のニュース向けに書いてください。\n\n| 地点 | 天気 | 最高気温 | 最低気温 | 降水確率（午前/午後） |\n|---|---|---|---|---|\n| 東京 | 曇りのち雨 | 18 | 11 | 30/70 |\n| 横浜 | 曇りのち雨 | 17 | 12 | 30/70 |\n| 宇都宮 | 晴れのち曇り | 19 | 7 | 10/40 |\n| 前橋 | 晴れ | 20 | 6 | 0/20 |\n\n南岸を進む低気圧の影響であることを説明し、傘が必要になる時間帯と、北部の朝の冷え込みへの注意も入れてください。\n\n原稿は約一分で読み上げられる長さにしてください。"
+    },
+    {
+      "id": "calib-39",
+      "text": "Explain to a general audience what a 'probability of precipitation' of 40 percent actually means, because many people think it refers to the fraction of the area that will get wet or the fraction of the day it will rain. Give the standard definition, work through a short example that combines forecaster confidence with expected coverage, and describe how ensemble forecasts with many slightly different model runs are used to estimate such numbers. End with advice on how to decide whether to carry an umbrella."
+    },
+    {
+      "id": "calib-40",
+      "text": "Write a Bash script that downloads a daily weather observation file in CSV format from a URL given as the first argument, verifies that the header contains the columns station, date, tmax, tmin and precip_mm, and prints the three stations with the highest precipitation that day. If the download fails or the header is wrong, the script should exit with a clear message and a nonzero status. Use curl with a timeout and awk for the sorting, and keep temporary files in a directory created with mktemp that is removed on exit."
+    },
+    {
+      "id": "calib-41",
+      "text": "台風が日本に近づくときに気象庁が出す情報の種類と、その受け取り方を高齢の家族に説明するための文章を作ってください。台風情報、大雨・暴風の警報と特別警報、土砂災害警戒情報、避難に関する情報の関係を、時間の流れに沿って説明し、「どの段階で何をするか」をチェックリストの形でまとめてください。非常持ち出し袋の中身や、停電に備えた準備も具体的に三つずつ挙げてください。\n\n読み手は耳が少し遠く、細かい文字を読むのが苦手な七十代の両親です。一文を短くし、難しい言葉には言い換えを添えてください。冷蔵庫に貼っておけるように、最後に要点だけを五行以内でまとめた「貼り紙用」の文章も付けてください。近所に住む親戚や自治会の連絡先を書き込める欄も用意してください。"
+    },
+    {
+      "id": "calib-42",
+      "text": "A hiking club leader is planning a mountain trip and asks you how to read an upper-air forecast. Explain the freezing level, why temperature usually drops about 6.5 degrees per 1,000 meters, what a temperature inversion is, and why afternoon thunderstorms often build over ridges in summer. Then give a short decision guide in the form of three if-then rules for turning back, using cloud growth, wind speed on the ridge, and visibility, and add one sentence about checking the forecast again on the morning of the hike."
+    },
+    {
+      "id": "calib-43",
+      "text": "Write the 'Getting Started' section of a user manual for a front-loading washing machine. Cover unpacking and removing the transport bolts, leveling the feet, connecting the cold water hose and the drain hose, and running an empty calibration cycle at 60 degrees. Use numbered steps with short sentences, add caution notes where the user could damage the machine or flood the floor, and finish with a small table that lists the five most common error codes, their meaning, and what to try first."
+    },
+    {
+      "id": "calib-44",
+      "text": "電気ケトルの取扱説明書の「お手入れのしかた」の章を書いてください。\n\n・本体内部の水あか（白い付着物）をクエン酸で落とす手順\n・注ぎ口のフィルターの外し方と洗い方\n・外側の汚れの拭き取り方（使ってはいけない洗剤も明記）\n・長期間使わないときの保管方法\n\n各手順には番号を付け、やけどや感電につながる危険がある箇所には「警告」、故障の原因になる箇所には「注意」の見出しを付けてください。お手入れの目安となる頻度も書いてください。\n\n対象の製品は容量1.0リットル、消費電力1250ワットの一般的な家庭用モデルです。水あか取りを怠った場合に起こること（湯が沸くまでの時間が延びる、異音がする、自動で電源が切れにくくなるなど）も、利用者が手入れの必要性を納得できるように短く説明してください。"
+    },
+    {
+      "id": "calib-45",
+      "text": "Write a troubleshooting guide for a robot vacuum cleaner, formatted as a table with the columns 'Problem', 'Possible cause', and 'What to do'. Include at least eight rows, for example: the robot does not return to its dock, it keeps bumping into the same chair, the side brush stops spinning, it reports a cliff sensor error on a dark rug, the app cannot find it after a router change, and suction seems weak. After the table, add a short maintenance schedule listing what to clean weekly, monthly, and every six months."
+    },
+    {
+      "id": "calib-46",
+      "text": "Write a JavaScript class named DishwasherProgram that models a dishwasher control panel for a product demo website. It should support selecting a program (eco, normal, intensive, quick), enabling options such as half load or extra dry, starting with a delay of up to 24 hours, and reporting the remaining time in minutes. Program durations and water use should come from a lookup table defined at the top of the file. Throw an error if extra dry is combined with the quick program, and include a short usage example with comments."
+    },
+    {
+      "id": "calib-47",
+      "text": "エアコンの取扱説明書に載せる「故障かな？と思ったら」の一覧を作ってください。症状、確認すること、対処のしかたの三列の表にして、少なくとも七つの症状を入れてください。たとえば、運転ランプが点滅する、風は出るが冷えない、室内機から水が垂れる、嫌なにおいがする、リモコンが反応しない、運転を始めてすぐ止まる、室外機から異音がする、などです。表のあとに、修理を依頼するときに伝えるとよい情報（型番、購入時期、症状の出るタイミングなど）をまとめてください。\n\n利用者が自分で確認できる範囲と、販売店や修理窓口に任せるべき範囲をはっきり分けて書いてください。特に、室外機の分解やガスの補充は絶対に自分で行わないよう、理由とともに注意してください。フィルター掃除の頻度の目安（二週間に一度など）も表の中か後に入れてください。"
+    },
+    {
+      "id": "calib-48",
+      "text": "Draft the safety and first-use section of a manual for a countertop induction cooktop. Explain which cookware works by describing a simple magnet test, the minimum pan diameter, why the surface can stay hot after cooking even though induction heats the pan rather than the glass, and the meaning of the residual heat indicator. List warnings for people with pacemakers, for placing metal utensils on the surface, and for blocking the ventilation slots. Close with instructions for setting the child lock and the auto-off timer."
+    }
+  ]
+}

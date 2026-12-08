@@ -1,0 +1,7 @@
+Q_hidden k=64 max(lhs/rhs)=0.1894 (must be <=1)
+Q_hidden k=256 max(lhs/rhs)=0.1902 (must be <=1)
+Q_weight k=64 max(lhs/rhs)=0.3221 (must be <=1)
+Q_weight k=256 max(lhs/rhs)=0.3493 (must be <=1)
+Q_rand k=64 max(lhs/rhs)=0.2686 (must be <=1)
+Q_rand k=256 max(lhs/rhs)=0.2868 (must be <=1)
+BOUND OK
