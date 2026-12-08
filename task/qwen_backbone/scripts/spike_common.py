@@ -1,6 +1,6 @@
 """spike 用の共通ヘルパ（読込・固定入力・eager 参照）。
 
-initial.py / evaluate.py は変更しない。initial.py は import 時に HF の認証なし取得と
+initial.py は import 時に HF の認証なし取得と
 キャッシュ位置を設定するので、torch / transformers より先に load_initial() で読み込む。
 """
 import importlib.util
@@ -57,8 +57,7 @@ def reference_tokens(model, input_ids, steps):
     import torch
 
     with torch.inference_mode():
-        out = initial.decode_greedy(model, input_ids, steps, eos_token_id=None, return_logits=False)
-    return out.clone()
+        return initial._decode(model, None, input_ids, steps, eos_token_id=None, return_logits=False)
 
 
 def median(xs):
