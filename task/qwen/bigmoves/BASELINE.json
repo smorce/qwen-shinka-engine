@@ -1,0 +1,40 @@
+{
+  "model_id": "Qwen/Qwen3.5-0.8B",
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "runs": [
+    {
+      "run": 1,
+      "correct": true,
+      "decode_tok_s": 41.41209733712748,
+      "vram_peak_mib": 1504.90966796875,
+      "token_match_rate": 1.0,
+      "ppl_ratio": 1.0,
+      "results_dir": "task/qwen/bigmoves/logs/T1/run1"
+    },
+    {
+      "run": 2,
+      "correct": true,
+      "decode_tok_s": 39.798793895237296,
+      "vram_peak_mib": 1504.90966796875,
+      "token_match_rate": 1.0,
+      "ppl_ratio": 1.0,
+      "results_dir": "task/qwen/bigmoves/logs/T1/run2"
+    },
+    {
+      "run": 3,
+      "correct": true,
+      "decode_tok_s": 41.0492520097647,
+      "vram_peak_mib": 1504.90966796875,
+      "token_match_rate": 1.0,
+      "ppl_ratio": 1.0,
+      "results_dir": "task/qwen/bigmoves/logs/T1/run3"
+    }
+  ],
+  "median_tok_per_sec": 41.0492520097647,
+  "vram_peak_mib": 1504.90966796875,
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.7.1+cu118",
+  "transformers": "5.9.0",
+  "command": "$PY task/qwen/evaluate.py --program_path task/qwen/initial.py --results_dir task/qwen/bigmoves/logs/T1/run{1,2,3}  (PY=/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python; run sequentially from worktree root via logs/T1/run_one.sh, output tee'd to runN/run.log)",
+  "measured_at": "2026-12-08T15:16:40+09:00"
+}

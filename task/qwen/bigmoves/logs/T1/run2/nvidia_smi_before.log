@@ -1,0 +1,27 @@
+== nvidia-smi before 2026-12-08T15:14:46+09:00
+Tue Dec  8 15:14:46 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+|  0%   40C    P3    42W / 450W |   2358MiB / 24564MiB |      1%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|    0   N/A  N/A       643      G   /Xwayland                       N/A      |
++-----------------------------------------------------------------------------+
+-- other python/GPU processes:
+   4088 11-00:01:54 /usr/local/searxng/.venv/bin/python3 -c from multiprocessing.resource_tracker import main;main(7)
+1360071    06:08:03 /home/smorce/Memorium/services/avatar-ui/server/.venv/bin/python3 main.py
+1360394    06:07:57 /home/smorce/Memorium/services/avatar-ui/server/.venv/bin/python3 -c from multiprocessing.resource_tracker import main;main(4)
+1360395    06:07:57 /home/smorce/Memorium/services/avatar-ui/server/.venv/bin/python3 -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=7) --multiprocessing-fork
+1671251       02:07 /home/smorce/.npm-global/bin/claude -p あなたはスウォームのワーカー dev-1 です。プロジェクトの AGENTS.md があれば最初に読んで従ってください。  ## あなたのタスク（T1） 題名: T1 Phase0 ベースライン計測と共有venv整備 
