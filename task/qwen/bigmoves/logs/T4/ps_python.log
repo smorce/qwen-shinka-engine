@@ -1,0 +1,5 @@
+   4088 11-00:28:33 /usr/local/searxng/.venv/bin/python3 -c from multiprocessing.resource_tracker import main;main(7)
+1360071    06:34:42 /home/smorce/Memorium/services/avatar-ui/server/.venv/bin/python3 main.py
+1360394    06:34:36 /home/smorce/Memorium/services/avatar-ui/server/.venv/bin/python3 -c from multiprocessing.resource_tracker import main;main(4)
+1360395    06:34:36 /home/smorce/Memorium/services/avatar-ui/server/.venv/bin/python3 -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=7) --multiprocessing-fork
+1693707       05:17 /home/smorce/.npm-global/bin/claude -p あなたはスウォームのワーカー dev-1 です。プロジェクトの AGENTS.md があれば最初に読んで従ってください

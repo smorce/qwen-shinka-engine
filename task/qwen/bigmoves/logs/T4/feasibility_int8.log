@@ -1,0 +1,4 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+INT8: slack med 0.950  survivor rate p50/p95/max [4e-06, 2.8e-05, 6.4e-05]  violations 0
+INT4: slack med 13.473  survivor rate p50/p95/max [0.857639, 0.999896, 0.999984]  violations 0

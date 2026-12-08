@@ -1,0 +1,132 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 5341.30it/s]
+GPU process snapshot (benchmark PID 1696588): /usr/lib/wsl/lib/nvidia-smi
+Tue Dec  8 15:40:17 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+| 30%   50C    P2   240W / 450W |   7451MiB / 24564MiB |     86%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|    0   N/A  N/A       643      G   /Xwayland                       N/A      |
+|    0   N/A  N/A   1696588      C   /python3.12                     N/A      |
++-----------------------------------------------------------------------------+
+WSL GPU device clients: 1696588
+GPU process snapshot (benchmark PID 1696588): /usr/lib/wsl/lib/nvidia-smi
+Tue Dec  8 15:40:23 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+| 30%   52C    P2   250W / 450W |   7447MiB / 24564MiB |     81%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|    0   N/A  N/A       643      G   /Xwayland                       N/A      |
+|    0   N/A  N/A   1696588      C   /python3.12                     N/A      |
++-----------------------------------------------------------------------------+
+WSL GPU device clients: 1696588
+{
+  "schema_version": 1,
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "vocab_size": 248320,
+  "hidden_size": 1024,
+  "hidden_cache": {
+    "path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/artifacts/bench_hidden/2fc06364715b967f1860aea9cf38778875588b17/verify_hidden.pt",
+    "sha256": "97e481560e6d0f0db469357f54624dcc4ff84b929094d7f3b0a5c3f3fce1c1c5",
+    "steps": 10000
+  },
+  "head": "screening",
+  "timing_basis": "Q_hidden",
+  "bases": {
+    "Q_hidden": {
+      "bound_violations": 0,
+      "token_id_mismatches": 0,
+      "top1_logit_bf16_mismatches": 0,
+      "stage1_survivor_rate": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      },
+      "full_eval_rate": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      }
+    },
+    "Q_weight": {
+      "bound_violations": 0,
+      "token_id_mismatches": 0,
+      "top1_logit_bf16_mismatches": 0,
+      "stage1_survivor_rate": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      },
+      "full_eval_rate": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      }
+    },
+    "Q_rand": {
+      "bound_violations": 0,
+      "token_id_mismatches": 0,
+      "top1_logit_bf16_mismatches": 0,
+      "stage1_survivor_rate": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      },
+      "full_eval_rate": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      }
+    }
+  },
+  "timing": {
+    "warmup": 100,
+    "iters": 2000,
+    "block": 50,
+    "reference_ms": {
+      "p50": 0.5478399991989136,
+      "p95": 0.9482240080833435
+    },
+    "head_ms": {
+      "p50": 2.5241599082946777,
+      "p95": 3.4110463857650757
+    },
+    "ratio_p50": 4.607476474857011
+  },
+  "vram": {
+    "max_memory_allocated_mib": 3018.83837890625
+  },
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.7.1+cu118",
+  "triton": "3.3.1",
+  "command": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python task/qwen/scripts/bench_lm_head.py run --head screening --basis all --timing-basis Q_hidden --out task/qwen/bigmoves/bench_screening_torch.json",
+  "wall_s": 103.88847372599412
+}
+exit=0

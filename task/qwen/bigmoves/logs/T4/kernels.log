@@ -1,0 +1,7 @@
+WARNING:2026-12-08 15:50:14 1706186:1706186 init.cpp:107] function cbapi->getCuptiStatus() failed with error CUPTI_ERROR_NOT_INITIALIZED (15)
+WARNING:2026-12-08 15:50:14 1706186:1706186 init.cpp:108] CUPTI initialization failed - CUDA profiler activities will be missing
+INFO:2026-12-08 15:50:14 1706186:1706186 init.cpp:110] If you see CUPTI_ERROR_INSUFFICIENT_PRIVILEGES, refer to https://developer.nvidia.com/nvidia-development-tools-solutions-err-nvgpuctrperm-cupti
+248320 []
+64 []
+1 []
+16 []

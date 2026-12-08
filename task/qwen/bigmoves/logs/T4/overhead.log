@@ -1,0 +1,7 @@
+coarse   host    17.6 us/call   stream   291.4 us/call
+compact  host    15.4 us/call   stream    14.7 us/call
+gather   host    14.9 us/call   stream    13.9 us/call
+lt       host    10.0 us/call   stream     9.8 us/call
+select   host    13.2 us/call   stream    17.6 us/call
+item     host    19.2 us/call   stream    19.3 us/call
+call     host   428.6 us/call   stream   424.4 us/call

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "vocab_size": 248320,
+  "hidden_size": 1024,
+  "hidden_cache": {
+    "path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/artifacts/bench_hidden/2fc06364715b967f1860aea9cf38778875588b17/verify_hidden.pt",
+    "sha256": "97e481560e6d0f0db469357f54624dcc4ff84b929094d7f3b0a5c3f3fce1c1c5",
+    "steps": 10000
+  },
+  "head": "screening",
+  "timing_basis": "Q_hidden",
+  "bases": {
+    "Q_hidden": {
+      "bound_violations": 0,
+      "token_id_mismatches": 0,
+      "top1_logit_bf16_mismatches": 0,
+      "stage1_survivor_rate": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      },
+      "full_eval_rate": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      }
+    },
+    "Q_weight": {
+      "bound_violations": 0,
+      "token_id_mismatches": 0,
+      "top1_logit_bf16_mismatches": 0,
+      "stage1_survivor_rate": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      },
+      "full_eval_rate": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      }
+    },
+    "Q_rand": {
+      "bound_violations": 0,
+      "token_id_mismatches": 0,
+      "top1_logit_bf16_mismatches": 0,
+      "stage1_survivor_rate": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      },
+      "full_eval_rate": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      }
+    }
+  },
+  "timing": {
+    "warmup": 100,
+    "iters": 2000,
+    "block": 50,
+    "reference_ms": {
+      "p50": 0.5478399991989136,
+      "p95": 0.9482240080833435
+    },
+    "head_ms": {
+      "p50": 2.5241599082946777,
+      "p95": 3.4110463857650757
+    },
+    "ratio_p50": 4.607476474857011
+  },
+  "vram": {
+    "max_memory_allocated_mib": 3018.83837890625
+  },
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.7.1+cu118",
+  "triton": "3.3.1",
+  "command": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python task/qwen/scripts/bench_lm_head.py run --head screening --basis all --timing-basis Q_hidden --out task/qwen/bigmoves/bench_screening_torch.json",
+  "wall_s": 103.88847372599412
+}
