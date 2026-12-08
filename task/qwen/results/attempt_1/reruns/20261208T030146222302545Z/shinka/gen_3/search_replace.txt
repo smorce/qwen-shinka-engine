@@ -1,0 +1,15 @@
+<NAME>
+precompute_argmax_unsqueeze
+</NAME>
+<DESCRIPTION>
+Fuse the argmax and unsqueeze into fewer kernel launches by computing next_ids directly as 2D (batch, 1) to avoid the separate unsqueeze at the end. Also skip the redundant slice `[:, -1, :]` since logits_to_keep=1 already returns shape (batch, 1, vocab) — we can argmax on dim=-1 and squeeze, or just reshape. Minor but reduces Python overhead per step.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        logits = outputs.logits[:, -1, :]
+        next_ids = logits.argmax(dim=-1)
+=======
+        logits = outputs.logits.squeeze(1)
+        next_ids = logits.argmax(dim=-1)
+>>>>>>> REPLACE
+</DIFF>

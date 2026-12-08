@@ -1,0 +1,13 @@
+<NAME>
+inplace_eos_mask
+</NAME>
+<DESCRIPTION>
+argmax が生成したトークン ID をその場で EOS に置き換え、EOS 指定時の各ステップでマスク結果用のテンソル割り当てを省く。マスクと終了判定の順序を維持するため、生成トークン、ロジット、KV キャッシュ、出力形状、EOS の挙動は変わらない。SEARCH の行は提示された編集対象ブロック内に一度だけ現れる。速度向上は未計測。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+=======
+            next_ids.masked_fill_(finished, eos_token_id)
+>>>>>>> REPLACE
+</DIFF>

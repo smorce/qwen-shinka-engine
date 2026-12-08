@@ -1,0 +1,26 @@
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 320/320 [00:00<00:00, 5248.62it/s]
+/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/torch/_inductor/compile_fx.py:236: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+skipping cudagraphs due to mutated inputs (36 instances). Found from : 
+   File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 903, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1682, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1032, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 252, in wrapper
+    outputs = func(self, *args, **kwargs)
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1219, in forward
+    hidden_states = decoder_layer(
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/transformers/modeling_layers.py", line 93, in __call__
+    return super().__call__(*args, **kwargs)
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 785, in forward
+    hidden_states = self.linear_attn(
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 471, in forward
+    mixed_qkv = self.causal_conv1d_update(
+  File "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 233, in torch_causal_conv1d_update
+    conv_state.copy_(hidden_states_new[:, :, -state_len:])
+

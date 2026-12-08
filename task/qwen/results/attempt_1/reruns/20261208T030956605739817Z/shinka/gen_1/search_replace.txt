@@ -1,0 +1,13 @@
+<NAME>
+squeeze_step_logits
+</NAME>
+<DESCRIPTION>
+`logits_to_keep=1` で長さが 1 になる系列次元を `squeeze(1)` で除きます。各デコードステップで複数のインデックス操作を単一のビュー操作にまとめ、CPU 側のディスパッチ負荷を減らします。ロジットの値と形状、トークン選択、KV キャッシュ、EOS の処理は維持されます。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        logits = outputs.logits[:, -1, :]
+=======
+        logits = outputs.logits.squeeze(1)
+>>>>>>> REPLACE
+</DIFF>

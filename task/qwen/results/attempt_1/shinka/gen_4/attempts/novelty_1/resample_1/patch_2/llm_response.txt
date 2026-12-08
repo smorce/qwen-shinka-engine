@@ -1,0 +1,35 @@
+<NAME>
+batch_token_writes
+</NAME>
+<DESCRIPTION>
+`torch.long` の出力では、EOS 処理済みのトークンをリストに保持し、ループ終了後に `torch.stack` で出力バッファへまとめて書き込みます。各ステップのトークンコピーを省きながら、モデルに渡すトークン、ロジット、KV キャッシュ、出力形状と dtype を維持します。前回の SEARCH に欠けていた空行を補い、両ブロックが編集可能範囲内でそれぞれ一度だけ一致することと、適用後の Python 構文を確認しました。CUDA での速度は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+    for step in range(max_new_tokens):
+        outputs = model(
+=======
+    defer_token_writes = generated_ids.dtype == torch.long
+    token_steps = []
+    for step in range(max_new_tokens):
+        outputs = model(
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        generated_ids[:, step] = next_ids
+        if step_logits is not None:
+            step_logits[:, step, :] = logits
+        current_ids = next_ids[:, None]
+    if return_logits:
+=======
+        if defer_token_writes:
+            token_steps.append(next_ids)
+        else:
+            generated_ids[:, step] = next_ids
+        if step_logits is not None:
+            step_logits[:, step, :] = logits
+        current_ids = next_ids[:, None]
+    if token_steps:
+        torch.stack(token_steps, dim=1, out=generated_ids)
+    if return_logits:
+>>>>>>> REPLACE
+</DIFF>

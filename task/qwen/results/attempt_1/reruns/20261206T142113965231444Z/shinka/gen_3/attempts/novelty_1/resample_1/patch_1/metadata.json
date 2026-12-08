@@ -1,0 +1,15 @@
+{
+  "generation": 3,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "compile_model_forward",
+  "patch_description": "Use torch.compile on the model to fuse operations and reduce kernel launch overhead during the decode loop. This is the single highest-impact optimization for autoregressive decoding without CUDA graphs.",
+  "error_msg": null,
+  "timestamp": "2026-12-06T23:26:58.984845",
+  "llm_cost": 0.10639,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/attempt_1/reruns/20261206T142113965231444Z/shinka/gen_3/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

@@ -1,0 +1,128 @@
+{
+  "shinka_exit": 0,
+  "programs": [
+    {
+      "id": "5c2d3b58-0a1c-4f06-b224-27e765462118",
+      "generation": 0,
+      "model": null,
+      "correct": true,
+      "combined_score": 39.491250734927796
+    },
+    {
+      "id": "8c73cbe2-3b0a-4e47-b9b6-ce9bc776f6a3",
+      "generation": 1,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": true,
+      "combined_score": 40.15517729823488,
+      "novelty_review": {
+        "parent_generation": 0,
+        "cosine": 0.9994675911110827,
+        "reason": "keep",
+        "candidate": false
+      }
+    },
+    {
+      "id": "71baf30d-d632-4354-91fc-c7200f10d9de",
+      "generation": 3,
+      "model": "headless/claude",
+      "correct": true,
+      "combined_score": 40.441031718606226,
+      "novelty_review": {
+        "parent_generation": 1,
+        "cosine": 0.9997235972501823,
+        "reason": "keep",
+        "candidate": false
+      }
+    },
+    {
+      "id": "2b30176d-dbac-4d6c-ad5e-2428dab288ba",
+      "generation": 4,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": true,
+      "combined_score": 40.42789506293364,
+      "novelty_review": {
+        "parent_generation": 3,
+        "cosine": 0.9991970984808723,
+        "reason": "keep",
+        "candidate": false
+      }
+    }
+  ],
+  "failed_proposals": [
+    {
+      "generation": 2,
+      "model": "headless/antigravity",
+      "correct": null,
+      "combined_score": null,
+      "reason": "LLM response content was None.",
+      "quota_messages": []
+    }
+  ],
+  "correct_mutations": {
+    "headless/codex@gpt-6.2-sol": 2,
+    "headless/claude": 1,
+    "headless/antigravity": 0
+  },
+  "novelty_threshold": 0.788,
+  "codex_turn_context_models": {
+    "01a2539b-d6fb-7630-97b5-2bea0c9f6029": [
+      "gpt-6.2-sol"
+    ],
+    "01a2539f-82d9-7492-a454-4155e25b5b19": [
+      "gpt-6.2-sol"
+    ]
+  },
+  "codex_rate_limits": [
+    {
+      "thread_id": "01a2539b-d6fb-7630-97b5-2bea0c9f6029",
+      "plan": "plus",
+      "credits": {
+        "has_credits": false,
+        "unlimited": false,
+        "balance": "0E-10"
+      }
+    },
+    {
+      "thread_id": "01a2539f-82d9-7492-a454-4155e25b5b19",
+      "plan": "plus",
+      "credits": {
+        "has_credits": false,
+        "unlimited": false,
+        "balance": "0E-10"
+      }
+    }
+  ],
+  "claude_api_key_sources": [
+    "none"
+  ],
+  "claude_rate_limits": [
+    {
+      "status": "allowed_warning",
+      "resetsAt": 1796749200,
+      "rateLimitType": "seven_day",
+      "utilization": 0.87,
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "surpassedThreshold": 0.75,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.09,
+          "resetsAt": 1796713200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.87,
+          "resetsAt": 1796749200,
+          "status": "allowed_warning",
+          "surpassedThreshold": 0.75
+        }
+      },
+      "overageEnabled": false
+    }
+  ],
+  "failures": [
+    "Expected evaluated programs for all generations 0 through 4.",
+    "No correct mutation for headless/antigravity."
+  ]
+}

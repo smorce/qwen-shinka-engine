@@ -1,0 +1,15 @@
+{
+  "generation": 1,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "inplace_eos_mask",
+  "patch_description": "`argmax` \u304c\u751f\u6210\u3057\u305f\u30c8\u30fc\u30af\u30f3 ID \u306b EOS \u30de\u30b9\u30af\u3092\u30a4\u30f3\u30d7\u30ec\u30fc\u30b9\u3067\u9069\u7528\u3057\u3001EOS \u6307\u5b9a\u6642\u306e\u5404\u30b9\u30c6\u30c3\u30d7\u3067\u30de\u30b9\u30af\u7d50\u679c\u7528\u306e\u30c6\u30f3\u30bd\u30eb\u5272\u308a\u5f53\u3066\u3092\u7701\u304d\u307e\u3059\u3002\u751f\u6210\u30c8\u30fc\u30af\u30f3\u3001\u30ed\u30b8\u30c3\u30c8\u3001KV \u30ad\u30e3\u30c3\u30b7\u30e5\u3001\u51fa\u529b\u5f62\u72b6\u3001EOS \u306e\u57cb\u3081\u65b9\u306f\u5f93\u6765\u3069\u304a\u308a\u3067\u3059\u3002SEARCH \u306e\u884c\u306f\u63d0\u793a\u3055\u308c\u305f EVOLVE \u30d6\u30ed\u30c3\u30af\u5185\u306b\u4e00\u5ea6\u3060\u3051\u73fe\u308c\u307e\u3059\u3002\u901f\u5ea6\u306f\u672a\u8a08\u6e2c\u3067\u3059\u3002",
+  "error_msg": null,
+  "timestamp": "2026-12-08T12:04:24.772005",
+  "llm_cost": 0.041192,
+  "llm_model": "headless/codex@gpt-6.2-sol",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/attempt_1/reruns/20261208T030146222302545Z/shinka/gen_1/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

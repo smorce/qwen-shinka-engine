@@ -1,0 +1,14 @@
+<NAME>
+argmax_into_output
+</NAME>
+<DESCRIPTION>
+argmax の結果を事前確保済みの生成トークンバッファへ直接書き込み、各ステップのトークン用テンソル割り当てを省きます。後続の代入は同じ領域への自己コピーになります。argmax の選択規則、EOS 処理、ロジット、KV キャッシュ、出力形状は維持されます。SEARCH は提示された現行の EVOLVE ブロック内で一度だけ一致します。CUDA での速度向上は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        next_ids = logits.argmax(dim=-1)
+=======
+        next_ids = generated_ids[:, step]
+        torch.argmax(logits, dim=-1, out=next_ids)
+>>>>>>> REPLACE
+</DIFF>

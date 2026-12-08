@@ -1,0 +1,15 @@
+{
+  "generation": 3,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 2,
+  "success": false,
+  "num_applied": 0,
+  "patch_name": "cuda_graph_decode",
+  "patch_description": "Use CUDA graphs to capture and replay the single-token decode step. After prefill, we do one warmup decode, then capture a CUDA graph for the forward+argmax, and replay it for all remaining steps. This eliminates per-step CPU kernel launch overhead which dominates for small models. Also use in-place argmax and masked_fill_ to reduce allocations.",
+  "error_msg": "SEARCH text not found in editable regions\n\nLooking for 26-line block starting with: 'current_ids = input_ids'\n\nFull search pattern:\n```\ncurrent_ids = input_ids\n    past_key_values = None\n    finished = None\n    if eos_token_id is not None:\n        finished = torch.zeros(batch_size, dtype=torch.bool, device=input_ids.device)\n    for step in range(max_new_tokens):\n        outputs = model(\n            input_ids=current_ids,\n            past_key_values=past_key_values,\n            use_cache=True,\n            logits_to_keep=1,\n        )\n        past_key_values = outputs.past_key_values\n        logits = outputs.logits[:, -1, :]\n        next_ids = logits.argmax(dim=-1)\n        if finished is not None:\n            # \u7d42\u4e86\u6e08\u307f\u306e\u7cfb\u5217\u3092 EOS \u3067\u57cb\u3081\u3001\u56fa\u5b9a\u9577\u306e\u51fa\u529b\u3092\u4fdd\u3064\u3002\n            next_ids = next_ids.masked_fill(finished, eos_token_id)\n            finished = next_ids == eos_token_id\n        generated_ids[:, step] = next_ids\n        if step_logits is not None:\n            step_logits[:, step, :] = logits\n        current_ids = next_ids[:, None]\n    if return_logits:\n        return generated_ids, step_logits\n    return generated_ids\n```\n\nFound similar code block at line 49 (\u2713 editable):\n\nDifferences between search pattern and actual code:\n```diff\n-  current_ids = input_ids\n+          )\n+  \n+      current_ids = input_ids\n-      if return_logits:\n-          return generated_ids, step_logits\n-      return generated_ids\n+  \n```\n\nEditable regions where you can make changes:\n  Region 1 (lines 38-78):\n    @torch.inference_mode()\n    def decode_greedy(model, input_ids, max_new_tokens, eos_token_id=None, return_logits=False):\n        batch_size = input_ids.shape[0]\n    ... (33 more lines)\n        if return_logits:\n            return generated_ids, step_logits\n        return generated_ids\n\nQuick fixes:\n\u2022 Check indentation - search text must match exactly including spaces/tabs\n\u2022 Look for typos in the search text\n\u2022 Try searching for just the first line instead of the full block",
+  "timestamp": "2026-12-04T16:20:28.822335",
+  "llm_cost": 0.2014625,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/attempt_1/shinka/gen_3/attempts/novelty_1/resample_1/patch_2/headless_prompt.md"
+}

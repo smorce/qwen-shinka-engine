@@ -1,0 +1,30 @@
+[
+  {
+    "thread_id": "01a23fe6-7ab2-7661-b526-bf1f53329423",
+    "source": "sessions/2026/12/04/rollout-2026-12-04T16-13-19-01a23fe6-7ab2-7661-b526-bf1f53329423.jsonl",
+    "timestamp": "2026-12-04T07:13:24.554Z",
+    "type": "turn_context",
+    "model": "gpt-6.2-sol"
+  },
+  {
+    "thread_id": "01a23fed-e1c4-73e0-85f6-842bd707b76b",
+    "source": "sessions/2026/12/04/rollout-2026-12-04T16-21-24-01a23fed-e1c4-73e0-85f6-842bd707b76b.jsonl",
+    "timestamp": "2026-12-04T07:21:30.490Z",
+    "type": "turn_context",
+    "model": "gpt-6.2-sol"
+  },
+  {
+    "thread_id": "01a23fee-3972-7452-a654-0799d517e79c",
+    "source": "sessions/2026/12/04/rollout-2026-12-04T16-21-46-01a23fee-3972-7452-a654-0799d517e79c.jsonl",
+    "timestamp": "2026-12-04T07:21:50.710Z",
+    "type": "turn_context",
+    "model": "gpt-6.2-sol"
+  },
+  {
+    "thread_id": "01a23fee-e2e3-7452-88dd-ce8a74c10316",
+    "source": "sessions/2026/12/04/rollout-2026-12-04T16-22-29-01a23fee-e2e3-7452-88dd-ce8a74c10316.jsonl",
+    "timestamp": "2026-12-04T07:22:34.083Z",
+    "type": "turn_context",
+    "model": "gpt-6.2-sol"
+  }
+]

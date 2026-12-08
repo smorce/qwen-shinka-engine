@@ -1,0 +1,46 @@
+{
+  "active_proposals_at_start": 1,
+  "api_costs": 0.0,
+  "archive_inspiration_ids": [
+    "317dd520-4a7d-4823-8b45-b99c2bdd8041"
+  ],
+  "artifacts": {
+    "attempt_dir": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/attempt_1/reruns/20261206T142113965231444Z/shinka/gen_2/attempts/novelty_1/resample_2/patch_2",
+    "attempt_metadata_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/attempt_1/reruns/20261206T142113965231444Z/shinka/gen_2/attempts/novelty_1/resample_2/patch_2/metadata.json",
+    "generated_code_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/attempt_1/reruns/20261206T142113965231444Z/shinka/gen_2/main.py",
+    "generation_dir": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/attempt_1/reruns/20261206T142113965231444Z/shinka/gen_2",
+    "results_dir": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/attempt_1/reruns/20261206T142113965231444Z/shinka/gen_2/results"
+  },
+  "attempts": {
+    "novelty_attempt": 1,
+    "patch_attempt": 2,
+    "resample_attempt": 2
+  },
+  "code_embedding_available": false,
+  "downstream_eval_submitted": false,
+  "embed_cost": 0.0,
+  "endpoint_error": null,
+  "error_attempt": "Max attempts reached without successful patch",
+  "failure_class": "llm_output_invalid",
+  "failure_json_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/attempt_1/reruns/20261206T142113965231444Z/shinka/gen_2/failure.json",
+  "failure_reason": "LLM response content was None.",
+  "failure_stage": "proposal",
+  "generated_code_available": false,
+  "generation": 2,
+  "language": "python",
+  "last_error_msg": "LLM response content was None.",
+  "max_similarity": null,
+  "node_kind": "failed_proposal",
+  "novelty_checks_performed": 0,
+  "novelty_cost": 0.0,
+  "novelty_explanation": "",
+  "parent_id": "17bddbeb-87d0-4705-82c9-4333633e02d8",
+  "patch_description": null,
+  "patch_name": null,
+  "patch_type": "diff",
+  "proposal_started_at": 1796567037.1665623,
+  "sampling_worker_id": null,
+  "system_prompt_id": null,
+  "timestamp": "2026-12-06T23:26:50.168128",
+  "top_k_inspiration_ids": []
+}

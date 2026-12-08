@@ -1,0 +1,13 @@
+<NAME>
+squeeze_single_token_logits
+</NAME>
+<DESCRIPTION>
+`logits_to_keep=1` が返す `[batch, 1, vocab]` のテンソルに `squeeze(1)` を適用し、各ステップのスライスとインデックス選択を単一のビュー操作に置き換えます。ロジットの値、BF16 の型、`[batch, vocab]` の形状を保ったまま、CPU 側のインデックス処理を減らします。KV キャッシュ、トークン選択、EOS 処理は従来どおりです。SEARCH 行は提示された現在のプログラムの編集対象ブロック内に１回だけ出現します。速度向上は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        logits = outputs.logits[:, -1, :]
+=======
+        logits = outputs.logits.squeeze(1)
+>>>>>>> REPLACE
+</DIFF>

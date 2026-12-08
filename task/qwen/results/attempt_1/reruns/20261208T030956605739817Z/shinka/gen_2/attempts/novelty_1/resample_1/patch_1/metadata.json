@@ -1,0 +1,17 @@
+{
+  "generation": 2,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "inplace_eos_mask_and_finished_check",
+  "patch_description": "Avoid per-step CUDA tensor allocations during EOS tracking in `decode_greedy`. Because `next_ids` is freshly created by `logits.argmax(dim=-1)` on every iteration and `finished` is a preallocated boolean tensor of shape `(batch_size,)`, replacing out-of-place `masked_fill` and `==` with `next_ids.masked_fill_(finished, eos_token_id)` and `torch.eq(next_ids, eos_token_id, out=finished)` eliminates two temporary CUDA tensor allocations and out-of-place copies per decode step while preserving exact token outputs, logits, shapes, and EOS behavior.",
+  "error_msg": null,
+  "timestamp": "2026-12-08T12:13:22.020399",
+  "llm_cost": 0.0,
+  "llm_model": "headless/antigravity",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/attempt_1/reruns/20261208T030956605739817Z/shinka/gen_2/attempts/novelty_1/resample_1/patch_1/headless_prompt.md",
+  "headless_route": "acp",
+  "headless_acp_exit_code": 0
+}

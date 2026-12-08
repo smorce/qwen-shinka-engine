@@ -1,0 +1,131 @@
+<NAME>
+cuda_graph_decode_steps
+</NAME>
+<DESCRIPTION>
+Use CUDA graphs to capture and replay the decode step (single-token forward pass). After the prefill, the first decode step is used to capture a CUDA graph, then subsequent steps replay it, eliminating CPU-side kernel launch overhead. This is the single most impactful optimization for small-model decode-bound workloads where kernel launch latency dominates.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+@torch.inference_mode()
+def decode_greedy(model, input_ids, max_new_tokens, eos_token_id=None, return_logits=False):
+    batch_size = input_ids.shape[0]
+    generated_ids = input_ids.new_empty((batch_size, max_new_tokens))
+    step_logits = None
+    if return_logits:
+        step_logits = torch.empty(
+            (batch_size, max_new_tokens, model.config.vocab_size),
+            dtype=model.dtype,
+            device=input_ids.device,
+        )
+    current_ids = input_ids
+    past_key_values = None
+    finished = None
+    if eos_token_id is not None:
+        finished = torch.zeros(batch_size, dtype=torch.bool, device=input_ids.device)
+    for step in range(max_new_tokens):
+        outputs = model(
+            input_ids=current_ids,
+            past_key_values=past_key_values,
+            use_cache=True,
+            logits_to_keep=1,
+        )
+        past_key_values = outputs.past_key_values
+        logits = outputs.logits[:, -1, :]
+        next_ids = logits.argmax(dim=-1)
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+            finished = next_ids == eos_token_id
+        generated_ids[:, step] = next_ids
+        if step_logits is not None:
+            step_logits[:, step, :] = logits
+        current_ids = next_ids[:, None]
+    if return_logits:
+        return generated_ids, step_logits
+    return generated_ids
+=======
+@torch.inference_mode()
+def decode_greedy(model, input_ids, max_new_tokens, eos_token_id=None, return_logits=False):
+    batch_size = input_ids.shape[0]
+    device = input_ids.device
+    generated_ids = input_ids.new_empty((batch_size, max_new_tokens))
+    step_logits = None
+    if return_logits:
+        step_logits = torch.empty(
+            (batch_size, max_new_tokens, model.config.vocab_size),
+            dtype=model.dtype,
+            device=device,
+        )
+    # Prefill
+    outputs = model(
+        input_ids=input_ids,
+        past_key_values=None,
+        use_cache=True,
+        logits_to_keep=1,
+    )
+    past_key_values = outputs.past_key_values
+    logits = outputs.logits[:, -1, :]
+    next_ids = logits.argmax(dim=-1)
+    finished = None
+    if eos_token_id is not None:
+        finished = torch.zeros(batch_size, dtype=torch.bool, device=device)
+        next_ids = next_ids.masked_fill(finished, eos_token_id)
+        finished = next_ids == eos_token_id
+    generated_ids[:, 0] = next_ids
+    if step_logits is not None:
+        step_logits[:, 0, :] = logits
+    if max_new_tokens <= 1:
+        if return_logits:
+            return generated_ids, step_logits
+        return generated_ids
+    # Static buffers for CUDA graph capture
+    static_input_ids = next_ids[:, None].clone()
+    static_logits_out = torch.empty((batch_size, 1, model.config.vocab_size), dtype=model.dtype, device=device)
+    # Warm-up run for decode step (needed before graph capture)
+    s = torch.cuda.Stream()
+    s.wait_stream(torch.cuda.current_stream())
+    with torch.cuda.stream(s):
+        warmup_out = model(
+            input_ids=static_input_ids,
+            past_key_values=past_key_values,
+            use_cache=True,
+            logits_to_keep=1,
+        )
+    torch.cuda.current_stream().wait_stream(s)
+    past_key_values = warmup_out.past_key_values
+    warmup_logits = warmup_out.logits[:, -1, :]
+    warmup_next = warmup_logits.argmax(dim=-1)
+    if finished is not None:
+        warmup_next = warmup_next.masked_fill(finished, eos_token_id)
+        finished = warmup_next == eos_token_id
+    generated_ids[:, 1] = warmup_next
+    if step_logits is not None:
+        step_logits[:, 1, :] = warmup_logits
+    static_input_ids.copy_(warmup_next[:, None])
+    # Capture CUDA graph for decode step
+    graph = torch.cuda.CUDAGraph()
+    with torch.cuda.graph(graph):
+        graph_out = model(
+            input_ids=static_input_ids,
+            past_key_values=past_key_values,
+            use_cache=True,
+            logits_to_keep=1,
+        )
+        static_logits_out.copy_(graph_out.logits)
+        static_next_ids = static_logits_out[:, -1, :].argmax(dim=-1)
+    # Decode remaining steps by replaying graph
+    for step in range(2, max_new_tokens):
+        graph.replay()
+        next_ids = static_next_ids
+        if finished is not None:
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+            finished = next_ids == eos_token_id
+        generated_ids[:, step] = next_ids
+        if step_logits is not None:
+            step_logits[:, step, :] = static_logits_out[:, -1, :]
+        static_input_ids.copy_(next_ids[:, None])
+    if return_logits:
+        return generated_ids, step_logits
+    return generated_ids
+>>>>>>> REPLACE
+</DIFF>
