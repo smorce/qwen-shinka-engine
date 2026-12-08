@@ -1,0 +1,106 @@
+{
+  "step_wall_ms": 23.762150085531175,
+  "step_wall_p95_ms": 32.948911853600286,
+  "e2e_tok_s_median": 41.45369986915693,
+  "backbone_ms": 4.729343891143799,
+  "gdn_ms": 2.062544021755457,
+  "attn_ms": 0.7618560045957565,
+  "ffn_ms": 0.8314880132675171,
+  "norm_ms": 0.7454719911329448,
+  "embed_ms": 0.011264000087976456,
+  "other_backbone_ms": 0.316719860304147,
+  "lm_head_ms": 0.502784013748169,
+  "lm_head_source": "cuda_event",
+  "step_gpu_total_ms": 5.237247943878174,
+  "python_overhead_ms": 18.524902141653,
+  "kernel_launches": 2012.0,
+  "backbone_span_ms": 27.830029311834597,
+  "gdn_span_ms": 13.642091920854998,
+  "attn_span_ms": 3.5852362030277067,
+  "ffn_span_ms": 2.2816960052970576,
+  "norm_span_ms": 5.72990743713636,
+  "embed_span_ms": 0.006256439297587848,
+  "lm_head_span_ms": 0.5653604391743156,
+  "step_span_ms": 27.778559684753418,
+  "ctx4096_step_wall_ms": 24.001708428841084,
+  "ctx4096_step_wall_p95_ms": 29.49293418205343,
+  "method": "cuda_graph_event (torch.profiler ran, but CUPTI failed to initialize on this host [WSL2, CUPTI_ERROR_NOT_INITIALIZED], so its trace has no CUDA device events; discrepancy.profiler_device_events == 0). Fallback: one decode step (model.model on a seq_len 1 input + the hidden-state copy, exactly the eager per-step work of _record_tokens minus the head replay) is captured into a CUDA graph on a throwaway cache advanced to position 512+128 (the mean position of a 256-token run). Capture B places external timing events (cudaEventRecordWithFlags(..., cudaEventRecordExternal) via ctypes on torch's libcudart) at the same hook points as the profiler ranges (model.model='bb', linear_attn='gdn', self_attn='attn', mlp='ffn', input/post_attention_layernorm + final norm='norm', embed_tokens='embed'); replaying it gives back-to-back GPU execution time per region without CPU launch gaps (median of 100 replays after 30 warm-up replays). Capture A (no events) gives the node count via CUDAGraph.debug_dump: kernel_launches = KERNEL nodes + 1 cudaGraphLaunch for the head. step_gpu_total_ms = B's bb-start -> copy-end + lm_head_ms. lm_head_ms = median per-replay torch.cuda.Event around the head's record graph over 3 decode_greedy runs (cuda_event). Same kernels as eager, but graph replay may shave inter-kernel latency, so these are lower-bound GPU times; values are per decode step.",
+  "meta": {
+    "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "model_id": "Qwen/Qwen3.5-0.8B",
+    "torch": "2.7.1+cu118",
+    "cuda": "11.8",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "python": "3.12.3",
+    "allow_tf32": false,
+    "max_new_tokens": 256,
+    "ctx": 512,
+    "ctx_long": 4096,
+    "prompt_join": "concatenate prompts_evolve.json texts with '' then repeat token ids",
+    "decode_steps_per_run": 255,
+    "n_step_wall_samples": 762,
+    "n_ctx4096_step_wall_samples": 762,
+    "n_layers_gdn": 18,
+    "n_layers_attn": 6,
+    "unhooked_walls_s": [
+      6.041697747074068,
+      6.17556456499733,
+      6.248526256065816,
+      6.13259922794532,
+      6.178629158996046
+    ],
+    "kineto_events": 2021406,
+    "elapsed_s": 152.34318582993,
+    "timestamp": "2026-12-08T19:02:38+0900"
+  },
+  "discrepancy": {
+    "other_backbone_raw_ms": 0.316719860304147,
+    "other_backbone_negative": false,
+    "e2e_vs_reference_tok_s": {
+      "measured": 41.45369986915693,
+      "reference": 41.89,
+      "rel_diff": -0.010415376721009117
+    },
+    "profiled_run_wall_per_step_ms": 33.62191440646711,
+    "profiled_vs_unhooked_wall_ratio": 1.3937527488321713,
+    "cupti_available": false,
+    "profiler_device_events": 0,
+    "event_span_step_ms_vs_step_wall_ms": {
+      "event_span_step_ms": 27.778559684753418,
+      "step_wall_ms": 23.762150085531175
+    },
+    "span_minus_gpu_ms": {
+      "bb": 23.100685420690798,
+      "gdn": 11.579547899099541,
+      "attn": 2.82338019843195,
+      "ffn": 1.4502079920295405,
+      "norm": 4.984435446003415,
+      "embed": -0.005007560790388607,
+      "head": 0.06257642542614661
+    },
+    "gpu_total_minus_bb_minus_head_ms": 0.005120038986206055,
+    "device_events_unlinked": 0,
+    "notes": [
+      "step_wall_ms は bb pre-hook で synchronize するため、本番（非同期）の1ステップより同期の分だけ長く、CPU と GPU の重なりも消える。e2e_tok_s_median は hook 無しの5回。",
+      "python_overhead_ms = step_wall_ms - step_gpu_total_ms は、GPU が遊んでいる時間（Python＋カーネル起動の CPU 時間）の近似。",
+      "CUPTI が無いときの GPU 内訳はグラフ再生（GPU が連続で回り、クロックが上がった状態）の値。本番の eager decode では GPU が大半の時間遊んでいるため、カーネル単体はこれより遅いことがある（backbone_span_ms 等は起動待ち込みの上限）。"
+    ],
+    "graph_nodes": {
+      "KERNEL": 2011
+    },
+    "graph_position": 640,
+    "graph_n_timing_events": 99,
+    "graph_plain_replay_incl_launch_ms": 4.25056004524231,
+    "graph_event_bb_plus_copy_ms": 4.734463930130005,
+    "graph_event_minus_plain_replay_ms": 0.4839038848876953,
+    "graph_regions_ms": {
+      "bb": 4.729343891143799,
+      "gdn": 2.062544021755457,
+      "attn": 0.7618560045957565,
+      "ffn": 0.8314880132675171,
+      "norm": 0.7454719911329448,
+      "embed": 0.011264000087976456
+    },
+    "graph_capture_error": null
+  }
+}
