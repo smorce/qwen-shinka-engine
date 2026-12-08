@@ -1,0 +1,4010 @@
+{
+  "environment": {
+    "timestamp": "2026-12-08T21:13:34.798027+09:00",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "python_executable": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python",
+    "torch": "2.7.1+cu118",
+    "cuda": "11.8",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpu_driver_and_vram": "528.24, 24564 MiB",
+    "transformers": "5.9.0",
+    "triton": "3.3.1",
+    "model_id": "Qwen/Qwen3.5-0.8B",
+    "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "precision": "torch.bfloat16",
+    "allow_tf32": false,
+    "initial_sha256": "6bc2b35880f142aecbfb17fc7b7499282d29c06fc0f46b1694421fbdac64cb22"
+  },
+  "conditions": {
+    "inference_mode": true,
+    "return_logits": false,
+    "warmup_groups_per_condition": 1,
+    "whole_group_cuda_synchronization_before_and_after": true,
+    "repeats_per_mode": 3,
+    "evolve_input": "spike_common.build_input(tokenizer, 512)",
+    "holdout_input": "evaluate.py tokenization and order; same model reused",
+    "first_eos_position_zero_based": 64,
+    "first_eos_position_one_based": 65,
+    "modes": {
+      "plain": "No hooks or CUDA Events within decode.",
+      "item_only": "Readback host timing and identification; no CUDA Events within decode.",
+      "trace": "Host and CUDA Event section timing, ordinary item synchronization.",
+      "trace_wait": "Trace with Event.synchronize directly before each item."
+    }
+  },
+  "cold_first_state_and_capture": {
+    "wall_ms": 1673.452432,
+    "final_sync_ms": 0.028803,
+    "ms_per_call": 1673.452432,
+    "ms_per_generated_token": 209.181554,
+    "unallocated_residual_ms": 0.23632355864720012,
+    "calls": [
+      {
+        "host_ms": {
+          "head_lookup_or_create": 1102.051337,
+          "static_state_create": 3.805664,
+          "capture_count": 1,
+          "capacity_before": 0,
+          "capture_begin_to_end": 58.738046,
+          "ensure_capacity": 393.948577,
+          "capacity_after": 8,
+          "setup": 1500.004758,
+          "prefill": 134.266847,
+          "transfer": 0.482163,
+          "first_select": 0.228151,
+          "stage": 0.716355,
+          "replay_submit": 3.473696,
+          "return_copy": 0.181214,
+          "call": 1673.39564
+        },
+        "cuda_event_ms": {
+          "setup": 1500.0267333984375,
+          "prefill": 134.30963134765625,
+          "stage": 1.0751999616622925,
+          "transfer": 0.49276798963546753,
+          "first_select": 0.582431972026825,
+          "replay_span": 37.6627197265625,
+          "return_copy": 0.14182400703430176,
+          "replay_events_sum": 37.652480125427246
+        },
+        "readbacks": {
+          "eos": {
+            "count": 0,
+            "item_host_ms": 0,
+            "prewait_host_ms": 0,
+            "reads": []
+          },
+          "overflow": {
+            "count": 1,
+            "item_host_ms": 34.329957,
+            "prewait_host_ms": 0.0,
+            "reads": [
+              {
+                "value": 1,
+                "item_host_ms": 34.329957,
+                "prewait_host_ms": 0.0,
+                "completed_replay_submissions": 7
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "history_growth_and_recapture": {
+    "wall_ms": 1718.106465,
+    "final_sync_ms": 0.035655,
+    "ms_per_call": 1718.106465,
+    "ms_per_generated_token": 6.71135337890625,
+    "unallocated_residual_ms": 0.26073026963717894,
+    "calls": [
+      {
+        "host_ms": {
+          "head_lookup_or_create": 0.017966,
+          "capture_count": 1,
+          "capacity_before": 8,
+          "capture_begin_to_end": 17.623779,
+          "ensure_capacity": 235.795528,
+          "capacity_after": 256,
+          "setup": 235.891313,
+          "prefill": 133.02113,
+          "transfer": 0.51101,
+          "first_select": 0.224018,
+          "stage": 0.737399,
+          "replay_submit": 1292.3155899999997,
+          "return_copy": 0.26615,
+          "call": 1718.039641
+        },
+        "cuda_event_ms": {
+          "setup": 235.96978759765625,
+          "prefill": 133.0900421142578,
+          "stage": 1.1018240451812744,
+          "transfer": 0.5212159752845764,
+          "first_select": 0.5806080102920532,
+          "replay_span": 1347.48779296875,
+          "return_copy": 0.19628800451755524,
+          "replay_events_sum": 1347.0835819244385
+        },
+        "readbacks": {
+          "eos": {
+            "count": 0,
+            "item_host_ms": 0,
+            "prewait_host_ms": 0,
+            "reads": []
+          },
+          "overflow": {
+            "count": 1,
+            "item_host_ms": 42.050168,
+            "prewait_host_ms": 0.0,
+            "reads": [
+              {
+                "value": 2,
+                "item_host_ms": 42.050168,
+                "prewait_host_ms": 0.0,
+                "completed_replay_submissions": 255
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "evolve_no_eos": {
+    "contexts": [
+      512
+    ],
+    "requested": 256,
+    "eos_token_id": null,
+    "actual_generated_per_call": 256,
+    "return_width": 256,
+    "replays_per_call": 255,
+    "repetitions": {
+      "plain": [
+        {
+          "wall_ms": 1459.114885,
+          "final_sync_ms": 0.049969,
+          "ms_per_call": 1459.114885,
+          "ms_per_generated_token": 5.69966751953125,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 1459.048599
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            }
+          ]
+        },
+        {
+          "wall_ms": 1455.845803,
+          "final_sync_ms": 0.044752,
+          "ms_per_call": 1455.845803,
+          "ms_per_generated_token": 5.68689766796875,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 1455.785641
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            }
+          ]
+        },
+        {
+          "wall_ms": 1464.218665,
+          "final_sync_ms": 0.043672,
+          "ms_per_call": 1464.218665,
+          "ms_per_generated_token": 5.71960416015625,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 1464.161438
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            }
+          ]
+        }
+      ],
+      "item_only": [
+        {
+          "wall_ms": 1472.201426,
+          "final_sync_ms": 0.041378,
+          "ms_per_call": 1472.201426,
+          "ms_per_generated_token": 5.7507868203125,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 1472.148334
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 43.09232,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 2,
+                    "item_host_ms": 43.09232,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 2,
+                    "item_host_ms": 43.09232,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 1456.740401,
+          "final_sync_ms": 0.043477,
+          "ms_per_call": 1456.740401,
+          "ms_per_generated_token": 5.69039219140625,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 1456.68748
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 43.086136,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 2,
+                    "item_host_ms": 43.086136,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 2,
+                    "item_host_ms": 43.086136,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 1458.632729,
+          "final_sync_ms": 0.041654,
+          "ms_per_call": 1458.632729,
+          "ms_per_generated_token": 5.69778409765625,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 1458.5791
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 43.205776,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 2,
+                    "item_host_ms": 43.205776,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 2,
+                    "item_host_ms": 43.205776,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "trace": [
+        {
+          "wall_ms": 1460.61078,
+          "final_sync_ms": 0.037758,
+          "ms_per_call": 1460.61078,
+          "ms_per_generated_token": 5.705510859375,
+          "unallocated_residual_ms": 0.31387536904094304,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.017114,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000911,
+                "capacity_after": 256,
+                "setup": 0.102197,
+                "prefill": 118.724278,
+                "transfer": 0.481946,
+                "first_select": 0.213026,
+                "stage": 0.701451,
+                "replay_submit": 1284.8584059999996,
+                "return_copy": 0.326397,
+                "call": 1460.52053
+              },
+              "cuda_event_ms": {
+                "setup": 0.0838719978928566,
+                "prefill": 118.77069091796875,
+                "stage": 1.0762239694595337,
+                "transfer": 0.502784013748169,
+                "first_select": 0.5734400153160095,
+                "replay_span": 1340.12109375,
+                "return_copy": 0.24502399563789368,
+                "replay_events_sum": 1339.7046699523926
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 42.111436,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 2,
+                    "item_host_ms": 42.111436,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 255
+                  },
+                  "last": {
+                    "value": 2,
+                    "item_host_ms": 42.111436,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 255
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 1463.462672,
+          "final_sync_ms": 0.030556,
+          "ms_per_call": 1463.462672,
+          "ms_per_generated_token": 5.7166510625,
+          "unallocated_residual_ms": 0.2438261780830544,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.017568,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000807,
+                "capacity_after": 256,
+                "setup": 0.094856,
+                "prefill": 121.499707,
+                "transfer": 0.670244,
+                "first_select": 0.303853,
+                "stage": 0.987817,
+                "replay_submit": 1284.876602,
+                "return_copy": 0.249681,
+                "call": 1463.404018
+              },
+              "cuda_event_ms": {
+                "setup": 0.0857279971241951,
+                "prefill": 121.55494689941406,
+                "stage": 1.3015040159225464,
+                "transfer": 0.6912320256233215,
+                "first_select": 0.6102719902992249,
+                "replay_span": 1340.08837890625,
+                "return_copy": 0.18828800320625305,
+                "replay_events_sum": 1339.6719360351562
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 42.074606,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 2,
+                    "item_host_ms": 42.074606,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 255
+                  },
+                  "last": {
+                    "value": 2,
+                    "item_host_ms": 42.074606,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 255
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 1472.195281,
+          "final_sync_ms": 0.037755,
+          "ms_per_call": 1472.195281,
+          "ms_per_generated_token": 5.75076281640625,
+          "unallocated_residual_ms": 0.31435266987659816,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.016797,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000829,
+                "capacity_after": 256,
+                "setup": 0.097305,
+                "prefill": 126.413049,
+                "transfer": 0.64217,
+                "first_select": 0.285169,
+                "stage": 0.942869,
+                "replay_submit": 1288.6748800000005,
+                "return_copy": 0.284578,
+                "call": 1472.127292
+              },
+              "cuda_event_ms": {
+                "setup": 0.07884799689054489,
+                "prefill": 126.4683837890625,
+                "stage": 1.2759040594100952,
+                "transfer": 0.6625279784202576,
+                "first_select": 0.6133760213851929,
+                "replay_span": 1343.868896484375,
+                "return_copy": 0.18889600038528442,
+                "replay_events_sum": 1343.4645781517029
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 42.103198,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 2,
+                    "item_host_ms": 42.103198,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 255
+                  },
+                  "last": {
+                    "value": 2,
+                    "item_host_ms": 42.103198,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 255
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "trace_wait": [
+        {
+          "wall_ms": 1471.862172,
+          "final_sync_ms": 0.028341,
+          "ms_per_call": 1471.862172,
+          "ms_per_generated_token": 5.749461609375,
+          "unallocated_residual_ms": 0.24091596890411893,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.021916,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.001093,
+                "capacity_after": 256,
+                "setup": 0.118811,
+                "prefill": 130.322898,
+                "transfer": 0.491267,
+                "first_select": 0.209286,
+                "stage": 0.708677,
+                "replay_submit": 1284.7266610000001,
+                "return_copy": 0.154544,
+                "call": 1471.80993
+              },
+              "cuda_event_ms": {
+                "setup": 0.11132799834012985,
+                "prefill": 130.37277221679688,
+                "stage": 1.0864640474319458,
+                "transfer": 0.5130239725112915,
+                "first_select": 0.5734400153160095,
+                "replay_span": 1339.916259765625,
+                "return_copy": 0.13443200290203094,
+                "replay_events_sum": 1339.5069456100464
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.109277,
+                  "prewait_host_ms": 41.973871,
+                  "first": {
+                    "value": 2,
+                    "item_host_ms": 0.109277,
+                    "prewait_host_ms": 41.973871,
+                    "completed_replay_submissions": 255
+                  },
+                  "last": {
+                    "value": 2,
+                    "item_host_ms": 0.109277,
+                    "prewait_host_ms": 41.973871,
+                    "completed_replay_submissions": 255
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 1460.273634,
+          "final_sync_ms": 0.031399,
+          "ms_per_call": 1460.273634,
+          "ms_per_generated_token": 5.7041938828125,
+          "unallocated_residual_ms": 0.28102712916984274,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.016904,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000815,
+                "capacity_after": 256,
+                "setup": 0.084243,
+                "prefill": 118.435453,
+                "transfer": 0.456469,
+                "first_select": 0.207632,
+                "stage": 0.669815,
+                "replay_submit": 1285.2184219999997,
+                "return_copy": 0.193547,
+                "call": 1460.217008
+              },
+              "cuda_event_ms": {
+                "setup": 0.07763200253248215,
+                "prefill": 118.47885131835938,
+                "stage": 1.0485759973526,
+                "transfer": 0.46489599347114563,
+                "first_select": 0.5836799740791321,
+                "replay_span": 1340.221435546875,
+                "return_copy": 0.1661120057106018,
+                "replay_events_sum": 1339.8211860656738
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.133784,
+                  "prewait_host_ms": 41.899719,
+                  "first": {
+                    "value": 2,
+                    "item_host_ms": 0.133784,
+                    "prewait_host_ms": 41.899719,
+                    "completed_replay_submissions": 255
+                  },
+                  "last": {
+                    "value": 2,
+                    "item_host_ms": 0.133784,
+                    "prewait_host_ms": 41.899719,
+                    "completed_replay_submissions": 255
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 1461.425603,
+          "final_sync_ms": 0.028103,
+          "ms_per_call": 1461.425603,
+          "ms_per_generated_token": 5.70869376171875,
+          "unallocated_residual_ms": 0.23023379363098684,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.018045,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000903,
+                "capacity_after": 256,
+                "setup": 0.092065,
+                "prefill": 115.850909,
+                "transfer": 0.46354,
+                "first_select": 0.209088,
+                "stage": 0.676945,
+                "replay_submit": 1288.4867269999997,
+                "return_copy": 0.167766,
+                "call": 1461.375359
+              },
+              "cuda_event_ms": {
+                "setup": 0.08367999643087387,
+                "prefill": 115.90038299560547,
+                "stage": 1.0485119819641113,
+                "transfer": 0.4699519872665405,
+                "first_select": 0.5785599946975708,
+                "replay_span": 1344.0142822265625,
+                "return_copy": 0.14851200580596924,
+                "replay_events_sum": 1343.6091513633728
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.105364,
+                  "prewait_host_ms": 42.072288,
+                  "first": {
+                    "value": 2,
+                    "item_host_ms": 0.105364,
+                    "prewait_host_ms": 42.072288,
+                    "completed_replay_submissions": 255
+                  },
+                  "last": {
+                    "value": 2,
+                    "item_host_ms": 0.105364,
+                    "prewait_host_ms": 42.072288,
+                    "completed_replay_submissions": 255
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "medians": {
+      "plain": {
+        "final_sync_ms": 0.044752,
+        "host_ms.call": 1459.048599,
+        "ms_per_call": 1459.114885,
+        "ms_per_generated_token": 5.69966751953125,
+        "wall_ms": 1459.114885
+      },
+      "item_only": {
+        "final_sync_ms": 0.041654,
+        "host_ms.call": 1458.5791,
+        "ms_per_call": 1458.632729,
+        "ms_per_generated_token": 5.69778409765625,
+        "readback.eos.count": 0,
+        "readback.eos.item_host_ms": 0,
+        "readback.eos.prewait_host_ms": 0,
+        "readback.overflow.count": 1,
+        "readback.overflow.item_host_ms": 43.09232,
+        "readback.overflow.prewait_host_ms": 0.0,
+        "wall_ms": 1458.632729
+      },
+      "trace": {
+        "cuda_event_ms.first_select": 0.6102719902992249,
+        "cuda_event_ms.prefill": 121.55494689941406,
+        "cuda_event_ms.replay_events_sum": 1339.7046699523926,
+        "cuda_event_ms.replay_span": 1340.12109375,
+        "cuda_event_ms.return_copy": 0.18889600038528442,
+        "cuda_event_ms.setup": 0.0838719978928566,
+        "cuda_event_ms.stage": 1.2759040594100952,
+        "cuda_event_ms.transfer": 0.6625279784202576,
+        "final_sync_ms": 0.037755,
+        "host_ms.call": 1463.404018,
+        "host_ms.capacity_after": 256,
+        "host_ms.capacity_before": 256,
+        "host_ms.capture_count": 0,
+        "host_ms.ensure_capacity": 0.000829,
+        "host_ms.first_select": 0.285169,
+        "host_ms.head_lookup_or_create": 0.017114,
+        "host_ms.prefill": 121.499707,
+        "host_ms.replay_submit": 1284.876602,
+        "host_ms.return_copy": 0.284578,
+        "host_ms.setup": 0.097305,
+        "host_ms.stage": 0.942869,
+        "host_ms.transfer": 0.64217,
+        "ms_per_call": 1463.462672,
+        "ms_per_generated_token": 5.7166510625,
+        "readback.eos.count": 0,
+        "readback.eos.item_host_ms": 0,
+        "readback.eos.prewait_host_ms": 0,
+        "readback.overflow.count": 1,
+        "readback.overflow.item_host_ms": 42.103198,
+        "readback.overflow.prewait_host_ms": 0.0,
+        "unallocated_residual_ms": 0.31387536904094304,
+        "wall_ms": 1463.462672
+      },
+      "trace_wait": {
+        "cuda_event_ms.first_select": 0.5785599946975708,
+        "cuda_event_ms.prefill": 118.47885131835938,
+        "cuda_event_ms.replay_events_sum": 1339.8211860656738,
+        "cuda_event_ms.replay_span": 1340.221435546875,
+        "cuda_event_ms.return_copy": 0.14851200580596924,
+        "cuda_event_ms.setup": 0.08367999643087387,
+        "cuda_event_ms.stage": 1.0485759973526,
+        "cuda_event_ms.transfer": 0.4699519872665405,
+        "final_sync_ms": 0.028341,
+        "host_ms.call": 1461.375359,
+        "host_ms.capacity_after": 256,
+        "host_ms.capacity_before": 256,
+        "host_ms.capture_count": 0,
+        "host_ms.ensure_capacity": 0.000903,
+        "host_ms.first_select": 0.209088,
+        "host_ms.head_lookup_or_create": 0.018045,
+        "host_ms.prefill": 118.435453,
+        "host_ms.replay_submit": 1285.2184219999997,
+        "host_ms.return_copy": 0.167766,
+        "host_ms.setup": 0.092065,
+        "host_ms.stage": 0.676945,
+        "host_ms.transfer": 0.46354,
+        "ms_per_call": 1461.425603,
+        "ms_per_generated_token": 5.70869376171875,
+        "readback.eos.count": 0,
+        "readback.eos.item_host_ms": 0,
+        "readback.eos.prewait_host_ms": 0,
+        "readback.overflow.count": 1,
+        "readback.overflow.item_host_ms": 0.109277,
+        "readback.overflow.prewait_host_ms": 41.973871,
+        "unallocated_residual_ms": 0.24091596890411893,
+        "wall_ms": 1461.425603
+      }
+    },
+    "paired_repetitions": [
+      {
+        "item_hook_minus_plain_wall_ms": 13.086541000000125,
+        "trace_minus_plain_wall_ms": 1.4958950000000186,
+        "prewait_minus_trace_wall_ms": 11.251392000000124,
+        "eos_trace_item_minus_ready_item_ms": 0,
+        "eos_removed_item_wait_minus_measured_prewait_ms": 0,
+        "overflow_trace_item_minus_ready_item_ms": 42.002159,
+        "overflow_removed_item_wait_minus_measured_prewait_ms": 0.028287999999996316
+      },
+      {
+        "item_hook_minus_plain_wall_ms": 0.8945980000000873,
+        "trace_minus_plain_wall_ms": 7.616869000000179,
+        "prewait_minus_trace_wall_ms": -3.1890380000002096,
+        "eos_trace_item_minus_ready_item_ms": 0,
+        "eos_removed_item_wait_minus_measured_prewait_ms": 0,
+        "overflow_trace_item_minus_ready_item_ms": 41.940822000000004,
+        "overflow_removed_item_wait_minus_measured_prewait_ms": 0.04110300000000677
+      },
+      {
+        "item_hook_minus_plain_wall_ms": -5.585936000000174,
+        "trace_minus_plain_wall_ms": 7.976615999999922,
+        "prewait_minus_trace_wall_ms": -10.769678000000113,
+        "eos_trace_item_minus_ready_item_ms": 0,
+        "eos_removed_item_wait_minus_measured_prewait_ms": 0,
+        "overflow_trace_item_minus_ready_item_ms": 41.997834,
+        "overflow_removed_item_wait_minus_measured_prewait_ms": -0.0744540000000029
+      }
+    ],
+    "paired_medians": {
+      "eos_removed_item_wait_minus_measured_prewait_ms": 0,
+      "eos_trace_item_minus_ready_item_ms": 0,
+      "item_hook_minus_plain_wall_ms": 0.8945980000000873,
+      "overflow_removed_item_wait_minus_measured_prewait_ms": 0.028287999999996316,
+      "overflow_trace_item_minus_ready_item_ms": 41.997834,
+      "prewait_minus_trace_wall_ms": -3.1890380000002096,
+      "trace_minus_plain_wall_ms": 7.616869000000179
+    }
+  },
+  "evolve_middle_eos": {
+    "contexts": [
+      512
+    ],
+    "requested": 256,
+    "eos_token_id": 357,
+    "actual_generated_per_call": 65,
+    "return_width": 256,
+    "replays_per_call": 64,
+    "repetitions": {
+      "plain": [
+        {
+          "wall_ms": 457.465602,
+          "final_sync_ms": 0.0441,
+          "ms_per_call": 457.465602,
+          "ms_per_generated_token": 7.037932338461538,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 457.4063
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            }
+          ]
+        },
+        {
+          "wall_ms": 458.927183,
+          "final_sync_ms": 0.042665,
+          "ms_per_call": 458.927183,
+          "ms_per_generated_token": 7.0604182,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 458.870361
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            }
+          ]
+        },
+        {
+          "wall_ms": 460.050005,
+          "final_sync_ms": 0.039399,
+          "ms_per_call": 460.050005,
+          "ms_per_generated_token": 7.077692384615385,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 459.997109
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            }
+          ]
+        }
+      ],
+      "item_only": [
+        {
+          "wall_ms": 461.982067,
+          "final_sync_ms": 0.043973,
+          "ms_per_call": 461.982067,
+          "ms_per_generated_token": 7.107416415384615,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 461.92625
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 65,
+                  "item_host_ms": 317.222709,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 24647,
+                    "item_host_ms": 0.344427,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 357,
+                    "item_host_ms": 4.855131,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.039556,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 1,
+                    "item_host_ms": 0.039556,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 1,
+                    "item_host_ms": 0.039556,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 459.735351,
+          "final_sync_ms": 0.039516,
+          "ms_per_call": 459.735351,
+          "ms_per_generated_token": 7.072851553846154,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 459.687422
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 65,
+                  "item_host_ms": 313.898322,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 24647,
+                    "item_host_ms": 0.366597,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 357,
+                    "item_host_ms": 4.937196,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.03389,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 1,
+                    "item_host_ms": 0.03389,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 1,
+                    "item_host_ms": 0.03389,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 458.246621,
+          "final_sync_ms": 0.039728,
+          "ms_per_call": 458.246621,
+          "ms_per_generated_token": 7.049948015384615,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 458.196653
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 65,
+                  "item_host_ms": 316.98532,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 24647,
+                    "item_host_ms": 0.364644,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 357,
+                    "item_host_ms": 4.931858,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.032605,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 1,
+                    "item_host_ms": 0.032605,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 1,
+                    "item_host_ms": 0.032605,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "trace": [
+        {
+          "wall_ms": 462.284492,
+          "final_sync_ms": 0.027439,
+          "ms_per_call": 462.284492,
+          "ms_per_generated_token": 7.1120691076923075,
+          "unallocated_residual_ms": 0.25147256906461735,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.017868,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000779,
+                "capacity_after": 256,
+                "setup": 0.102708,
+                "prefill": 118.217791,
+                "transfer": 0.447474,
+                "first_select": 0.216118,
+                "stage": 0.668431,
+                "replay_submit": 21.763630999999993,
+                "return_copy": 0.15986,
+                "call": 462.237291
+              },
+              "cuda_event_ms": {
+                "setup": 0.07372800260782242,
+                "prefill": 118.26182556152344,
+                "stage": 1.0369919538497925,
+                "transfer": 0.45471999049186707,
+                "first_select": 0.5822719931602478,
+                "replay_span": 342.4955139160156,
+                "return_copy": 0.16495999693870544,
+                "replay_events_sum": 337.87382316589355
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 65,
+                  "item_host_ms": 318.716151,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 24647,
+                    "item_host_ms": 0.36078,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 0
+                  },
+                  "last": {
+                    "value": 357,
+                    "item_host_ms": 4.978391,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 64
+                  }
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.022733,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 1,
+                    "item_host_ms": 0.022733,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 64
+                  },
+                  "last": {
+                    "value": 1,
+                    "item_host_ms": 0.022733,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 64
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 459.028224,
+          "final_sync_ms": 0.027344,
+          "ms_per_call": 459.028224,
+          "ms_per_generated_token": 7.0619726769230775,
+          "unallocated_residual_ms": 0.227108256184124,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.016481,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000828,
+                "capacity_after": 256,
+                "setup": 0.080139,
+                "prefill": 114.710991,
+                "transfer": 0.450921,
+                "first_select": 0.204489,
+                "stage": 0.660154,
+                "replay_submit": 23.190865,
+                "return_copy": 0.156891,
+                "call": 458.982468
+              },
+              "cuda_event_ms": {
+                "setup": 0.07577600330114365,
+                "prefill": 114.7504653930664,
+                "stage": 1.035264015197754,
+                "transfer": 0.45875200629234314,
+                "first_select": 0.5765119791030884,
+                "replay_span": 342.78009033203125,
+                "return_copy": 0.1595200002193451,
+                "replay_events_sum": 337.85343980789185
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 65,
+                  "item_host_ms": 317.177832,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 24647,
+                    "item_host_ms": 0.380088,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 0
+                  },
+                  "last": {
+                    "value": 357,
+                    "item_host_ms": 4.929152,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 64
+                  }
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.034292,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 1,
+                    "item_host_ms": 0.034292,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 64
+                  },
+                  "last": {
+                    "value": 1,
+                    "item_host_ms": 0.034292,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 64
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 461.028009,
+          "final_sync_ms": 0.036629,
+          "ms_per_call": 461.028009,
+          "ms_per_generated_token": 7.0927386,
+          "unallocated_residual_ms": 0.30813627946042743,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.016663,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000761,
+                "capacity_after": 256,
+                "setup": 0.094558,
+                "prefill": 116.097457,
+                "transfer": 0.473958,
+                "first_select": 0.210329,
+                "stage": 0.692124,
+                "replay_submit": 23.818291,
+                "return_copy": 0.179869,
+                "call": 460.962935
+              },
+              "cuda_event_ms": {
+                "setup": 0.077504001557827,
+                "prefill": 116.14822387695312,
+                "stage": 1.0618879795074463,
+                "transfer": 0.48345598578453064,
+                "first_select": 0.578432023525238,
+                "replay_span": 343.2410888671875,
+                "return_copy": 0.19116799533367157,
+                "replay_events_sum": 337.92224073410034
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 65,
+                  "item_host_ms": 316.914046,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 24647,
+                    "item_host_ms": 0.331244,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 0
+                  },
+                  "last": {
+                    "value": 357,
+                    "item_host_ms": 4.948356,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 64
+                  }
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.048909,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 1,
+                    "item_host_ms": 0.048909,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 64
+                  },
+                  "last": {
+                    "value": 1,
+                    "item_host_ms": 0.048909,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 64
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "trace_wait": [
+        {
+          "wall_ms": 465.780976,
+          "final_sync_ms": 0.027778,
+          "ms_per_call": 465.780976,
+          "ms_per_generated_token": 7.165861169230769,
+          "unallocated_residual_ms": 0.23950597899056447,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.015594,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000929,
+                "capacity_after": 256,
+                "setup": 0.074142,
+                "prefill": 121.596527,
+                "transfer": 0.453822,
+                "first_select": 0.256211,
+                "stage": 0.715281,
+                "replay_submit": 22.233397000000004,
+                "return_copy": 0.15762,
+                "call": 465.733898
+              },
+              "cuda_event_ms": {
+                "setup": 0.0727040022611618,
+                "prefill": 121.63993835449219,
+                "stage": 1.0750720500946045,
+                "transfer": 0.4609279930591583,
+                "first_select": 0.6141440272331238,
+                "replay_span": 342.58441162109375,
+                "return_copy": 0.1693439930677414,
+                "replay_events_sum": 337.97283029556274
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 65,
+                  "item_host_ms": 2.549376,
+                  "prewait_host_ms": 315.530256,
+                  "first": {
+                    "value": 24647,
+                    "item_host_ms": 0.037113,
+                    "prewait_host_ms": 0.319376,
+                    "completed_replay_submissions": 0
+                  },
+                  "last": {
+                    "value": 357,
+                    "item_host_ms": 0.046435,
+                    "prewait_host_ms": 4.914239,
+                    "completed_replay_submissions": 64
+                  }
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.025204,
+                  "prewait_host_ms": 0.001102,
+                  "first": {
+                    "value": 1,
+                    "item_host_ms": 0.025204,
+                    "prewait_host_ms": 0.001102,
+                    "completed_replay_submissions": 64
+                  },
+                  "last": {
+                    "value": 1,
+                    "item_host_ms": 0.025204,
+                    "prewait_host_ms": 0.001102,
+                    "completed_replay_submissions": 64
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 459.363263,
+          "final_sync_ms": 0.027807,
+          "ms_per_call": 459.363263,
+          "ms_per_generated_token": 7.067127123076923,
+          "unallocated_residual_ms": 0.20968638007690288,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.016644,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000667,
+                "capacity_after": 256,
+                "setup": 0.078744,
+                "prefill": 115.621018,
+                "transfer": 0.465814,
+                "first_select": 0.211673,
+                "stage": 0.686028,
+                "replay_submit": 21.670153000000017,
+                "return_copy": 0.159173,
+                "call": 459.315672
+              },
+              "cuda_event_ms": {
+                "setup": 0.07372800260782242,
+                "prefill": 115.66387176513672,
+                "stage": 1.0598399639129639,
+                "transfer": 0.4761599898338318,
+                "first_select": 0.5836799740791321,
+                "replay_span": 342.1829528808594,
+                "return_copy": 0.17318400740623474,
+                "replay_events_sum": 337.8694086074829
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 65,
+                  "item_host_ms": 2.358853,
+                  "prewait_host_ms": 315.866908,
+                  "first": {
+                    "value": 24647,
+                    "item_host_ms": 0.034464,
+                    "prewait_host_ms": 0.337328,
+                    "completed_replay_submissions": 0
+                  },
+                  "last": {
+                    "value": 357,
+                    "item_host_ms": 0.035234,
+                    "prewait_host_ms": 4.872291,
+                    "completed_replay_submissions": 64
+                  }
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.018737,
+                  "prewait_host_ms": 0.000839,
+                  "first": {
+                    "value": 1,
+                    "item_host_ms": 0.018737,
+                    "prewait_host_ms": 0.000839,
+                    "completed_replay_submissions": 64
+                  },
+                  "last": {
+                    "value": 1,
+                    "item_host_ms": 0.018737,
+                    "prewait_host_ms": 0.000839,
+                    "completed_replay_submissions": 64
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 459.8699,
+          "final_sync_ms": 0.028304,
+          "ms_per_call": 459.8699,
+          "ms_per_generated_token": 7.074921538461538,
+          "unallocated_residual_ms": 0.22363178869483136,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.016251,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000906,
+                "capacity_after": 256,
+                "setup": 0.077101,
+                "prefill": 116.062968,
+                "transfer": 0.460029,
+                "first_select": 0.207026,
+                "stage": 0.671619,
+                "replay_submit": 22.192717000000005,
+                "return_copy": 0.162315,
+                "call": 459.821664
+              },
+              "cuda_event_ms": {
+                "setup": 0.07577600330114365,
+                "prefill": 116.10419464111328,
+                "stage": 1.0432319641113281,
+                "transfer": 0.4546560049057007,
+                "first_select": 0.5885760188102722,
+                "replay_span": 342.245849609375,
+                "return_copy": 0.17721599340438843,
+                "replay_events_sum": 337.8698868751526
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 65,
+                  "item_host_ms": 2.389503,
+                  "prewait_host_ms": 315.353835,
+                  "first": {
+                    "value": 24647,
+                    "item_host_ms": 0.036572,
+                    "prewait_host_ms": 0.337976,
+                    "completed_replay_submissions": 0
+                  },
+                  "last": {
+                    "value": 357,
+                    "item_host_ms": 0.04291,
+                    "prewait_host_ms": 4.917383,
+                    "completed_replay_submissions": 64
+                  }
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.022198,
+                  "prewait_host_ms": 0.00099,
+                  "first": {
+                    "value": 1,
+                    "item_host_ms": 0.022198,
+                    "prewait_host_ms": 0.00099,
+                    "completed_replay_submissions": 64
+                  },
+                  "last": {
+                    "value": 1,
+                    "item_host_ms": 0.022198,
+                    "prewait_host_ms": 0.00099,
+                    "completed_replay_submissions": 64
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "medians": {
+      "plain": {
+        "final_sync_ms": 0.042665,
+        "host_ms.call": 458.870361,
+        "ms_per_call": 458.927183,
+        "ms_per_generated_token": 7.0604182,
+        "wall_ms": 458.927183
+      },
+      "item_only": {
+        "final_sync_ms": 0.039728,
+        "host_ms.call": 459.687422,
+        "ms_per_call": 459.735351,
+        "ms_per_generated_token": 7.072851553846154,
+        "readback.eos.count": 65,
+        "readback.eos.item_host_ms": 316.98532,
+        "readback.eos.prewait_host_ms": 0.0,
+        "readback.overflow.count": 1,
+        "readback.overflow.item_host_ms": 0.03389,
+        "readback.overflow.prewait_host_ms": 0.0,
+        "wall_ms": 459.735351
+      },
+      "trace": {
+        "cuda_event_ms.first_select": 0.578432023525238,
+        "cuda_event_ms.prefill": 116.14822387695312,
+        "cuda_event_ms.replay_events_sum": 337.87382316589355,
+        "cuda_event_ms.replay_span": 342.78009033203125,
+        "cuda_event_ms.return_copy": 0.16495999693870544,
+        "cuda_event_ms.setup": 0.07577600330114365,
+        "cuda_event_ms.stage": 1.0369919538497925,
+        "cuda_event_ms.transfer": 0.45875200629234314,
+        "final_sync_ms": 0.027439,
+        "host_ms.call": 460.962935,
+        "host_ms.capacity_after": 256,
+        "host_ms.capacity_before": 256,
+        "host_ms.capture_count": 0,
+        "host_ms.ensure_capacity": 0.000779,
+        "host_ms.first_select": 0.210329,
+        "host_ms.head_lookup_or_create": 0.016663,
+        "host_ms.prefill": 116.097457,
+        "host_ms.replay_submit": 23.190865,
+        "host_ms.return_copy": 0.15986,
+        "host_ms.setup": 0.094558,
+        "host_ms.stage": 0.668431,
+        "host_ms.transfer": 0.450921,
+        "ms_per_call": 461.028009,
+        "ms_per_generated_token": 7.0927386,
+        "readback.eos.count": 65,
+        "readback.eos.item_host_ms": 317.177832,
+        "readback.eos.prewait_host_ms": 0.0,
+        "readback.overflow.count": 1,
+        "readback.overflow.item_host_ms": 0.034292,
+        "readback.overflow.prewait_host_ms": 0.0,
+        "unallocated_residual_ms": 0.25147256906461735,
+        "wall_ms": 461.028009
+      },
+      "trace_wait": {
+        "cuda_event_ms.first_select": 0.5885760188102722,
+        "cuda_event_ms.prefill": 116.10419464111328,
+        "cuda_event_ms.replay_events_sum": 337.8698868751526,
+        "cuda_event_ms.replay_span": 342.245849609375,
+        "cuda_event_ms.return_copy": 0.17318400740623474,
+        "cuda_event_ms.setup": 0.07372800260782242,
+        "cuda_event_ms.stage": 1.0598399639129639,
+        "cuda_event_ms.transfer": 0.4609279930591583,
+        "final_sync_ms": 0.027807,
+        "host_ms.call": 459.821664,
+        "host_ms.capacity_after": 256,
+        "host_ms.capacity_before": 256,
+        "host_ms.capture_count": 0,
+        "host_ms.ensure_capacity": 0.000906,
+        "host_ms.first_select": 0.211673,
+        "host_ms.head_lookup_or_create": 0.016251,
+        "host_ms.prefill": 116.062968,
+        "host_ms.replay_submit": 22.192717000000005,
+        "host_ms.return_copy": 0.159173,
+        "host_ms.setup": 0.077101,
+        "host_ms.stage": 0.686028,
+        "host_ms.transfer": 0.460029,
+        "ms_per_call": 459.8699,
+        "ms_per_generated_token": 7.074921538461538,
+        "readback.eos.count": 65,
+        "readback.eos.item_host_ms": 2.389503,
+        "readback.eos.prewait_host_ms": 315.530256,
+        "readback.overflow.count": 1,
+        "readback.overflow.item_host_ms": 0.022198,
+        "readback.overflow.prewait_host_ms": 0.00099,
+        "unallocated_residual_ms": 0.22363178869483136,
+        "wall_ms": 459.8699
+      }
+    },
+    "paired_repetitions": [
+      {
+        "item_hook_minus_plain_wall_ms": 4.516464999999982,
+        "trace_minus_plain_wall_ms": 4.81889000000001,
+        "prewait_minus_trace_wall_ms": 3.4964840000000095,
+        "eos_trace_item_minus_ready_item_ms": 316.16677500000003,
+        "eos_removed_item_wait_minus_measured_prewait_ms": 0.6365190000000212,
+        "overflow_trace_item_minus_ready_item_ms": -0.002471000000000001,
+        "overflow_removed_item_wait_minus_measured_prewait_ms": -0.0035730000000000007
+      },
+      {
+        "item_hook_minus_plain_wall_ms": 0.8081679999999665,
+        "trace_minus_plain_wall_ms": 0.10104100000000926,
+        "prewait_minus_trace_wall_ms": 0.33503899999999476,
+        "eos_trace_item_minus_ready_item_ms": 314.818979,
+        "eos_removed_item_wait_minus_measured_prewait_ms": -1.0479290000000105,
+        "overflow_trace_item_minus_ready_item_ms": 0.015555000000000003,
+        "overflow_removed_item_wait_minus_measured_prewait_ms": 0.014716000000000003
+      },
+      {
+        "item_hook_minus_plain_wall_ms": -1.803383999999994,
+        "trace_minus_plain_wall_ms": 0.9780039999999985,
+        "prewait_minus_trace_wall_ms": -1.1581090000000245,
+        "eos_trace_item_minus_ready_item_ms": 314.524543,
+        "eos_removed_item_wait_minus_measured_prewait_ms": -0.8292920000000095,
+        "overflow_trace_item_minus_ready_item_ms": 0.026711000000000002,
+        "overflow_removed_item_wait_minus_measured_prewait_ms": 0.025721
+      }
+    ],
+    "paired_medians": {
+      "eos_removed_item_wait_minus_measured_prewait_ms": -0.8292920000000095,
+      "eos_trace_item_minus_ready_item_ms": 314.818979,
+      "item_hook_minus_plain_wall_ms": 0.8081679999999665,
+      "overflow_removed_item_wait_minus_measured_prewait_ms": 0.014716000000000003,
+      "overflow_trace_item_minus_ready_item_ms": 0.015555000000000003,
+      "prewait_minus_trace_wall_ms": 0.33503899999999476,
+      "trace_minus_plain_wall_ms": 0.9780039999999985
+    }
+  },
+  "holdout_speed_path": {
+    "contexts": [
+      187,
+      187,
+      197,
+      198
+    ],
+    "requested": 64,
+    "eos_token_id": null,
+    "actual_generated_per_call": 64,
+    "return_width": 64,
+    "replays_per_call": 63,
+    "repetitions": {
+      "plain": [
+        {
+          "wall_ms": 1754.95471,
+          "final_sync_ms": 0.04153,
+          "ms_per_call": 438.7386775,
+          "ms_per_generated_token": 6.8552918359375,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 440.87574
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            },
+            {
+              "host_ms": {
+                "call": 439.941542
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            },
+            {
+              "host_ms": {
+                "call": 437.564817
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            },
+            {
+              "host_ms": {
+                "call": 436.47787
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            }
+          ]
+        },
+        {
+          "wall_ms": 1736.84386,
+          "final_sync_ms": 0.041852,
+          "ms_per_call": 434.210965,
+          "ms_per_generated_token": 6.784546328125,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 431.81168
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            },
+            {
+              "host_ms": {
+                "call": 433.251505
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            },
+            {
+              "host_ms": {
+                "call": 435.862208
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            },
+            {
+              "host_ms": {
+                "call": 435.824976
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            }
+          ]
+        },
+        {
+          "wall_ms": 1742.248883,
+          "final_sync_ms": 0.059551,
+          "ms_per_call": 435.56222075,
+          "ms_per_generated_token": 6.80565969921875,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 435.722366
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            },
+            {
+              "host_ms": {
+                "call": 433.055899
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            },
+            {
+              "host_ms": {
+                "call": 437.233267
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            },
+            {
+              "host_ms": {
+                "call": 436.126235
+              },
+              "cuda_event_ms": null,
+              "readbacks": null
+            }
+          ]
+        }
+      ],
+      "item_only": [
+        {
+          "wall_ms": 1741.042368,
+          "final_sync_ms": 0.043496,
+          "ms_per_call": 435.260592,
+          "ms_per_generated_token": 6.80094675,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 435.206505
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 43.112247,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 12,
+                    "item_host_ms": 43.112247,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 12,
+                    "item_host_ms": 43.112247,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "call": 433.98925
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 43.184206,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 8,
+                    "item_host_ms": 43.184206,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 8,
+                    "item_host_ms": 43.184206,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "call": 436.012114
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 43.132896,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 7,
+                    "item_host_ms": 43.132896,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 7,
+                    "item_host_ms": 43.132896,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "call": 435.749351
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 43.151696,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 6,
+                    "item_host_ms": 43.151696,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 6,
+                    "item_host_ms": 43.151696,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 1751.662816,
+          "final_sync_ms": 0.041214,
+          "ms_per_call": 437.915704,
+          "ms_per_generated_token": 6.842432875,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 434.991248
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 43.118533,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 12,
+                    "item_host_ms": 43.118533,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 12,
+                    "item_host_ms": 43.118533,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "call": 434.557003
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 43.281764,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 8,
+                    "item_host_ms": 43.281764,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 8,
+                    "item_host_ms": 43.281764,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "call": 444.469278
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 43.183455,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 7,
+                    "item_host_ms": 43.183455,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 7,
+                    "item_host_ms": 43.183455,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "call": 437.562594
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 43.255046,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 6,
+                    "item_host_ms": 43.255046,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 6,
+                    "item_host_ms": 43.255046,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 1746.697593,
+          "final_sync_ms": 0.039584,
+          "ms_per_call": 436.67439825,
+          "ms_per_generated_token": 6.82303747265625,
+          "unallocated_residual_ms": null,
+          "calls": [
+            {
+              "host_ms": {
+                "call": 444.429904
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 43.137523,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 12,
+                    "item_host_ms": 43.137523,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 12,
+                    "item_host_ms": 43.137523,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "call": 431.416113
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 43.129727,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 8,
+                    "item_host_ms": 43.129727,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 8,
+                    "item_host_ms": 43.129727,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "call": 435.595583
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 43.173253,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 7,
+                    "item_host_ms": 43.173253,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 7,
+                    "item_host_ms": 43.173253,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "call": 435.174133
+              },
+              "cuda_event_ms": null,
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 43.136515,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 6,
+                    "item_host_ms": 43.136515,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  },
+                  "last": {
+                    "value": 6,
+                    "item_host_ms": 43.136515,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": null
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "trace": [
+        {
+          "wall_ms": 1754.924389,
+          "final_sync_ms": 0.033566,
+          "ms_per_call": 438.73109725,
+          "ms_per_generated_token": 6.85517339453125,
+          "unallocated_residual_ms": 0.8602185202255441,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.01796,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000868,
+                "capacity_after": 256,
+                "setup": 0.09671,
+                "prefill": 99.900488,
+                "transfer": 0.46391,
+                "first_select": 0.206714,
+                "stage": 0.678446,
+                "replay_submit": 287.004906,
+                "return_copy": 0.260701,
+                "call": 433.432923
+              },
+              "cuda_event_ms": {
+                "setup": 0.07878399640321732,
+                "prefill": 99.94528198242188,
+                "stage": 1.0455039739608765,
+                "transfer": 0.4755200147628784,
+                "first_select": 0.5699840188026428,
+                "replay_span": 331.95928955078125,
+                "return_copy": 0.2046079933643341,
+                "replay_events_sum": 331.85587215423584
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 42.162349,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 12,
+                    "item_host_ms": 42.162349,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 12,
+                    "item_host_ms": 42.162349,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.019351,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000829,
+                "capacity_after": 256,
+                "setup": 0.100798,
+                "prefill": 110.360899,
+                "transfer": 0.496043,
+                "first_select": 0.20743,
+                "stage": 0.712822,
+                "replay_submit": 287.104414,
+                "return_copy": 0.23126,
+                "call": 444.026603
+              },
+              "cuda_event_ms": {
+                "setup": 0.10873600095510483,
+                "prefill": 110.40665435791016,
+                "stage": 1.077247977256775,
+                "transfer": 0.5001279711723328,
+                "first_select": 0.5771200060844421,
+                "replay_span": 332.08831787109375,
+                "return_copy": 0.1761920005083084,
+                "replay_events_sum": 331.9889931678772
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 42.256257,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 8,
+                    "item_host_ms": 42.256257,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 8,
+                    "item_host_ms": 42.256257,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.017358,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.001007,
+                "capacity_after": 256,
+                "setup": 0.100376,
+                "prefill": 103.004045,
+                "transfer": 0.464332,
+                "first_select": 0.208362,
+                "stage": 0.678392,
+                "replay_submit": 287.0526739999999,
+                "return_copy": 0.206826,
+                "call": 436.508152
+              },
+              "cuda_event_ms": {
+                "setup": 0.10649599879980087,
+                "prefill": 103.05023956298828,
+                "stage": 1.0557440519332886,
+                "transfer": 0.47206398844718933,
+                "first_select": 0.5836799740791321,
+                "replay_span": 331.9859313964844,
+                "return_copy": 0.16681599617004395,
+                "replay_events_sum": 331.88150358200073
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 42.177923,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 7,
+                    "item_host_ms": 42.177923,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 7,
+                    "item_host_ms": 42.177923,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.017136,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000802,
+                "capacity_after": 256,
+                "setup": 0.097243,
+                "prefill": 106.67926,
+                "transfer": 0.829681,
+                "first_select": 0.362706,
+                "stage": 1.206558,
+                "replay_submit": 286.82308,
+                "return_copy": 0.265118,
+                "call": 440.818494
+              },
+              "cuda_event_ms": {
+                "setup": 0.10239999741315842,
+                "prefill": 106.72844696044922,
+                "stage": 1.4776320457458496,
+                "transfer": 0.8541439771652222,
+                "first_select": 0.6234880089759827,
+                "replay_span": 332.1098327636719,
+                "return_copy": 0.1900160014629364,
+                "replay_events_sum": 332.00579357147217
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 42.256551,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 6,
+                    "item_host_ms": 42.256551,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 6,
+                    "item_host_ms": 42.256551,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 1941.797469,
+          "final_sync_ms": 0.030144,
+          "ms_per_call": 485.44936725,
+          "ms_per_generated_token": 7.58514636328125,
+          "unallocated_residual_ms": 0.9528785223546947,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.017064,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000757,
+                "capacity_after": 256,
+                "setup": 0.083202,
+                "prefill": 99.426208,
+                "transfer": 0.533377,
+                "first_select": 0.221793,
+                "stage": 0.764609,
+                "replay_submit": 480.70439200000004,
+                "return_copy": 0.259931,
+                "call": 627.105916
+              },
+              "cuda_event_ms": {
+                "setup": 0.07884799689054489,
+                "prefill": 99.47647857666016,
+                "stage": 1.127392053604126,
+                "transfer": 0.5479360222816467,
+                "first_select": 0.5794559717178345,
+                "replay_span": 526.0052490234375,
+                "return_copy": 0.17971199750900269,
+                "replay_events_sum": 525.8703660964966
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 42.297441,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 12,
+                    "item_host_ms": 42.297441,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 12,
+                    "item_host_ms": 42.297441,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.018903,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000827,
+                "capacity_after": 256,
+                "setup": 0.097097,
+                "prefill": 102.871237,
+                "transfer": 0.488579,
+                "first_select": 0.208057,
+                "stage": 0.707481,
+                "replay_submit": 287.160847,
+                "return_copy": 0.30818,
+                "call": 436.610143
+              },
+              "cuda_event_ms": {
+                "setup": 0.10585600137710571,
+                "prefill": 102.91571044921875,
+                "stage": 1.0771520137786865,
+                "transfer": 0.5016639828681946,
+                "first_select": 0.5754879713058472,
+                "replay_span": 332.0657958984375,
+                "return_copy": 0.2287680059671402,
+                "replay_events_sum": 331.9644150733948
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 42.230497,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 8,
+                    "item_host_ms": 42.230497,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 8,
+                    "item_host_ms": 42.230497,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.023075,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.001223,
+                "capacity_after": 256,
+                "setup": 0.127043,
+                "prefill": 105.683074,
+                "transfer": 0.45705,
+                "first_select": 0.216443,
+                "stage": 0.679838,
+                "replay_submit": 287.059491,
+                "return_copy": 0.210759,
+                "call": 439.152535
+              },
+              "cuda_event_ms": {
+                "setup": 0.15971200168132782,
+                "prefill": 105.7146224975586,
+                "stage": 1.04038405418396,
+                "transfer": 0.46592000126838684,
+                "first_select": 0.5744640231132507,
+                "replay_span": 331.9285888671875,
+                "return_copy": 0.16767999529838562,
+                "replay_events_sum": 331.8170876502991
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 42.167833,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 7,
+                    "item_host_ms": 42.167833,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 7,
+                    "item_host_ms": 42.167833,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.019168,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.001,
+                "capacity_after": 256,
+                "setup": 0.099949,
+                "prefill": 105.311399,
+                "transfer": 0.468467,
+                "first_select": 0.209636,
+                "stage": 0.685702,
+                "replay_submit": 286.968503,
+                "return_copy": 0.242427,
+                "call": 438.780495
+              },
+              "cuda_event_ms": {
+                "setup": 0.08793599903583527,
+                "prefill": 105.35814666748047,
+                "stage": 1.052672028541565,
+                "transfer": 0.4782080054283142,
+                "first_select": 0.5744640231132507,
+                "replay_span": 331.89990234375,
+                "return_copy": 0.17398400604724884,
+                "replay_events_sum": 331.8058228492737
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 42.139722,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 6,
+                    "item_host_ms": 42.139722,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 6,
+                    "item_host_ms": 42.139722,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 1741.171523,
+          "final_sync_ms": 0.038025,
+          "ms_per_call": 435.29288075,
+          "ms_per_generated_token": 6.80145126171875,
+          "unallocated_residual_ms": 0.829453873334387,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.017373,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.00084,
+                "capacity_after": 256,
+                "setup": 0.107686,
+                "prefill": 98.515567,
+                "transfer": 0.456916,
+                "first_select": 0.20779,
+                "stage": 0.670464,
+                "replay_submit": 287.205521,
+                "return_copy": 0.198511,
+                "call": 432.280848
+              },
+              "cuda_event_ms": {
+                "setup": 0.0798719972372055,
+                "prefill": 98.55718231201172,
+                "stage": 1.0362880229949951,
+                "transfer": 0.4638719856739044,
+                "first_select": 0.5724160075187683,
+                "replay_span": 332.26751708984375,
+                "return_copy": 0.16259199380874634,
+                "replay_events_sum": 332.16531324386597
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 42.257653,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 12,
+                    "item_host_ms": 42.257653,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 12,
+                    "item_host_ms": 42.257653,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.018755,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000882,
+                "capacity_after": 256,
+                "setup": 0.104696,
+                "prefill": 99.845769,
+                "transfer": 0.477316,
+                "first_select": 0.210099,
+                "stage": 0.680445,
+                "replay_submit": 287.108893,
+                "return_copy": 0.182257,
+                "call": 433.378394
+              },
+              "cuda_event_ms": {
+                "setup": 0.11228799819946289,
+                "prefill": 99.88854217529297,
+                "stage": 1.0544320344924927,
+                "transfer": 0.466048002243042,
+                "first_select": 0.5883839726448059,
+                "replay_span": 332.0084533691406,
+                "return_copy": 0.1510400027036667,
+                "replay_events_sum": 331.9093108177185
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 42.138371,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 8,
+                    "item_host_ms": 42.138371,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 8,
+                    "item_host_ms": 42.138371,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.018102,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000926,
+                "capacity_after": 256,
+                "setup": 0.094705,
+                "prefill": 102.258338,
+                "transfer": 0.455691,
+                "first_select": 0.201356,
+                "stage": 0.661452,
+                "replay_submit": 286.922961,
+                "return_copy": 0.181382,
+                "call": 435.786235
+              },
+              "cuda_event_ms": {
+                "setup": 0.10003200173377991,
+                "prefill": 102.29987335205078,
+                "stage": 1.035264015197754,
+                "transfer": 0.46086400747299194,
+                "first_select": 0.574400007724762,
+                "replay_span": 332.07501220703125,
+                "return_copy": 0.1578879952430725,
+                "replay_events_sum": 331.97372674942017
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 42.196511,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 7,
+                    "item_host_ms": 42.196511,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 7,
+                    "item_host_ms": 42.196511,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.018722,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000961,
+                "capacity_after": 256,
+                "setup": 0.096729,
+                "prefill": 105.661293,
+                "transfer": 0.47244,
+                "first_select": 0.217001,
+                "stage": 0.694127,
+                "replay_submit": 287.24946200000005,
+                "return_copy": 0.285489,
+                "call": 439.596049
+              },
+              "cuda_event_ms": {
+                "setup": 0.10239999741315842,
+                "prefill": 105.704833984375,
+                "stage": 1.0577919483184814,
+                "transfer": 0.48028799891471863,
+                "first_select": 0.5775039792060852,
+                "replay_span": 332.2849426269531,
+                "return_copy": 0.20582400262355804,
+                "replay_events_sum": 332.1845760345459
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 42.326588,
+                  "prewait_host_ms": 0.0,
+                  "first": {
+                    "value": 6,
+                    "item_host_ms": 42.326588,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 6,
+                    "item_host_ms": 42.326588,
+                    "prewait_host_ms": 0.0,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "trace_wait": [
+        {
+          "wall_ms": 1786.549743,
+          "final_sync_ms": 0.031622,
+          "ms_per_call": 446.63743575,
+          "ms_per_generated_token": 6.97870993359375,
+          "unallocated_residual_ms": 1.1408959883742682,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.019131,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000829,
+                "capacity_after": 256,
+                "setup": 0.093223,
+                "prefill": 106.08186,
+                "transfer": 0.497441,
+                "first_select": 0.220816,
+                "stage": 0.721177,
+                "replay_submit": 287.63571600000006,
+                "return_copy": 0.18954,
+                "call": 440.401314
+              },
+              "cuda_event_ms": {
+                "setup": 0.08425600081682205,
+                "prefill": 106.19158172607422,
+                "stage": 1.090559959411621,
+                "transfer": 0.5099520087242126,
+                "first_select": 0.5806080102920532,
+                "replay_span": 332.6238708496094,
+                "return_copy": 0.14399999380111694,
+                "replay_events_sum": 332.52364683151245
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.14051,
+                  "prewait_host_ms": 42.144967,
+                  "first": {
+                    "value": 12,
+                    "item_host_ms": 0.14051,
+                    "prewait_host_ms": 42.144967,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 12,
+                    "item_host_ms": 0.14051,
+                    "prewait_host_ms": 42.144967,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.018797,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000799,
+                "capacity_after": 256,
+                "setup": 0.097606,
+                "prefill": 106.020754,
+                "transfer": 0.467151,
+                "first_select": 0.217869,
+                "stage": 0.693116,
+                "replay_submit": 288.07633100000004,
+                "return_copy": 0.223639,
+                "call": 440.523945
+              },
+              "cuda_event_ms": {
+                "setup": 0.09830400347709656,
+                "prefill": 106.06626892089844,
+                "stage": 1.052672028541565,
+                "transfer": 0.477183997631073,
+                "first_select": 0.5754879713058472,
+                "replay_span": 332.8399353027344,
+                "return_copy": 0.16556799411773682,
+                "replay_events_sum": 332.74265718460083
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.15935,
+                  "prewait_host_ms": 42.103134,
+                  "first": {
+                    "value": 8,
+                    "item_host_ms": 0.15935,
+                    "prewait_host_ms": 42.103134,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 8,
+                    "item_host_ms": 0.15935,
+                    "prewait_host_ms": 42.103134,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.019283,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000981,
+                "capacity_after": 256,
+                "setup": 0.107861,
+                "prefill": 105.794642,
+                "transfer": 0.665225,
+                "first_select": 0.324185,
+                "stage": 1.007877,
+                "replay_submit": 286.92052099999995,
+                "return_copy": 0.16873,
+                "call": 439.57569
+              },
+              "cuda_event_ms": {
+                "setup": 0.10412800312042236,
+                "prefill": 105.85600280761719,
+                "stage": 1.3086719512939453,
+                "transfer": 0.6799359917640686,
+                "first_select": 0.6287360191345215,
+                "replay_span": 331.9480285644531,
+                "return_copy": 0.1526080071926117,
+                "replay_events_sum": 331.8385591506958
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.115402,
+                  "prewait_host_ms": 42.092098,
+                  "first": {
+                    "value": 7,
+                    "item_host_ms": 0.115402,
+                    "prewait_host_ms": 42.092098,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 7,
+                    "item_host_ms": 0.115402,
+                    "prewait_host_ms": 42.092098,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.017465,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.00091,
+                "capacity_after": 256,
+                "setup": 0.097826,
+                "prefill": 131.236125,
+                "transfer": 0.481668,
+                "first_select": 0.214549,
+                "stage": 0.705486,
+                "replay_submit": 288.016175,
+                "return_copy": 0.196522,
+                "call": 465.925358
+              },
+              "cuda_event_ms": {
+                "setup": 0.1138560026884079,
+                "prefill": 131.27066040039062,
+                "stage": 1.0680320262908936,
+                "transfer": 0.4925439953804016,
+                "first_select": 0.5754879713058472,
+                "replay_span": 333.0641784667969,
+                "return_copy": 0.16566400229930878,
+                "replay_events_sum": 332.9689598083496
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.136749,
+                  "prewait_host_ms": 42.224743,
+                  "first": {
+                    "value": 6,
+                    "item_host_ms": 0.136749,
+                    "prewait_host_ms": 42.224743,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 6,
+                    "item_host_ms": 0.136749,
+                    "prewait_host_ms": 42.224743,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 2502.352187,
+          "final_sync_ms": 0.030916,
+          "ms_per_call": 625.58804675,
+          "ms_per_generated_token": 9.77481323046875,
+          "unallocated_residual_ms": 0.9917841700548706,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.018203,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.0009,
+                "capacity_after": 256,
+                "setup": 0.095456,
+                "prefill": 100.516631,
+                "transfer": 0.462668,
+                "first_select": 0.218766,
+                "stage": 0.687457,
+                "replay_submit": 286.92859599999997,
+                "return_copy": 0.182949,
+                "call": 434.077234
+              },
+              "cuda_event_ms": {
+                "setup": 0.08399999886751175,
+                "prefill": 100.56086730957031,
+                "stage": 1.0442880392074585,
+                "transfer": 0.47011199593544006,
+                "first_select": 0.574176013469696,
+                "replay_span": 332.000244140625,
+                "return_copy": 0.14233599603176117,
+                "replay_events_sum": 331.8948493003845
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.126721,
+                  "prewait_host_ms": 42.146268,
+                  "first": {
+                    "value": 12,
+                    "item_host_ms": 0.126721,
+                    "prewait_host_ms": 42.146268,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 12,
+                    "item_host_ms": 0.126721,
+                    "prewait_host_ms": 42.146268,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.018812,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000859,
+                "capacity_after": 256,
+                "setup": 0.097693,
+                "prefill": 99.021709,
+                "transfer": 0.51271,
+                "first_select": 0.20669,
+                "stage": 0.728415,
+                "replay_submit": 287.25649100000004,
+                "return_copy": 0.156142,
+                "call": 432.859708
+              },
+              "cuda_event_ms": {
+                "setup": 0.10444799810647964,
+                "prefill": 99.06175994873047,
+                "stage": 1.0967040061950684,
+                "transfer": 0.5232639908790588,
+                "first_select": 0.5734400153160095,
+                "replay_span": 332.2716064453125,
+                "return_copy": 0.13184000551700592,
+                "replay_events_sum": 332.16825819015503
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.113514,
+                  "prewait_host_ms": 42.210742,
+                  "first": {
+                    "value": 8,
+                    "item_host_ms": 0.113514,
+                    "prewait_host_ms": 42.210742,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 8,
+                    "item_host_ms": 0.113514,
+                    "prewait_host_ms": 42.210742,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.0171,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000824,
+                "capacity_after": 256,
+                "setup": 0.092843,
+                "prefill": 103.11321,
+                "transfer": 0.470471,
+                "first_select": 0.202028,
+                "stage": 0.676443,
+                "replay_submit": 286.70555100000007,
+                "return_copy": 0.199328,
+                "call": 436.716848
+              },
+              "cuda_event_ms": {
+                "setup": 0.09497600048780441,
+                "prefill": 103.17225646972656,
+                "stage": 1.0512640476226807,
+                "transfer": 0.4799039959907532,
+                "first_select": 0.5713599920272827,
+                "replay_span": 331.9971923828125,
+                "return_copy": 0.17929600179195404,
+                "replay_events_sum": 331.8968653678894
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.132436,
+                  "prewait_host_ms": 42.116876,
+                  "first": {
+                    "value": 7,
+                    "item_host_ms": 0.132436,
+                    "prewait_host_ms": 42.116876,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 7,
+                    "item_host_ms": 0.132436,
+                    "prewait_host_ms": 42.116876,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.019452,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000902,
+                "capacity_after": 256,
+                "setup": 0.099101,
+                "prefill": 114.270685,
+                "transfer": 0.486846,
+                "first_select": 0.207414,
+                "stage": 0.701243,
+                "replay_submit": 1012.6690049999999,
+                "return_copy": 0.190949,
+                "call": 1198.575806
+              },
+              "cuda_event_ms": {
+                "setup": 0.10547199845314026,
+                "prefill": 114.3193588256836,
+                "stage": 1.0690560340881348,
+                "transfer": 0.5089280009269714,
+                "first_select": 0.5601279735565186,
+                "replay_span": 1082.7069091796875,
+                "return_copy": 0.16652800142765045,
+                "replay_events_sum": 1082.5977973937988
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.129587,
+                  "prewait_host_ms": 42.081944,
+                  "first": {
+                    "value": 6,
+                    "item_host_ms": 0.129587,
+                    "prewait_host_ms": 42.081944,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 6,
+                    "item_host_ms": 0.129587,
+                    "prewait_host_ms": 42.081944,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "wall_ms": 1765.241743,
+          "final_sync_ms": 0.033692,
+          "ms_per_call": 441.31043575,
+          "ms_per_generated_token": 6.89547555859375,
+          "unallocated_residual_ms": 0.9371192918711131,
+          "calls": [
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.016566,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000745,
+                "capacity_after": 256,
+                "setup": 0.088099,
+                "prefill": 100.836851,
+                "transfer": 0.448203,
+                "first_select": 0.20676,
+                "stage": 0.662016,
+                "replay_submit": 287.0198079999999,
+                "return_copy": 0.168647,
+                "call": 434.323164
+              },
+              "cuda_event_ms": {
+                "setup": 0.08191999793052673,
+                "prefill": 100.87321472167969,
+                "stage": 1.0311039686203003,
+                "transfer": 0.4556159973144531,
+                "first_select": 0.5754879713058472,
+                "replay_span": 331.978759765625,
+                "return_copy": 0.15507200360298157,
+                "replay_events_sum": 331.88045024871826
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.117353,
+                  "prewait_host_ms": 42.081068,
+                  "first": {
+                    "value": 12,
+                    "item_host_ms": 0.117353,
+                    "prewait_host_ms": 42.081068,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 12,
+                    "item_host_ms": 0.117353,
+                    "prewait_host_ms": 42.081068,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.01723,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000956,
+                "capacity_after": 256,
+                "setup": 0.095407,
+                "prefill": 100.667496,
+                "transfer": 0.458202,
+                "first_select": 0.210472,
+                "stage": 0.688194,
+                "replay_submit": 287.13268199999993,
+                "return_copy": 0.190688,
+                "call": 434.225409
+              },
+              "cuda_event_ms": {
+                "setup": 0.10444799810647964,
+                "prefill": 100.71068572998047,
+                "stage": 1.0557440519332886,
+                "transfer": 0.4835200011730194,
+                "first_select": 0.5722240209579468,
+                "replay_span": 331.97259521484375,
+                "return_copy": 0.15887999534606934,
+                "replay_events_sum": 331.8713278770447
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.131436,
+                  "prewait_host_ms": 42.130331,
+                  "first": {
+                    "value": 8,
+                    "item_host_ms": 0.131436,
+                    "prewait_host_ms": 42.130331,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 8,
+                    "item_host_ms": 0.131436,
+                    "prewait_host_ms": 42.130331,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.018448,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000809,
+                "capacity_after": 256,
+                "setup": 0.098517,
+                "prefill": 104.545461,
+                "transfer": 0.485564,
+                "first_select": 0.259581,
+                "stage": 0.752054,
+                "replay_submit": 288.30043399999994,
+                "return_copy": 0.159333,
+                "call": 439.323945
+              },
+              "cuda_event_ms": {
+                "setup": 0.0952640026807785,
+                "prefill": 104.8729248046875,
+                "stage": 2.039616107940674,
+                "transfer": 1.5143040418624878,
+                "first_select": 0.5253120064735413,
+                "replay_span": 331.9388122558594,
+                "return_copy": 0.15219199657440186,
+                "replay_events_sum": 331.8357768058777
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.103043,
+                  "prewait_host_ms": 42.097022,
+                  "first": {
+                    "value": 7,
+                    "item_host_ms": 0.103043,
+                    "prewait_host_ms": 42.097022,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 7,
+                    "item_host_ms": 0.103043,
+                    "prewait_host_ms": 42.097022,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            },
+            {
+              "host_ms": {
+                "head_lookup_or_create": 0.021619,
+                "capture_count": 0,
+                "capacity_before": 256,
+                "ensure_capacity": 0.000844,
+                "capacity_after": 256,
+                "setup": 0.101736,
+                "prefill": 123.617457,
+                "transfer": 0.440124,
+                "first_select": 0.203576,
+                "stage": 0.648412,
+                "replay_submit": 287.152105,
+                "return_copy": 0.166661,
+                "call": 457.24962
+              },
+              "cuda_event_ms": {
+                "setup": 0.11059200018644333,
+                "prefill": 123.66336059570312,
+                "stage": 1.0342400074005127,
+                "transfer": 0.44646400213241577,
+                "first_select": 0.5877760052680969,
+                "replay_span": 332.10675048828125,
+                "return_copy": 0.16844800114631653,
+                "replay_events_sum": 332.0115213394165
+              },
+              "readbacks": {
+                "eos": {
+                  "count": 0,
+                  "item_host_ms": 0,
+                  "prewait_host_ms": 0,
+                  "first": null,
+                  "last": null
+                },
+                "overflow": {
+                  "count": 1,
+                  "item_host_ms": 0.114261,
+                  "prewait_host_ms": 42.153957,
+                  "first": {
+                    "value": 6,
+                    "item_host_ms": 0.114261,
+                    "prewait_host_ms": 42.153957,
+                    "completed_replay_submissions": 63
+                  },
+                  "last": {
+                    "value": 6,
+                    "item_host_ms": 0.114261,
+                    "prewait_host_ms": 42.153957,
+                    "completed_replay_submissions": 63
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "medians": {
+      "plain": {
+        "final_sync_ms": 0.041852,
+        "host_ms.call": 1742.1377670000002,
+        "ms_per_call": 435.56222075,
+        "ms_per_generated_token": 6.80565969921875,
+        "wall_ms": 1742.248883
+      },
+      "item_only": {
+        "final_sync_ms": 0.041214,
+        "host_ms.call": 1746.615733,
+        "ms_per_call": 436.67439825,
+        "ms_per_generated_token": 6.82303747265625,
+        "readback.eos.count": 0,
+        "readback.eos.item_host_ms": 0,
+        "readback.eos.prewait_host_ms": 0,
+        "readback.overflow.count": 4,
+        "readback.overflow.item_host_ms": 172.58104500000002,
+        "readback.overflow.prewait_host_ms": 0.0,
+        "wall_ms": 1746.697593
+      },
+      "trace": {
+        "cuda_event_ms.first_select": 2.3127039670944214,
+        "cuda_event_ms.prefill": 413.46495819091797,
+        "cuda_event_ms.replay_events_sum": 1328.2329268455505,
+        "cuda_event_ms.replay_span": 1328.6359252929688,
+        "cuda_event_ms.return_copy": 0.7376319915056229,
+        "cuda_event_ms.setup": 0.39641599357128143,
+        "cuda_event_ms.stage": 4.297600150108337,
+        "cuda_event_ms.transfer": 1.9937280118465424,
+        "final_sync_ms": 0.033566,
+        "host_ms.call": 1754.786172,
+        "host_ms.capacity_after": 1024,
+        "host_ms.capacity_before": 1024,
+        "host_ms.capture_count": 0,
+        "host_ms.ensure_capacity": 0.0036090000000000002,
+        "host_ms.first_select": 0.8559289999999999,
+        "host_ms.head_lookup_or_create": 0.072952,
+        "host_ms.prefill": 413.291918,
+        "host_ms.replay_submit": 1148.486837,
+        "host_ms.return_copy": 0.963905,
+        "host_ms.setup": 0.403816,
+        "host_ms.stage": 2.83763,
+        "host_ms.transfer": 1.947473,
+        "ms_per_call": 438.73109725,
+        "ms_per_generated_token": 6.85517339453125,
+        "readback.eos.count": 0,
+        "readback.eos.item_host_ms": 0,
+        "readback.eos.prewait_host_ms": 0,
+        "readback.overflow.count": 4,
+        "readback.overflow.item_host_ms": 168.85308,
+        "readback.overflow.prewait_host_ms": 0.0,
+        "unallocated_residual_ms": 0.8602185202255441,
+        "wall_ms": 1754.924389
+      },
+      "trace_wait": {
+        "cuda_event_ms.first_select": 2.279103994369507,
+        "cuda_event_ms.prefill": 430.1201858520508,
+        "cuda_event_ms.replay_events_sum": 1330.0738229751587,
+        "cuda_event_ms.replay_span": 1330.4760131835938,
+        "cuda_event_ms.return_copy": 0.6278399974107742,
+        "cuda_event_ms.setup": 0.3922239989042282,
+        "cuda_event_ms.stage": 4.519935965538025,
+        "cuda_event_ms.transfer": 2.159615993499756,
+        "final_sync_ms": 0.031622,
+        "host_ms.call": 1786.4263070000002,
+        "host_ms.capacity_after": 1024,
+        "host_ms.capacity_before": 1024,
+        "host_ms.capture_count": 0,
+        "host_ms.ensure_capacity": 0.003485,
+        "host_ms.first_select": 0.880389,
+        "host_ms.head_lookup_or_create": 0.073863,
+        "host_ms.prefill": 429.667265,
+        "host_ms.replay_submit": 1150.648743,
+        "host_ms.return_copy": 0.729368,
+        "host_ms.setup": 0.385093,
+        "host_ms.stage": 2.793558,
+        "host_ms.transfer": 1.932695,
+        "ms_per_call": 446.63743575,
+        "ms_per_generated_token": 6.97870993359375,
+        "readback.eos.count": 0,
+        "readback.eos.item_host_ms": 0,
+        "readback.eos.prewait_host_ms": 0,
+        "readback.overflow.count": 4,
+        "readback.overflow.item_host_ms": 0.502258,
+        "readback.overflow.prewait_host_ms": 168.55583000000001,
+        "unallocated_residual_ms": 0.9917841700548706,
+        "wall_ms": 1786.549743
+      }
+    },
+    "paired_repetitions": [
+      {
+        "item_hook_minus_plain_wall_ms": -13.91234200000008,
+        "trace_minus_plain_wall_ms": -0.030320999999958076,
+        "prewait_minus_trace_wall_ms": 31.625354000000016,
+        "eos_trace_item_minus_ready_item_ms": 0,
+        "eos_removed_item_wait_minus_measured_prewait_ms": 0,
+        "overflow_trace_item_minus_ready_item_ms": 168.301069,
+        "overflow_removed_item_wait_minus_measured_prewait_ms": -0.2638729999999896
+      },
+      {
+        "item_hook_minus_plain_wall_ms": 14.818956000000071,
+        "trace_minus_plain_wall_ms": 204.95360900000014,
+        "prewait_minus_trace_wall_ms": 560.5547179999999,
+        "eos_trace_item_minus_ready_item_ms": 0,
+        "eos_removed_item_wait_minus_measured_prewait_ms": 0,
+        "overflow_trace_item_minus_ready_item_ms": 168.33323499999997,
+        "overflow_removed_item_wait_minus_measured_prewait_ms": -0.22259500000004095
+      },
+      {
+        "item_hook_minus_plain_wall_ms": 4.448710000000119,
+        "trace_minus_plain_wall_ms": -1.0773599999999988,
+        "prewait_minus_trace_wall_ms": 24.070220000000063,
+        "eos_trace_item_minus_ready_item_ms": 0,
+        "eos_removed_item_wait_minus_measured_prewait_ms": 0,
+        "overflow_trace_item_minus_ready_item_ms": 168.45303,
+        "overflow_removed_item_wait_minus_measured_prewait_ms": -0.009347999999988588
+      }
+    ],
+    "paired_medians": {
+      "eos_removed_item_wait_minus_measured_prewait_ms": 0,
+      "eos_trace_item_minus_ready_item_ms": 0,
+      "item_hook_minus_plain_wall_ms": 4.448710000000119,
+      "overflow_removed_item_wait_minus_measured_prewait_ms": -0.22259500000004095,
+      "overflow_trace_item_minus_ready_item_ms": 168.33323499999997,
+      "prewait_minus_trace_wall_ms": 31.625354000000016,
+      "trace_minus_plain_wall_ms": -0.030320999999958076
+    }
+  },
+  "wall_s": 56.185694894,
+  "base_commit": "73d8d395a0395e56aac2a0b125d431b35265ddc7",
+  "original_file_sha256": {
+    "evaluate.py": "61ca3f5199f240e8840a2f25fe8738a0150245933e2b11ddd8114fc7a9214412",
+    "initial.py": "6bc2b35880f142aecbfb17fc7b7499282d29c06fc0f46b1694421fbdac64cb22",
+    "prompts_evolve.json": "b497d980e003b1bcd147d69f27dbd740590bbc21b3ce2099e3ea4a0aba866100",
+    "prompts_holdout.json": "2fc728ad28f7ae1c9039decebddfb70bab89bb5d8b9550ee0cdfae660525e23a",
+    "scripts/verify_phase2.py": "f0de1669593d0123926e7586553d96067b1fbb9af84ad06f15afd20dd55a7643",
+    "scripts/spike_common.py": "9c14762c2b905f7627279f8bd735ca91c66155abbb89699d7e171cd3fdb65c46"
+  },
+  "official_baseline": {
+    "returncode": 0,
+    "wall_s": 29.78,
+    "public_metrics": {
+      "decode_tok_s": 146.53783119799405,
+      "token_match_rate": 1.0,
+      "ref_ppl": 1.406298113806552,
+      "cand_ppl": 1.406298113806552,
+      "ppl_ratio": 1.0,
+      "vram_peak_mib": 1962.44091796875
+    },
+    "correctness": {
+      "correct": true,
+      "error": ""
+    },
+    "timed_runs": [
+      {
+        "run": 1,
+        "wall_s_reported": 1.747,
+        "decode_tok_s_reported": 146.538,
+        "ms_per_call_from_reported_rate": 436.746782404564,
+        "ms_per_generated_token_from_reported_rate": 6.824168475071312
+      },
+      {
+        "run": 2,
+        "wall_s_reported": 1.751,
+        "decode_tok_s_reported": 146.244,
+        "ms_per_call_from_reported_rate": 437.62479144443535,
+        "ms_per_generated_token_from_reported_rate": 6.837887366319302
+      },
+      {
+        "run": 3,
+        "wall_s_reported": 1.737,
+        "decode_tok_s_reported": 147.367,
+        "ms_per_call_from_reported_rate": 434.28990208119865,
+        "ms_per_generated_token_from_reported_rate": 6.785779720018729
+      }
+    ],
+    "evidence": {
+      "stdout.log": "/tmp/qwen-profile2.dapbEd/official/stdout.log",
+      "stderr.log": "/tmp/qwen-profile2.dapbEd/official/stderr.log",
+      "metrics.json": "/tmp/qwen-profile2.dapbEd/official/metrics.json",
+      "correct.json": "/tmp/qwen-profile2.dapbEd/official/correct.json",
+      "time.txt": "/tmp/qwen-profile2.dapbEd/official/time.txt",
+      "exit_code": "/tmp/qwen-profile2.dapbEd/official/exit_code"
+    },
+    "contexts": [
+      187,
+      187,
+      197,
+      198
+    ],
+    "actual_generated_per_call": 64,
+    "return_width": 64,
+    "eos_token_id": null,
+    "inference_mode": true,
+    "return_logits_in_speed_runs": false,
+    "ms_per_call": 436.7472855083179,
+    "ms_per_generated_token": 6.824176336067467
+  },
+  "official_readback_counts": {
+    "groups": {
+      "accuracy_speed_pass": [
+        {
+          "input_tokens": 187,
+          "returned": 64,
+          "replays": 63,
+          "eos_after_replays": [],
+          "overflow_after_replays": [
+            63
+          ]
+        },
+        {
+          "input_tokens": 187,
+          "returned": 64,
+          "replays": 63,
+          "eos_after_replays": [],
+          "overflow_after_replays": [
+            63
+          ]
+        },
+        {
+          "input_tokens": 197,
+          "returned": 64,
+          "replays": 63,
+          "eos_after_replays": [],
+          "overflow_after_replays": [
+            63
+          ]
+        },
+        {
+          "input_tokens": 198,
+          "returned": 64,
+          "replays": 63,
+          "eos_after_replays": [],
+          "overflow_after_replays": [
+            63
+          ]
+        }
+      ],
+      "warmup": [
+        {
+          "input_tokens": 187,
+          "returned": 64,
+          "replays": 63,
+          "eos_after_replays": [],
+          "overflow_after_replays": [
+            63
+          ]
+        },
+        {
+          "input_tokens": 187,
+          "returned": 64,
+          "replays": 63,
+          "eos_after_replays": [],
+          "overflow_after_replays": [
+            63
+          ]
+        },
+        {
+          "input_tokens": 197,
+          "returned": 64,
+          "replays": 63,
+          "eos_after_replays": [],
+          "overflow_after_replays": [
+            63
+          ]
+        },
+        {
+          "input_tokens": 198,
+          "returned": 64,
+          "replays": 63,
+          "eos_after_replays": [],
+          "overflow_after_replays": [
+            63
+          ]
+        }
+      ],
+      "timed_runs": [
+        [
+          {
+            "input_tokens": 187,
+            "returned": 64,
+            "replays": 63,
+            "eos_after_replays": [],
+            "overflow_after_replays": [
+              63
+            ]
+          },
+          {
+            "input_tokens": 187,
+            "returned": 64,
+            "replays": 63,
+            "eos_after_replays": [],
+            "overflow_after_replays": [
+              63
+            ]
+          },
+          {
+            "input_tokens": 197,
+            "returned": 64,
+            "replays": 63,
+            "eos_after_replays": [],
+            "overflow_after_replays": [
+              63
+            ]
+          },
+          {
+            "input_tokens": 198,
+            "returned": 64,
+            "replays": 63,
+            "eos_after_replays": [],
+            "overflow_after_replays": [
+              63
+            ]
+          }
+        ],
+        [
+          {
+            "input_tokens": 187,
+            "returned": 64,
+            "replays": 63,
+            "eos_after_replays": [],
+            "overflow_after_replays": [
+              63
+            ]
+          },
+          {
+            "input_tokens": 187,
+            "returned": 64,
+            "replays": 63,
+            "eos_after_replays": [],
+            "overflow_after_replays": [
+              63
+            ]
+          },
+          {
+            "input_tokens": 197,
+            "returned": 64,
+            "replays": 63,
+            "eos_after_replays": [],
+            "overflow_after_replays": [
+              63
+            ]
+          },
+          {
+            "input_tokens": 198,
+            "returned": 64,
+            "replays": 63,
+            "eos_after_replays": [],
+            "overflow_after_replays": [
+              63
+            ]
+          }
+        ],
+        [
+          {
+            "input_tokens": 187,
+            "returned": 64,
+            "replays": 63,
+            "eos_after_replays": [],
+            "overflow_after_replays": [
+              63
+            ]
+          },
+          {
+            "input_tokens": 187,
+            "returned": 64,
+            "replays": 63,
+            "eos_after_replays": [],
+            "overflow_after_replays": [
+              63
+            ]
+          },
+          {
+            "input_tokens": 197,
+            "returned": 64,
+            "replays": 63,
+            "eos_after_replays": [],
+            "overflow_after_replays": [
+              63
+            ]
+          },
+          {
+            "input_tokens": 198,
+            "returned": 64,
+            "replays": 63,
+            "eos_after_replays": [],
+            "overflow_after_replays": [
+              63
+            ]
+          }
+        ]
+      ]
+    },
+    "wall_s": 29.58,
+    "returncode": 0,
+    "evidence": {
+      "readbacks.json": "/tmp/qwen-profile2.dapbEd/official-counts/readbacks.json",
+      "stdout.log": "/tmp/qwen-profile2.dapbEd/official-counts/stdout.log",
+      "stderr.log": "/tmp/qwen-profile2.dapbEd/official-counts/stderr.log",
+      "metrics.json": "/tmp/qwen-profile2.dapbEd/official-counts/metrics.json",
+      "correct.json": "/tmp/qwen-profile2.dapbEd/official-counts/correct.json",
+      "time.txt": "/tmp/qwen-profile2.dapbEd/official-counts/time.txt",
+      "exit_code": "/tmp/qwen-profile2.dapbEd/official-counts/exit_code"
+    },
+    "public_metrics": {
+      "decode_tok_s": 144.96543668443047,
+      "token_match_rate": 1.0,
+      "ref_ppl": 1.406298113806552,
+      "cand_ppl": 1.406298113806552,
+      "ppl_ratio": 1.0,
+      "vram_peak_mib": 1962.44091796875
+    }
+  },
+  "baseline_phase3_verification": {
+    "candidate": "/home/smorce/agent-manager-local/swarm-worktrees/c5a8e68ae4d2/T1/task/qwen_backbone/initial.py",
+    "candidate_sha256": "6bc2b35880f142aecbfb17fc7b7499282d29c06fc0f46b1694421fbdac64cb22",
+    "threshold_input": "160",
+    "threshold_tok_s": 160.0,
+    "official_runs": [
+      {
+        "directory": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/official-1",
+        "stdout": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/official-1/stdout.log",
+        "stderr": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/official-1/stderr.log",
+        "returncode": 0,
+        "timed_out": false,
+        "wall_s": 30.4430806330638,
+        "correct_path": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/official-1/results/correct.json",
+        "metrics_path": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/official-1/results/metrics.json",
+        "correct": true,
+        "token_match_rate": 1.0,
+        "decode_tok_s": 146.17364362400505,
+        "correctness_passed": true,
+        "valid_speed": true,
+        "evaluation_error": ""
+      },
+      {
+        "directory": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/official-2",
+        "stdout": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/official-2/stdout.log",
+        "stderr": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/official-2/stderr.log",
+        "returncode": 0,
+        "timed_out": false,
+        "wall_s": 29.294564940035343,
+        "correct_path": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/official-2/results/correct.json",
+        "metrics_path": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/official-2/results/metrics.json",
+        "correct": true,
+        "token_match_rate": 1.0,
+        "decode_tok_s": 146.2491801499657,
+        "correctness_passed": true,
+        "valid_speed": true,
+        "evaluation_error": ""
+      },
+      {
+        "directory": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/official-3",
+        "stdout": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/official-3/stdout.log",
+        "stderr": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/official-3/stderr.log",
+        "returncode": 0,
+        "timed_out": false,
+        "wall_s": 30.337122955010273,
+        "correct_path": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/official-3/results/correct.json",
+        "metrics_path": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/official-3/results/metrics.json",
+        "correct": true,
+        "token_match_rate": 1.0,
+        "decode_tok_s": 146.28462734835412,
+        "correctness_passed": true,
+        "valid_speed": true,
+        "evaluation_error": ""
+      }
+    ],
+    "median_decode_tok_s": 146.2491801499657,
+    "official_correctness_passed": true,
+    "correctness_passed": true,
+    "speed_passed": false,
+    "lifecycle_passed": true,
+    "protected_files_match": true,
+    "passed": false,
+    "errors": [],
+    "reference_sha256": "6bc2b35880f142aecbfb17fc7b7499282d29c06fc0f46b1694421fbdac64cb22",
+    "lifecycle": {
+      "directory": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/eos-fallback",
+      "stdout": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/eos-fallback/stdout.log",
+      "stderr": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/eos-fallback/stderr.log",
+      "returncode": 0,
+      "timed_out": false,
+      "wall_s": 15.30522890901193
+    },
+    "wall_s": 105.3823333280161,
+    "summary_path": "/tmp/qwen-profile2.dapbEd/qwen-phase3-mc_apm3z/summary.json",
+    "returncode": 1,
+    "failures_tested": {
+      "nonfinite_threshold": "/tmp/qwen-phase3-lt60ig70/summary.json",
+      "modified_evolve_prompt": "/tmp/qwen-profile2.dapbEd/qwen-phase3-j13hl6i0/summary.json"
+    }
+  },
+  "comparison": {
+    "spike_path": "task/qwen_backbone/SPIKE.json",
+    "spike_pure_replay_median_ms": 5.2254719734191895,
+    "spike_context": 512,
+    "spike_warmup_replays": 30,
+    "spike_timed_replays": 256,
+    "official_effective_ms_per_generated_token": 6.824176336067467,
+    "effective_minus_spike_ms": 1.5987043626482773,
+    "wall_ms_to_save_for_160_tok_s": 146.9891420332715
+  },
+  "diagnostic_evidence": {
+    "diagnostic.json": "/tmp/qwen-profile2.dapbEd/diagnostic.json",
+    "profile_driver.py": "/tmp/qwen-profile2.dapbEd/profile_driver.py",
+    "trace_official.py": "/tmp/qwen-profile2.dapbEd/trace_official.py",
+    "profile-stdout.log": "/tmp/qwen-profile2.dapbEd/profile-stdout.log",
+    "profile-stderr.log": "/tmp/qwen-profile2.dapbEd/profile-stderr.log",
+    "profile-time.txt": "/tmp/qwen-profile2.dapbEd/profile-time.txt",
+    "profile-exit-code": "/tmp/qwen-profile2.dapbEd/profile-exit-code"
+  },
+  "diagnostic_process_wall_s": 59.12,
+  "successful_measurements_and_baseline_validation_wall_s_sum": 223.86233332801612
+}
