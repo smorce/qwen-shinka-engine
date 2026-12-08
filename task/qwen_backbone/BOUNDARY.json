@@ -1,0 +1,83 @@
+{
+ "all_exact": false,
+ "cells": [
+  {
+   "prompt": 1,
+   "gen": 1,
+   "exact": true,
+   "match_rate": 1.0
+  },
+  {
+   "prompt": 1,
+   "gen": 8,
+   "exact": true,
+   "match_rate": 1.0
+  },
+  {
+   "prompt": 1,
+   "gen": 64,
+   "exact": true,
+   "match_rate": 1.0
+  },
+  {
+   "prompt": 16,
+   "gen": 1,
+   "exact": true,
+   "match_rate": 1.0
+  },
+  {
+   "prompt": 16,
+   "gen": 8,
+   "exact": true,
+   "match_rate": 1.0
+  },
+  {
+   "prompt": 16,
+   "gen": 64,
+   "exact": false,
+   "match_rate": 0.984375
+  },
+  {
+   "prompt": 512,
+   "gen": 1,
+   "exact": true,
+   "match_rate": 1.0
+  },
+  {
+   "prompt": 512,
+   "gen": 8,
+   "exact": true,
+   "match_rate": 1.0
+  },
+  {
+   "prompt": 512,
+   "gen": 64,
+   "exact": true,
+   "match_rate": 1.0
+  },
+  {
+   "prompt": 512,
+   "gen": 256,
+   "exact": true,
+   "match_rate": 1.0
+  },
+  {
+   "prompt": 4096,
+   "gen": 1,
+   "exact": true,
+   "match_rate": 1.0
+  },
+  {
+   "prompt": 4096,
+   "gen": 8,
+   "exact": true,
+   "match_rate": 1.0
+  },
+  {
+   "prompt": 4096,
+   "gen": 64,
+   "exact": true,
+   "match_rate": 1.0
+  }
+ ]
+}

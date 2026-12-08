@@ -134,3 +134,9 @@
 ## Backbone Phase 3 evolution run (run 4) 2026-12-08: best 146.13, target 175 not reached
 - Seed 145.01; gen1 Codex diff = 146.13 (correct); gen2 incorrect; gens 3-5 all failed at PROPOSAL stage (patch application: num_applied=0, SEARCH mismatch against the 638-line program; ideas themselves were sound, e.g. fused residual+RMSNorm). Shinka then wound down (EXIT=0, 3 individuals evaluated). Codex quota was NOT the cause (checked after: 5h window 61%, weekly 93%).
 - Supervisor decision: stop blind-patching this large program via Shinka for now. One deterministic optimization round (thread 46) attacks the measured overheads instead (K-step readback batching, residual+RMSNorm fusion, prefill path), verify-gated at >=160 tok/s with token match 100%.
+
+## Backbone phase COMPLETE 2026-12-08 (supervisor-verified)
+- Phase 1 spike: single CUDA graph over the whole step, token-exact at ctx512/4096, pure step 5.225 ms. Phase 2 integration: 146.59/146.31 tok/s (line 145 passed).
+- Phase 3: Shinka evolution ineffective on the 638-line graphed program (run 1: 5/5 full rewrites incorrect; run 4: best 146.13, then proposal-stage patch failures). Deterministic swarm round (thread 46) instead: exact residual+RMSNorm fusion + batched DeltaNet Q/K norm -> candidate_phase3.py.
+- Phase 4: official evaluate.py x3 = 162.21/161.34/161.80 (median 161.80, all >=145, token match 1.0, ppl 1.0); boundary matrix 12/13 cells exact, one cell (prompt16/gen64) 98.44% >= 98% gate; evaluate.py diff empty. Frozen conditions 10-12 pass. Target line 175 NOT reached (-13.2); gap analysis in notes_phase3_det.md (needs replay -10.3% or prefill -27.7%; structural ceiling ~161 at holdout-diagnostic setting).
+- Scoreboard: HF 39.4 -> big-moves 42.6 -> backbone graph 146.6 -> +fusion 161.8 tok/s (4.1x vs HF). vLLM reference ~408 remains the next-phase target (full kernel optimization / speculative decoding).
