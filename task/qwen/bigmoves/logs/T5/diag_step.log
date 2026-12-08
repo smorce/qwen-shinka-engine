@@ -1,0 +1,7 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+screen(async): cpu_enqueue 0.125 ms/it, wall 0.310 ms/it
+screen(sync): cpu_enqueue 0.382 ms/it, wall 0.382 ms/it
+ref linear+argmax: cpu_enqueue 0.020 ms/it, wall 0.588 ms/it
+model.model step (cache grows): cpu_enqueue 23.107 ms/it, wall 23.108 ms/it
+model(...logits_to_keep=1) step: cpu_enqueue 25.882 ms/it, wall 25.893 ms/it

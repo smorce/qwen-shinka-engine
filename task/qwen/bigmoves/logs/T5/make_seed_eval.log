@@ -1,0 +1,19 @@
+{
+ "median": {
+  "combined_score": 41.0082384435479,
+  "decode_tok_s": 41.0082384435479,
+  "token_match_rate": 1.0,
+  "ppl_ratio": 1.0,
+  "vram_peak_mib": 1750.412109375
+ },
+ "ratio_to_baseline": {
+  "decode_tok_s": 0.9990008693408825,
+  "vram_peak_mib": 1.1631343373171472
+ },
+ "gate": {
+  "all_correct": true,
+  "all_token_match_ge_0.98": true,
+  "all_ppl_ratio_le_1.01": true,
+  "median_ge_baseline": false
+ }
+}

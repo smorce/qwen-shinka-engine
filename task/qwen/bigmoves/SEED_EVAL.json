@@ -1,0 +1,77 @@
+{
+  "program": "task/qwen_bigmoves/initial.py",
+  "model_id": "Qwen/Qwen3.5-0.8B",
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "runs": [
+    {
+      "run": 1,
+      "correct": true,
+      "error": "",
+      "combined_score": 41.0082384435479,
+      "decode_tok_s": 41.0082384435479,
+      "token_match_rate": 1.0,
+      "ppl_ratio": 1.0,
+      "vram_peak_mib": 1750.412109375,
+      "results_dir": "task/qwen/bigmoves/logs/T5/run1"
+    },
+    {
+      "run": 2,
+      "correct": true,
+      "error": "",
+      "combined_score": 40.68389781014466,
+      "decode_tok_s": 40.68389781014466,
+      "token_match_rate": 1.0,
+      "ppl_ratio": 1.0,
+      "vram_peak_mib": 1750.412109375,
+      "results_dir": "task/qwen/bigmoves/logs/T5/run2"
+    },
+    {
+      "run": 3,
+      "correct": true,
+      "error": "",
+      "combined_score": 41.87802520935298,
+      "decode_tok_s": 41.87802520935298,
+      "token_match_rate": 1.0,
+      "ppl_ratio": 1.0,
+      "vram_peak_mib": 1750.412109375,
+      "results_dir": "task/qwen/bigmoves/logs/T5/run3"
+    }
+  ],
+  "median": {
+    "combined_score": 41.0082384435479,
+    "decode_tok_s": 41.0082384435479,
+    "token_match_rate": 1.0,
+    "ppl_ratio": 1.0,
+    "vram_peak_mib": 1750.412109375
+  },
+  "baseline": {
+    "median_tok_per_sec": 41.0492520097647,
+    "vram_peak_mib": 1504.90966796875,
+    "source": "task/qwen/bigmoves/BASELINE.json"
+  },
+  "ratio_to_baseline": {
+    "decode_tok_s": 0.9990008693408825,
+    "vram_peak_mib": 1.1631343373171472
+  },
+  "gate": {
+    "all_correct": true,
+    "all_token_match_ge_0.98": true,
+    "all_ppl_ratio_le_1.01": true,
+    "median_ge_baseline": false
+  },
+  "LM_HEAD_ARTIFACTS_DIR": "unset",
+  "verify_run": {
+    "log": "task/qwen/bigmoves/logs/T5/verify1.log",
+    "exit": "exit=0",
+    "median_combined_score": 42.238877516885545,
+    "combined_scores": [
+      42.238877516885545,
+      42.40989268483972,
+      41.24402170264674
+    ],
+    "ratio_to_baseline": 1.0289804429770817
+  },
+  "command": "$PY task/qwen_bigmoves/evaluate.py --program_path task/qwen_bigmoves/initial.py --results_dir task/qwen/bigmoves/logs/T5/run{1,2,3}  (PY=/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python; sequential; pre-run nvidia-smi in runN/nvidia_smi_before.log)",
+  "generated_by": "task/qwen/bigmoves/logs/T5/make_seed_eval.py",
+  "generated_at": "2026-12-08T16:17:11+09:00"
+}

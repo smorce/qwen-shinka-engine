@@ -79,3 +79,20 @@
 - 要点：合格条件は「部品（LM head 二段選別）で設計目安を満たし、全体では悪化させない＋統合されていること」。全体5%短縮は Amdahl（head は現状の約2%）のため次フェーズへ先送り。1島・最大12世代・総評価24個体・進化ラン上限2.5時間。精度ゲート不変、`evaluate.py` 無改変。
 - 前提照合：土台モデル経由の logits が通常経路と完全一致（差 0.0）を確認済み。
 - 次は Phase 0（ベースライン確定）→ Phase 1（基底の事前計算＋計測ハーネス）から実装に入る。
+
+## 2026-12-08 — 大きな手 Phase 0〜2 結果（T5 まとめ）
+- **BASELINE**（`task/qwen/bigmoves/BASELINE.json`、T1）：無改変の initial.py で 41.41 / 39.80 / 41.05 tok/s、中央値 **41.049**、VRAM ピーク 1505 MiB。1 回あたりのばらつきは約 4%。
+- **bench_screening**（`task/qwen/bigmoves/bench_screening.json`、T4）：10,000 ステップで上界違反 0、token_id 不一致 0、首位 logit の BF16 不一致 0。
+  全幅採点率は p50 4e-6、p95 2.8e-5（生存行は最大 37 行）。head 単体は参照 0.548 ms に対して 0.382 ms（**ratio 0.697**）。
+  ただし 2.2 節の Q 基底 + Cauchy-Schwarz 上界では 1 行も除外できなかった（`bench_screening_torch.json`、ratio 4.61）。そのため T4 は **INT8 粗採点の厳密上界**に切り替え、
+  最終段は cublasLt を ctypes で直接呼んで参照とビット一致させた。**凍結設計 2.2 節からの逸脱で、総監督の事後承認が要る**（notes_T4.md）。
+- **SEED_EVAL**（`task/qwen/bigmoves/SEED_EVAL.json`、T5）：シード `task/qwen_bigmoves/initial.py`（T4 の Triton 版をブロック内へ移植。B=1 では head を CUDA グラフで再生し、ステップごとのホスト同期をしない）。
+  精度は毎回完全一致（一致率 1.0、ppl_ratio 1.0）。正式の 3 回の中央値は **41.008 tok/s（0.999 倍）**、確認方法を 1 回実行したときは **42.239（1.029 倍）**。同じプロセスでの A/B は 1.013 倍。
+  **E2E はベースラインとノイズの範囲で同じ**で、「中央値 ≥ ベースライン」は実行ごとに通ったり通らなかったりする。
+  理由：1 ステップ約 23 ms の大半は `model.model` の CPU 起動コスト（約 2,000 演算/ステップ）で、head の GPU 短縮は CPU の陰に隠れる（notes_T5.md）。VRAM ピークは 1750 MiB（1.16 倍）。
+- 各タスクの記録：`task/qwen/bigmoves/notes_T1.md`〜`notes_T5.md`。
+- **未実施**：
+  - ステップレイテンシ p95 の計測ラッパー（総監督注記 2：evaluate.py は無改変のまま `decode_greedy` を薄く包んで測る）。T1 は中央値と VRAM だけを凍結しており、合格条件 6（p95 ≤ 102%）は未計測。
+  - Phase 3 の進化ラン設定（1 島、`patch_types=["full","diff"]`、最大 12 世代・24 個体・2.5 時間、変異子モデル固定、シード `task/qwen_bigmoves/initial.py`）。
+    E2E を伸ばす余地は head ではなく `model.model` の CPU 起動コスト（DeltaNet のカーネル化、デコードステップの CUDA グラフ化）にある。課題文でここへ誘導することを推奨する。
+  - INT8 方式（2.2 節からの逸脱）の承認。cublasLt の内部アルゴリズム（algoId 13 / customOption 11）への依存は、初期化時の全幅一致チェックで検出する。
