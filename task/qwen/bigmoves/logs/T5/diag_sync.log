@@ -1,0 +1,39 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/lib/python3.12/site-packages/torch/cuda/__init__.py:1150: UserWarning: Synchronization debug mode is a prototype feature and does not yet detect all synchronizing operations (Triggered internally at /pytorch/torch/csrc/cuda/Module.cpp:978.)
+  torch._C._cuda_set_sync_debug_mode(debug_mode)
+WARNING:2026-12-08 16:06:09 1721385:1721385 init.cpp:107] function cbapi->getCuptiStatus() failed with error CUPTI_ERROR_NOT_INITIALIZED (15)
+WARNING:2026-12-08 16:06:09 1721385:1721385 init.cpp:108] CUPTI initialization failed - CUDA profiler activities will be missing
+INFO:2026-12-08 16:06:09 1721385:1721385 init.cpp:110] If you see CUPTI_ERROR_INSUFFICIENT_PRIVILEGES, refer to https://developer.nvidia.com/nvidia-development-tools-solutions-err-nvgpuctrperm-cupti
+sync warnings: 0
+---------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                         Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg    # of Calls  
+---------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                    aten::mul        15.59%      14.617ms        15.59%      14.617ms       6.799us          2150  
+                                  aten::copy_        15.46%      14.498ms        15.46%      14.498ms       6.249us          2320  
+                                     aten::mm        10.65%       9.986ms        10.65%       9.986ms      10.737us           930  
+                                    aten::add         9.79%       9.174ms         9.79%       9.174ms       6.721us          1365  
+                                  aten::rsqrt         3.62%       3.398ms         3.62%       3.398ms       5.909us           575  
+                                    aten::pow         3.55%       3.332ms         3.66%       3.430ms       8.685us           395  
+                                   aten::mean         3.43%       3.219ms         3.43%       3.219ms       8.150us           395  
+                                    aten::sum         3.25%       3.045ms         3.30%       3.097ms       8.603us           360  
+                               aten::_to_copy         2.78%       2.610ms        18.09%      16.959ms       8.437us          2010  
+                          aten::empty_strided         2.73%       2.559ms         2.73%       2.559ms       1.254us          2040  
+                                    aten::cat         2.63%       2.465ms         2.63%       2.465ms       8.963us           275  
+                                   aten::silu         2.45%       2.293ms         2.45%       2.293ms       7.642us           300  
+                                 aten::matmul         2.19%       2.057ms        14.04%      13.166ms      14.081us           935  
+                             aten::as_strided         1.75%       1.638ms         1.75%       1.638ms       0.267us          6140  
+                                    aten::exp         1.37%       1.289ms         1.37%       1.289ms       7.162us           180  
+                                    aten::neg         1.23%       1.155ms         1.23%       1.155ms       7.700us           150  
+                              aten::transpose         1.10%       1.036ms         1.86%       1.748ms       0.881us          1985  
+                                      aten::t         1.08%       1.010ms         2.08%       1.953ms       2.100us           930  
+                                     aten::to         1.05%     985.388us        19.14%      17.944ms       6.658us          2695  
+                                aten::sigmoid         1.01%     945.924us         1.01%     945.924us       7.883us           120  
+                                 aten::linear         0.84%     790.120us        16.71%      15.662ms      16.841us           930  
+                                  aten::slice         0.82%     766.618us         1.30%       1.220ms       0.621us          1965  
+                      aten::_conv_depthwise2d         0.80%     750.557us         1.06%     990.830us      11.009us            90  
+                                aten::reshape         0.73%     686.771us         1.68%       1.574ms       0.897us          1755  
+                               aten::softplus         0.70%     655.109us         0.70%     655.109us       7.279us            90  
+---------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 93.758ms
+

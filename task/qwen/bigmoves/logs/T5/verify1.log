@@ -1,0 +1,11 @@
+Timed run 1: 6.061 s, 42.239 tok/s
+Timed run 2: 6.033 s, 42.433 tok/s
+Timed run 3: 6.108 s, 41.911 tok/s
+Timed run 1: 6.036 s, 42.410 tok/s
+Timed run 2: 6.106 s, 41.926 tok/s
+Timed run 3: 6.032 s, 42.442 tok/s
+Timed run 1: 6.927 s, 36.955 tok/s
+Timed run 2: 5.967 s, 42.905 tok/s
+Timed run 3: 6.207 s, 41.244 tok/s
+seed median 42.238877516885545 baseline 41.0492520097647 [42.238877516885545, 42.40989268483972, 41.24402170264674]
+exit=0
