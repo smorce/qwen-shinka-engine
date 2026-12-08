@@ -111,3 +111,8 @@
 ### T5 seed integration: gate PASS, condition 6 OPEN
 - Seed (task/qwen_bigmoves/, supervisor-merged 5bae8e7): evaluate.py + prompts byte-identical to task/qwen (cmp verified in the task verify run); accuracy gate passed; speeds x3 = 42.23 / 39.88 / 40.29, median 40.29 = 98.1% of baseline median 41.05. Condition 6 (>=100%) NOT met - recorded as open, not relabelled.
 - Suspected cause: per-step integration overhead (kernel launches + a per-step .item() sync in _screen_argmax) exceeding the 0.166 ms/step head saving. One bounded fix round (thread 41) targets this; if the median still falls short, escalate to the user before Phase 3.
+
+## Supervisor note 2026-12-08: condition 6 CLOSED (thread 41, T5fix-A/B)
+- Profiling (T5fix-A) isolated the integration overhead; fix (T5fix-B) graph-replays the screening-head kernels per step (_decode_fast). Exactness machinery untouched (kernels, bounds, margins, CAP=64, final-stage cublasLt match, init full-width check all unchanged; diff limited to decode_greedy onward). Backbone / whole-step graph capture NOT touched (Phase 3+ scope per design).
+- Official measurement: evaluate.py x3 medians 42.64 / 41.55 / 42.05 -> median 42.05 >= baseline 41.05. Condition 6 (>=100%) MET. Caveat kept on record: within-run variance is large (37.5-43.6 tok/s across timed runs), so the margin is thin; Phase 4 will re-confirm with the frozen protocol.
+- Phase 0-2 pass conditions now: 1,2,3,4,6,8,9 met; 5 superseded by the INT8 amendment; 7 belongs to Phase 3.
