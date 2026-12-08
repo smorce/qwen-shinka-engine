@@ -1,0 +1,13 @@
+<NAME>
+select_token_output
+</NAME>
+<DESCRIPTION>
+生成トークンの書き込み先を `select` で直接取得し、`copy_` で書き込む。各ステップの複合インデックス代入を簡略化して、ホスト側の処理負荷を減らす。書き込み先と値は同じで、logits、KV キャッシュ、出力形状、EOS の処理を維持する。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        generated_ids[:, step] = next_ids
+=======
+        generated_ids.select(1, step).copy_(next_ids)
+>>>>>>> REPLACE
+</DIFF>

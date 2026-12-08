@@ -1,0 +1,17 @@
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights:  11%|█         | 34/320 [00:00<00:01, 242.24it/s]
+Loading weights:  18%|█▊        | 59/320 [00:00<00:03, 65.52it/s] 
+Loading weights:  22%|██▎       | 72/320 [00:01<00:04, 60.37it/s]
+Loading weights:  25%|██▌       | 81/320 [00:01<00:04, 52.47it/s]
+Loading weights:  28%|██▊       | 88/320 [00:01<00:05, 39.89it/s]
+Loading weights:  29%|██▉       | 94/320 [00:01<00:06, 33.79it/s]
+Loading weights:  31%|███       | 99/320 [00:02<00:06, 34.39it/s]
+Loading weights:  33%|███▎      | 106/320 [00:02<00:06, 31.78it/s]
+Loading weights:  34%|███▍      | 110/320 [00:02<00:07, 29.96it/s]
+Loading weights:  36%|███▌      | 114/320 [00:02<00:07, 28.86it/s]
+Loading weights:  37%|███▋      | 118/320 [00:03<00:09, 20.56it/s]
+Loading weights:  38%|███▊      | 122/320 [00:03<00:08, 23.32it/s]
+Loading weights:  40%|████      | 129/320 [00:03<00:06, 28.19it/s]
+Loading weights: 100%|██████████| 320/320 [00:03<00:00, 93.83it/s]

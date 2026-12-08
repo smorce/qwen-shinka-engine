@@ -1,0 +1,13 @@
+<NAME>
+inplace_eos_mask
+</NAME>
+<DESCRIPTION>
+argmax が新規に確保したトークン ID に EOS マスクをインプレースで適用し、EOS 指定時の各ステップでマスク適用前のテンソルコピーを省きます。終了済み系列を EOS で埋める動作は同じで、logits と KV キャッシュには触れません。SEARCH の行は提示された編集範囲内に一度だけ現れます。実機での速度は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+=======
+            next_ids.masked_fill_(finished, eos_token_id)
+>>>>>>> REPLACE
+</DIFF>

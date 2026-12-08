@@ -1,0 +1,21 @@
+<NAME>
+compile_model_forward
+</NAME>
+<DESCRIPTION>
+Use torch.compile on the model to fuse operations and reduce kernel launch overhead during the decode loop. This is the single highest-impact optimization for autoregressive decoding without CUDA graphs.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+    current_ids = input_ids
+    past_key_values = None
+=======
+    compiled_model = torch.compile(model, mode="reduce-overhead", fullgraph=True)
+    current_ids = input_ids
+    past_key_values = None
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        outputs = model(
+=======
+        outputs = compiled_model(
+>>>>>>> REPLACE
+</DIFF>

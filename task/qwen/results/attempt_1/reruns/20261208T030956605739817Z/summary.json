@@ -1,0 +1,129 @@
+{
+  "shinka_exit": 0,
+  "programs": [
+    {
+      "id": "90ec8e20-795d-430e-a649-6bffaa1ce534",
+      "generation": 0,
+      "model": null,
+      "correct": true,
+      "combined_score": 40.49648239471241
+    },
+    {
+      "id": "34feaf2d-7ff5-4ece-9a00-f2893365a024",
+      "generation": 1,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": true,
+      "combined_score": 41.072373118894994,
+      "novelty_review": {
+        "parent_generation": 0,
+        "cosine": 0.9994255181910144,
+        "reason": "keep",
+        "candidate": false
+      }
+    },
+    {
+      "id": "ed6a8e6d-7288-4d33-b7df-72cc6f80ed09",
+      "generation": 2,
+      "model": "headless/antigravity",
+      "correct": true,
+      "combined_score": 39.78664388550736,
+      "novelty_review": {
+        "parent_generation": 1,
+        "cosine": 0.9995099933482402,
+        "reason": "keep",
+        "candidate": false
+      }
+    },
+    {
+      "id": "69b0f5a7-6f03-48ba-a9ea-620e256b3f60",
+      "generation": 3,
+      "model": "headless/claude",
+      "correct": true,
+      "combined_score": 41.26494219122254,
+      "novelty_review": {
+        "parent_generation": 1,
+        "cosine": 0.9982085848458547,
+        "reason": "keep",
+        "candidate": false
+      }
+    },
+    {
+      "id": "723dc251-064b-4878-9bcd-8876553f8d81",
+      "generation": 4,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": true,
+      "combined_score": 41.20655969385352,
+      "novelty_review": {
+        "parent_generation": 3,
+        "cosine": 0.9989664205015315,
+        "reason": "keep",
+        "candidate": false
+      }
+    }
+  ],
+  "failed_proposals": [],
+  "correct_mutations": {
+    "headless/codex@gpt-6.2-sol": 2,
+    "headless/claude": 1,
+    "headless/antigravity": 1
+  },
+  "novelty_threshold": 0.788,
+  "codex_turn_context_models": {
+    "01a253a2-4eba-70a0-b7b6-b4a8d5ef8417": [
+      "gpt-6.2-sol"
+    ],
+    "01a253a6-124f-70b3-a2d4-d1605d82475b": [
+      "gpt-6.2-sol"
+    ]
+  },
+  "codex_rate_limits": [
+    {
+      "thread_id": "01a253a2-4eba-70a0-b7b6-b4a8d5ef8417",
+      "plan": "plus",
+      "credits": {
+        "has_credits": false,
+        "unlimited": false,
+        "balance": "0E-10"
+      }
+    },
+    {
+      "thread_id": "01a253a6-124f-70b3-a2d4-d1605d82475b",
+      "plan": "plus",
+      "credits": {
+        "has_credits": false,
+        "unlimited": false,
+        "balance": "0E-10"
+      }
+    }
+  ],
+  "claude_api_key_sources": [
+    "none"
+  ],
+  "claude_rate_limits": [
+    {
+      "status": "allowed_warning",
+      "resetsAt": 1796749200,
+      "rateLimitType": "seven_day",
+      "utilization": 0.87,
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "surpassedThreshold": 0.75,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.11,
+          "resetsAt": 1796713200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.87,
+          "resetsAt": 1796749200,
+          "status": "allowed_warning",
+          "surpassedThreshold": 0.75
+        }
+      },
+      "overageEnabled": false
+    }
+  ],
+  "failures": []
+}

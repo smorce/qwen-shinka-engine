@@ -1,0 +1,16 @@
+[
+  {
+    "thread_id": "01a24bbc-708e-7662-be80-c71dc8465fc1",
+    "source": "sessions/2026/12/06/rollout-2026-12-06T23-22-50-01a24bbc-708e-7662-be80-c71dc8465fc1.jsonl",
+    "timestamp": "2026-12-06T14:22:52.861Z",
+    "type": "turn_context",
+    "model": "gpt-6.2-sol"
+  },
+  {
+    "thread_id": "01a24bc3-0496-7873-a90b-62bdb4c41425",
+    "source": "sessions/2026/12/06/rollout-2026-12-06T23-30-02-01a24bc3-0496-7873-a90b-62bdb4c41425.jsonl",
+    "timestamp": "2026-12-06T14:30:04.512Z",
+    "type": "turn_context",
+    "model": "gpt-6.2-sol"
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "generation": 3,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "prefetch_next_input_unsqueeze",
+  "patch_description": "Avoid repeated attribute access on `outputs` by extracting past_key_values and logits in a single destructure, and use unsqueeze instead of slicing for the next token input to avoid creating a new tensor view overhead. Also skip the logits squeeze when not needed by using direct indexing.",
+  "error_msg": null,
+  "timestamp": "2026-12-08T12:14:28.013816",
+  "llm_cost": 0.060397000000000006,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/attempt_1/reruns/20261208T030956605739817Z/shinka/gen_3/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

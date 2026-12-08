@@ -1,0 +1,14 @@
+<NAME>
+argmax_into_output
+</NAME>
+<DESCRIPTION>
+`argmax` の出力先に生成済みトークンの当該ステップの列ビューを指定し、毎ステップの一時テンソルの確保を省きます。EOS 未指定時は後続の代入が同じ領域へのコピーになるため、実データの転送も省けます。EOS 指定時は既存のマスク処理で確定したトークンを同じ列に書き戻します。CUDA での速度は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        next_ids = logits.argmax(dim=-1)
+=======
+        next_ids = generated_ids.select(1, step)
+        torch.argmax(logits, dim=-1, out=next_ids)
+>>>>>>> REPLACE
+</DIFF>

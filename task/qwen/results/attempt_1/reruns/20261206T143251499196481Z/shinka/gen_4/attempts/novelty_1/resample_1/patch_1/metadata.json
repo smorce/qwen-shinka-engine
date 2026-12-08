@@ -1,0 +1,15 @@
+{
+  "generation": 4,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "squeeze_single_token_logits",
+  "patch_description": "`logits_to_keep=1` \u304c\u8fd4\u3059 `[batch, 1, vocab]` \u306e\u30c6\u30f3\u30bd\u30eb\u306b `squeeze(1)` \u3092\u9069\u7528\u3057\u3001\u5404\u30b9\u30c6\u30c3\u30d7\u306e\u30b9\u30e9\u30a4\u30b9\u3068\u30a4\u30f3\u30c7\u30c3\u30af\u30b9\u9078\u629e\u3092\u5358\u4e00\u306e\u30d3\u30e5\u30fc\u64cd\u4f5c\u306b\u7f6e\u304d\u63db\u3048\u307e\u3059\u3002\u30ed\u30b8\u30c3\u30c8\u306e\u5024\u3001BF16 \u306e\u578b\u3001`[batch, vocab]` \u306e\u5f62\u72b6\u3092\u4fdd\u3063\u305f\u307e\u307e\u3001CPU \u5074\u306e\u30a4\u30f3\u30c7\u30c3\u30af\u30b9\u51e6\u7406\u3092\u6e1b\u3089\u3057\u307e\u3059\u3002KV \u30ad\u30e3\u30c3\u30b7\u30e5\u3001\u30c8\u30fc\u30af\u30f3\u9078\u629e\u3001EOS \u51e6\u7406\u306f\u5f93\u6765\u3069\u304a\u308a\u3067\u3059\u3002SEARCH \u884c\u306f\u63d0\u793a\u3055\u308c\u305f\u73fe\u5728\u306e\u30d7\u30ed\u30b0\u30e9\u30e0\u306e\u7de8\u96c6\u5bfe\u8c61\u30d6\u30ed\u30c3\u30af\u5185\u306b\uff11\u56de\u3060\u3051\u51fa\u73fe\u3057\u307e\u3059\u3002\u901f\u5ea6\u5411\u4e0a\u306f\u672a\u8a08\u6e2c\u3067\u3059\u3002",
+  "error_msg": null,
+  "timestamp": "2026-12-06T23:38:44.964018",
+  "llm_cost": 0.0132648,
+  "llm_model": "headless/codex@gpt-6.2-sol",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/attempt_1/reruns/20261206T143251499196481Z/shinka/gen_4/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

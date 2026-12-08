@@ -1,0 +1,125 @@
+{
+  "shinka_exit": 0,
+  "programs": [
+    {
+      "id": "17bddbeb-87d0-4705-82c9-4333633e02d8",
+      "generation": 0,
+      "model": null,
+      "correct": true,
+      "combined_score": 42.13521667406417
+    },
+    {
+      "id": "317dd520-4a7d-4823-8b45-b99c2bdd8041",
+      "generation": 1,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": true,
+      "combined_score": 39.05368464515742,
+      "novelty_review": {
+        "parent_generation": 0,
+        "cosine": 0.9994675911110827,
+        "reason": "keep",
+        "candidate": false
+      }
+    },
+    {
+      "id": "5c17ead9-6bd2-4e68-b232-1ba6f4d97df7",
+      "generation": 3,
+      "model": "headless/claude",
+      "correct": false,
+      "combined_score": 0.0,
+      "novelty_review": {
+        "parent_generation": 0,
+        "cosine": 0.998622239711584,
+        "reason": "keep",
+        "candidate": false
+      }
+    },
+    {
+      "id": "202b8f8e-7164-42c5-b019-467b22354561",
+      "generation": 4,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": true,
+      "combined_score": 40.028111673651416,
+      "novelty_review": {
+        "parent_generation": 0,
+        "cosine": 0.999029818612761,
+        "reason": "keep",
+        "candidate": false
+      }
+    }
+  ],
+  "failed_proposals": [
+    {
+      "generation": 2,
+      "model": "headless/antigravity",
+      "correct": null,
+      "combined_score": null,
+      "reason": "LLM response content was None.",
+      "quota_messages": []
+    }
+  ],
+  "correct_mutations": {
+    "headless/codex@gpt-6.2-sol": 2,
+    "headless/claude": 0,
+    "headless/antigravity": 0
+  },
+  "novelty_threshold": 0.788,
+  "codex_turn_context_models": {
+    "01a24bbc-708e-7662-be80-c71dc8465fc1": [
+      "gpt-6.2-sol"
+    ],
+    "01a24bc3-0496-7873-a90b-62bdb4c41425": [
+      "gpt-6.2-sol"
+    ]
+  },
+  "codex_rate_limits": [
+    {
+      "thread_id": "01a24bbc-708e-7662-be80-c71dc8465fc1",
+      "plan": "plus",
+      "credits": {
+        "has_credits": false,
+        "unlimited": false,
+        "balance": "0E-10"
+      }
+    },
+    {
+      "thread_id": "01a24bc3-0496-7873-a90b-62bdb4c41425",
+      "plan": "plus",
+      "credits": {
+        "has_credits": false,
+        "unlimited": false,
+        "balance": "0E-10"
+      }
+    }
+  ],
+  "claude_api_key_sources": [
+    "none"
+  ],
+  "claude_rate_limits": [
+    {
+      "status": "allowed",
+      "resetsAt": 1796569200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.04,
+          "resetsAt": 1796569200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.46,
+          "resetsAt": 1796749200,
+          "status": "allowed"
+        }
+      }
+    }
+  ],
+  "failures": [
+    "Expected evaluated programs for all generations 0 through 4.",
+    "No correct mutation for headless/claude.",
+    "No correct mutation for headless/antigravity."
+  ]
+}

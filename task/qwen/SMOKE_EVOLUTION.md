@@ -1,5 +1,28 @@
 # Qwen 5世代煙試験
 
+## 合格した再実行
+
+同じ実行で世代 0〜4 を採点し、Shinka の終了コードは `0`。
+[集計](results/attempt_1/reruns/20261208T030956605739817Z/summary.json)・[SQLite](results/attempt_1/reruns/20261208T030956605739817Z/shinka/programs.sqlite)・[設定](results/attempt_1/reruns/20261208T030956605739817Z/config.yaml)・[実行ログ](results/attempt_1/reruns/20261208T030956605739817Z/run.log)・[キーの unset 記録](results/attempt_1/reruns/20261208T030956605739817Z/environment.log)
+
+スコアはデコード速度の中央値（tok/s）。
+
+| 世代 | 系統 | correct | スコア | 証跡 |
+|---:|---|---|---:|---|
+| 0 | 初期プログラム | true | 40.49648239471241 | [評価](results/attempt_1/reruns/20261208T030956605739817Z/shinka/gen_0/results/correct.json) |
+| 1 | `headless/codex@gpt-6.2-sol` | true | 41.072373118894994 | [評価](results/attempt_1/reruns/20261208T030956605739817Z/shinka/gen_1/results/correct.json) |
+| 2 | `headless/antigravity` | true | 39.78664388550736 | [評価](results/attempt_1/reruns/20261208T030956605739817Z/shinka/gen_2/results/correct.json) |
+| 3 | `headless/claude` | true | 41.26494219122254 | [評価](results/attempt_1/reruns/20261208T030956605739817Z/shinka/gen_3/results/correct.json) |
+| 4 | `headless/codex@gpt-6.2-sol` | true | 41.20655969385352 | [評価](results/attempt_1/reruns/20261208T030956605739817Z/shinka/gen_4/results/correct.json) |
+
+- `headless/codex@gpt-6.2-sol` の有効変異は 2 件。
+- `headless/claude` の有効変異は 1 件。
+- `headless/antigravity` の有効変異は 1 件。
+
+Codex の実モデルは `gpt-6.2-sol`。 [モデル記録](results/attempt_1/reruns/20261208T030956605739817Z/codex_turn_contexts.json)
+
+<!-- 合格した再実行の記録ここまで -->
+
 ## 差し戻し後の再実行
 
 2026-12-04 16:39（日本時間）の再確認でも、Antigravity の週次枠は残量 **0%**、回復予定は **2026-12-08 15:19:30（日本時間）** だった。Codex と Claude の課金経路の照会は通過し、Antigravity の利用枠チェックで終了コード `1` を返した。この起動での推論回数は 0 回。 [事前確認の JSON](results/attempt_1/reruns/20261204T073958006169221Z/billing_preflight.json)・[実行ログ](results/attempt_1/reruns/20261204T073958006169221Z/run.log)・[キーの unset 記録](results/attempt_1/reruns/20261204T073958006169221Z/environment.log)
