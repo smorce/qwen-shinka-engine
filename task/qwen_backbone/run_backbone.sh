@@ -115,7 +115,7 @@ max_proposal_jobs: 1
 max_db_workers: 1
 evo:
   num_generations: $gens
-  llm_models: ["headless/codex@gpt-6.2-sol", "headless/antigravity"]
+  llm_models: ["headless/codex@gpt-6.2-sol"]
   llm_dynamic_selection: ucb
   llm_dynamic_selection_kwargs:
     seed: 12
