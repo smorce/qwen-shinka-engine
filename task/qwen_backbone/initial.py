@@ -41,11 +41,13 @@ import json
 import triton
 import triton.language as tl
 from torch.nn import functional as F
+from torch.nn.attention import SDPBackend, sdpa_kernel
 _VOCAB = 248320
 _HIDDEN = 1024
 _CAP = 64
 _U32 = 2.0 ** -24
 _HEADS = {}
+_MAX_CONTEXT = 8192
 def _gamma(n):
     return n * _U32 / (1 - n * _U32)
 def _round_up_f32(x):
@@ -406,13 +408,221 @@ def _decode(model, head, input_ids, steps, eos_token_id, return_logits):
             logits[:, step, :] = F.linear(h, weight).to(model.dtype)
         current = next_ids[:, None]
     return (generated, logits) if return_logits else generated
+
+
+class _StaticDecoder:
+    """eager prefill の状態を固定バッファに移し、1トークンずつ再生する。"""
+
+    def __init__(self, backbone, head):
+        from transformers.models.qwen3_5.modeling_qwen3_5 import apply_rotary_pos_emb
+
+        self.backbone = backbone
+        self.head = head
+        self.device = head.weight.device
+        self._apply_rope = apply_rotary_pos_emb
+        self.pos_buf = torch.zeros(1, device=self.device, dtype=torch.long)
+        self.arange_buf = torch.arange(_MAX_CONTEXT, device=self.device, dtype=torch.long)
+        self.hidden_buf = torch.empty_like(head.hidden)
+        self.cos, self.sin = backbone.rotary_emb(self.hidden_buf, self.arange_buf[None, :])
+        self.history = None
+        self.graph = None
+
+        self.layer_states = []
+        for layer in self.backbone.layers:
+            if layer.layer_type == "linear_attention":
+                mixer = layer.linear_attn
+                # HF の LinearAttentionLayer は再帰状態も conv と同じ dtype で保持する。
+                dtype = mixer.in_proj_qkv.weight.dtype
+                conv = torch.zeros(
+                    (1, mixer.conv_dim, mixer.conv_kernel_size), device=self.device, dtype=dtype
+                )
+                recurrent = torch.zeros(
+                    (1, mixer.num_v_heads, mixer.head_k_dim, mixer.head_v_dim),
+                    device=self.device,
+                    dtype=dtype,
+                )
+                # 推論中は一定の減衰係数を先に求め、再生ごとの変換と指数計算を省く。
+                decay = -mixer.A_log.float().exp()
+                self.layer_states.append((conv, recurrent, decay))
+            else:
+                attn = layer.self_attn
+                shape = (1, attn.config.num_key_value_heads, _MAX_CONTEXT, attn.head_dim)
+                # MATH SDPA が使う FP32 に書き込み時点で変換し、全長の再変換を省く。
+                keys = torch.zeros(shape, device=self.device, dtype=torch.float32)
+                values = torch.zeros_like(keys)
+                self.layer_states.append((keys, values))
+
+    def stage_prefill(self, out, length):
+        for layer, state, cache in zip(
+            self.backbone.layers, self.layer_states, out.past_key_values.layers, strict=True
+        ):
+            if layer.layer_type == "linear_attention":
+                conv, recurrent, _ = state
+                conv.copy_(cache.conv_states)
+                recurrent.copy_(cache.recurrent_states)
+            else:
+                keys, values = state
+                keys[:, :, :length].copy_(cache.keys)
+                values[:, :, :length].copy_(cache.values)
+        self.pos_buf.fill_(length)
+        _reset[(1,)](self.head.overflow, self.head.cursor)
+        self.hidden_buf.copy_(out.last_hidden_state[:, -1, :])
+        self.head.launch(self.hidden_buf, self.history)
+
+    @staticmethod
+    def _gated_delta(mixer, hidden, conv_state, recurrent_state, decay):
+        batch, seq_len, _ = hidden.shape
+        mixed_qkv = mixer.in_proj_qkv(hidden).transpose(1, 2)
+        z = mixer.in_proj_z(hidden).reshape(batch, seq_len, -1, mixer.head_v_dim)
+        b = mixer.in_proj_b(hidden)
+        a = mixer.in_proj_a(hidden)
+
+        # 本環境では両関数とも Transformers の PyTorch フォールバックを指す。
+        mixed_qkv = mixer.causal_conv1d_update(
+            mixed_qkv, conv_state, mixer.conv1d.weight.squeeze(1), mixer.conv1d.bias, mixer.activation
+        ).transpose(1, 2)
+        query, key, value = mixed_qkv.split((mixer.key_dim, mixer.key_dim, mixer.value_dim), dim=-1)
+        query = query.reshape(batch, seq_len, -1, mixer.head_k_dim)
+        key = key.reshape(batch, seq_len, -1, mixer.head_k_dim)
+        value = value.reshape(batch, seq_len, -1, mixer.head_v_dim)
+        beta = b.sigmoid()
+        g = decay * F.softplus(a.float() + mixer.dt_bias)
+        groups = mixer.num_v_heads // mixer.num_k_heads
+        if groups > 1:
+            query = query.repeat_interleave(groups, dim=2)
+            key = key.repeat_interleave(groups, dim=2)
+
+        core, updated = mixer.recurrent_gated_delta_rule(
+            query, key, value, g=g, beta=beta, initial_state=recurrent_state,
+            output_final_state=True, use_qk_l2norm_in_kernel=True,
+        )
+        recurrent_state.copy_(updated)
+        core = mixer.norm(core.reshape(-1, mixer.head_v_dim), z.reshape(-1, mixer.head_v_dim))
+        return mixer.out_proj(core.reshape(batch, seq_len, -1))
+
+    def _attention(self, attn, hidden, keys, values, cos, sin, mask):
+        input_shape = hidden.shape[:-1]
+        head_shape = (*input_shape, -1, attn.head_dim)
+        query, gate = attn.q_proj(hidden).view(*input_shape, -1, attn.head_dim * 2).chunk(2, dim=-1)
+        gate = gate.reshape(*input_shape, -1)
+        query = attn.q_norm(query.view(head_shape)).transpose(1, 2)
+        key = attn.k_norm(attn.k_proj(hidden).view(head_shape)).transpose(1, 2)
+        value = attn.v_proj(hidden).view(head_shape).transpose(1, 2)
+        query, key = self._apply_rope(query, key, cos, sin)
+        keys.index_copy_(2, self.pos_buf, key.float())
+        values.index_copy_(2, self.pos_buf, value.float())
+
+        # 同じ KV ヘッドを参照するクエリを束ね、位置マスクを共有する。
+        query = query.reshape(1, keys.shape[1], attn.num_key_value_groups, attn.head_dim)
+        output = F.scaled_dot_product_attention(
+            query.float(), keys, values, attn_mask=mask,
+            dropout_p=attn.attention_dropout if attn.training else 0.0,
+            scale=attn.scaling,
+        )
+        output = output.to(hidden.dtype).reshape(*input_shape, -1).contiguous() * torch.sigmoid(gate)
+        return attn.o_proj(output)
+
+    def step(self):
+        hidden = self.backbone.embed_tokens(self.head.token_input)
+        cos = self.cos.index_select(1, self.pos_buf)
+        sin = self.sin.index_select(1, self.pos_buf)
+        # 未来位置を -inf にし、同じマスクを全注意層で共有する。
+        mask = (self.arange_buf > self.pos_buf).view(1, 1, 1, _MAX_CONTEXT)
+        mask = torch.zeros_like(mask, dtype=torch.float32).masked_fill_(mask, float("-inf"))
+        for layer, state in zip(self.backbone.layers, self.layer_states):
+            residual = hidden
+            hidden = layer.input_layernorm(hidden)
+            if layer.layer_type == "linear_attention":
+                hidden = self._gated_delta(layer.linear_attn, hidden, *state)
+            else:
+                hidden = self._attention(layer.self_attn, hidden, *state, cos, sin, mask)
+            hidden = residual + hidden
+
+            residual = hidden
+            hidden = layer.post_attention_layernorm(hidden)
+            hidden = residual + layer.mlp(hidden)
+
+        self.hidden_buf.copy_(self.backbone.norm(hidden)[:, -1, :])
+        self.head.launch(self.hidden_buf, self.history)
+        self.pos_buf.add_(1)
+
+    def ensure_capacity(self, steps):
+        if self.graph is not None and steps <= self.history.numel():
+            return
+
+        self.graph = None
+        self.history = self.head.output.new_empty((min(_MAX_CONTEXT, triton.next_power_of_2(steps)),))
+        current = torch.cuda.current_stream(self.device)
+        side = torch.cuda.Stream(device=self.device)
+        side.wait_stream(current)
+        with torch.cuda.stream(side), sdpa_kernel(SDPBackend.MATH):
+            _reset[(1,)](self.head.overflow, self.head.cursor)
+            self.head.output.zero_()
+            # ウォームアップの位置を範囲内に保ち、後続の prefill で全状態を上書きする。
+            for _ in range(3):
+                self.pos_buf.zero_()
+                self.step()
+            self.pos_buf.zero_()
+        current.wait_stream(side)
+        graph = torch.cuda.CUDAGraph()
+        with sdpa_kernel(SDPBackend.MATH), torch.cuda.graph(graph, stream=side):
+            self.step()
+        self.graph = graph
+
+
+def _static_for(model, head):
+    stream = torch.cuda.current_stream(head.weight.device)
+    key = (stream.device, stream.cuda_stream)
+    states = model.__dict__.setdefault("_qwen_backbone_static", {})
+    state = states.get(key)
+    if state is None or state.head is not head:
+        state = _StaticDecoder(model.model, head)
+        states[key] = state
+    return state
+
+
+def _decode_static(state, input_ids, steps, eos_token_id):
+    state.ensure_capacity(steps)
+    out = state.backbone(input_ids=input_ids, past_key_values=None, use_cache=True)
+    state.stage_prefill(out, input_ids.shape[1])
+    del out
+    replay = state.graph.replay
+    if eos_token_id is None:
+        for _ in range(1, steps):
+            replay()
+        generated = steps
+    else:
+        for generated in range(1, steps + 1):
+            if state.head.output.item() == eos_token_id or generated == steps:
+                break
+            replay()
+
+    if state.head.overflow.item() > _CAP:
+        return None
+
+    # 返却結果を静的履歴から切り離し、EOS 以降も eager と同じ固定幅で返す。
+    result = input_ids.new_empty((1, steps))
+    result[0, :generated].copy_(state.history[:generated])
+    if generated < steps:
+        result[0, generated:].fill_(eos_token_id)
+    return result
+
+
 @torch.inference_mode()
 def decode_greedy(model, input_ids, max_new_tokens, eos_token_id=None, return_logits=False):
     batch = input_ids.shape[0]
     if max_new_tokens <= 0 or batch == 0:
         return _decode(model, None, input_ids, max_new_tokens, eos_token_id, return_logits)
+    if input_ids.ndim == 2 and input_ids.shape[1] + max_new_tokens > _MAX_CONTEXT:
+        return _decode(model, None, input_ids, max_new_tokens, eos_token_id, return_logits)
     with torch.cuda.device(model.lm_head.weight.device):
         head = _head_for(model.lm_head.weight)
+        if batch == 1 and input_ids.ndim == 2 and input_ids.shape[1] > 0 and not return_logits:
+            state = _static_for(model, head)
+            result = _decode_static(state, input_ids, max_new_tokens, eos_token_id)
+            if result is not None:
+                return result
+            return _decode(model, None, input_ids, max_new_tokens, eos_token_id, return_logits)
         record = batch == 1 and eos_token_id is None and not return_logits
         if record:
             _record_tokens(model.model, head, input_ids, max_new_tokens)
