@@ -1,0 +1,15 @@
+<NAME>
+squeeze_step_logits
+</NAME>
+<DESCRIPTION>
+`logits_to_keep=1` が返すロジットの系列次元を `squeeze(1)` で取り除き、各デコードステップのビュー操作を１回に減らします。ロジットの値と形状、argmax の結果、KV キャッシュ、EOS 処理は元のコードと同じです。CUDA での速度向上幅は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        past_key_values = outputs[1]
+        logits = outputs[0][:, -1, :]
+=======
+        past_key_values = outputs[1]
+        logits = outputs[0].squeeze(1)
+>>>>>>> REPLACE
+</DIFF>

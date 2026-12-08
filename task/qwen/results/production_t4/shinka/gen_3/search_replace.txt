@@ -1,0 +1,25 @@
+<NAME>
+inplace_argmax_and_maskedfill
+</NAME>
+<DESCRIPTION>
+Use in-place argmax into pre-sliced generated_ids row and in-place masked_fill_ to avoid per-step tensor allocations.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        next_ids = logits.argmax(dim=-1)
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+=======
+        next_ids = generated_ids[:, step]
+        torch.argmax(logits, dim=-1, out=next_ids)
+        if finished is not None:
+            next_ids.masked_fill_(finished, eos_token_id)
+>>>>>>> REPLACE
+</DIFF>
+<DIFF>
+<<<<<<< SEARCH
+        generated_ids[:, step] = next_ids
+=======
+>>>>>>> REPLACE
+</DIFF>

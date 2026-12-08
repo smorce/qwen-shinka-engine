@@ -1,0 +1,40 @@
+model=nomic-ai/CodeRankEmbed
+port=18080
+threads=4
+CUDA_VISIBLE_DEVICES=""
+model_dir=auto (venv snapshot or Hugging Face Hub)
+HF_HOME=/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/embedding/.venv/hf-home
+HF_HUB_DISABLE_IMPLICIT_TOKEN=1
+HF_TOKEN=<unset>
+HF_TOKEN_PATH=<unset>
+HF_HOME/token=absent
+INFO:     Started server process [1542941]
+INFO:     Waiting for application startup.
+<All keys matched successfully>
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18080 (Press CTRL+C to quit)
+INFO:     127.0.0.1:44436 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58894 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38400 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46418 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35050 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59644 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38806 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39564 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58894 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55142 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37134 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51340 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60922 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54990 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36138 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39984 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34410 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36066 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38732 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52536 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39520 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1542941]

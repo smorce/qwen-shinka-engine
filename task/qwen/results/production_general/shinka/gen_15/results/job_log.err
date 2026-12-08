@@ -1,0 +1,9 @@
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 320/320 [00:00<00:00, 6050.83it/s]
+W1208 12:58:58.380000 1566184 .venv/lib/python3.12/site-packages/torch/_dynamo/convert_frame.py:964] [0/8] torch._dynamo hit config.recompile_limit (8)
+W1208 12:58:58.380000 1566184 .venv/lib/python3.12/site-packages/torch/_dynamo/convert_frame.py:964] [0/8]    function: 'torch_recurrent_gated_delta_rule' (/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py:327)
+W1208 12:58:58.380000 1566184 .venv/lib/python3.12/site-packages/torch/_dynamo/convert_frame.py:964] [0/8]    last reason: 0/7: ___check_obj_id(initial_state, 131984757377936)        
+W1208 12:58:58.380000 1566184 .venv/lib/python3.12/site-packages/torch/_dynamo/convert_frame.py:964] [0/8] To log all recompilation reasons, use TORCH_LOGS="recompiles".
+W1208 12:58:58.380000 1566184 .venv/lib/python3.12/site-packages/torch/_dynamo/convert_frame.py:964] [0/8] To diagnose recompilation issues, see https://pytorch.org/docs/main/torch.compiler_troubleshooting.html.

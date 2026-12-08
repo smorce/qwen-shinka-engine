@@ -1,0 +1,75 @@
+<NAME>
+tiled_bf16_argmax
+</NAME>
+<DESCRIPTION>
+CUDA BF16 の語彙方向の argmax を二段階で処理します。第1段で各タイルの勝者を並列に求め、第2段では勝者のスコアだけを読み戻して最終トークンを決定します。同点と NaN がある場合は PyTorch と同じく最初の該当インデックスを選びます。LM ヘッドの計算、返却 logits、KV キャッシュ、EOS 処理は従来どおりです。Triton が利用できない場合は PyTorch の argmax を使います。速度は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        next_ids = logits.argmax(dim=-1)
+=======
+        if step == 0:
+            reduce_logits = None
+            if logits.is_cuda and logits.dtype == torch.bfloat16 and logits.stride(1) == 1:
+                try:
+                    import triton
+                    import triton.language as tl
+                except ImportError:
+                    pass
+                else:
+                    reduce_logits = getattr(decode_greedy, "_reduce_logits", None)
+                    if reduce_logits is None:
+                        @triton.jit
+                        def reduce_logits(
+                            scores, candidates, result, row_stride: tl.constexpr,
+                            vocab_size: tl.constexpr, tiles: tl.constexpr,
+                            block: tl.constexpr, final: tl.constexpr,
+                        ):
+                            row = tl.program_id(0)
+                            tile = tl.program_id(1)
+                            lanes = tl.arange(0, block)
+                            if final:
+                                valid = lanes < tiles
+                                indices = tl.load(
+                                    candidates + row * tiles + lanes, valid, other=0
+                                )
+                            else:
+                                indices = tile * block + lanes
+                                valid = indices < vocab_size
+                            values = tl.load(
+                                scores + row * row_stride + indices,
+                                valid, other=-float("inf"),
+                            ).to(tl.float32)
+                            nan = values != values
+                            first_nan = tl.min(tl.where(valid & nan, lanes, block), 0)
+                            best = tl.argmax(
+                                tl.where(nan, -float("inf"), values),
+                                axis=0, tie_break_left=True,
+                            )
+                            winner = tl.where(first_nan < block, first_nan, best)
+                            if final:
+                                index = tl.load(candidates + row * tiles + winner)
+                                tl.store(result + row, index.to(tl.int64))
+                            else:
+                                tl.store(candidates + row * tiles + tile, tile * block + winner)
+                        decode_greedy._reduce_logits = reduce_logits
+                    vocab_size = logits.shape[1]
+                    tile_size = 4096
+                    tiles = triton.cdiv(vocab_size, tile_size)
+                    candidates = torch.empty(
+                        (batch_size, tiles), device=logits.device, dtype=torch.int32
+                    )
+        if reduce_logits is None:
+            next_ids = logits.argmax(dim=-1)
+        else:
+            next_ids = input_ids.new_empty((batch_size,), dtype=torch.long)
+            reduce_logits[(batch_size, tiles)](
+                logits, candidates, next_ids, logits.stride(0),
+                vocab_size, tiles, tile_size, False, num_warps=4,
+            )
+            reduce_logits[(batch_size, 1)](
+                logits, candidates, next_ids, logits.stride(0),
+                vocab_size, tiles, triton.next_power_of_2(tiles), True, num_warps=4,
+            )
+>>>>>>> REPLACE
+</DIFF>

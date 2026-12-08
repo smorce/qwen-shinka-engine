@@ -1,0 +1,15 @@
+{
+  "generation": 3,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 2,
+  "success": true,
+  "num_applied": 2,
+  "patch_name": "inplace_argmax_and_maskedfill",
+  "patch_description": "Use in-place argmax into pre-sliced generated_ids row and in-place masked_fill_ to avoid per-step tensor allocations.",
+  "error_msg": null,
+  "timestamp": "2026-12-08T13:26:44.399863",
+  "llm_cost": 0.073931,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_3/attempts/novelty_1/resample_1/patch_2/headless_prompt.md"
+}

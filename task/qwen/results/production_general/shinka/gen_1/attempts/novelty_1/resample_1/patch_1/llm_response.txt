@@ -1,0 +1,20 @@
+<NAME>
+tuple_model_output
+</NAME>
+<DESCRIPTION>
+モデルの戻り値をタプルにし、デコードの各ステップで出力オブジェクトを組み立てる Python 処理を省きます。従来と同じ logits と KV キャッシュを使うため、greedy 選択、出力形状、EOS 処理は従来どおりです。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+            logits_to_keep=1,
+        )
+        past_key_values = outputs.past_key_values
+        logits = outputs.logits[:, -1, :]
+=======
+            logits_to_keep=1,
+            return_dict=False,
+        )
+        past_key_values = outputs[1]
+        logits = outputs[0][:, -1, :]
+>>>>>>> REPLACE
+</DIFF>

@@ -1,0 +1,4 @@
+{
+  "correct": false,
+  "error": "reduce_op(): expected both outputs to have same strides, but output1 has [1, 0] and output2 has [64, 0]"
+}

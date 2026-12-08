@@ -1,0 +1,15 @@
+{
+  "generation": 10,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "return_dict_false",
+  "patch_description": "The current code uses the default return_dict=True, which constructs a named tuple object each step. The best-performing prior program uses return_dict=False to get a plain tuple, avoiding that overhead. This is a small but measurable win in the hot loop.",
+  "error_msg": null,
+  "timestamp": "2026-12-08T12:51:43.308338",
+  "llm_cost": 0.056886,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_general/shinka/gen_10/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

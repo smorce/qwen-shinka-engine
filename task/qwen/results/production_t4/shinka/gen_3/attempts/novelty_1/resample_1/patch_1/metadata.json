@@ -1,0 +1,15 @@
+{
+  "generation": 3,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": false,
+  "num_applied": 0,
+  "patch_name": "lm_head_screening_top1",
+  "patch_description": "Two-stage exact LM-head screening: instead of computing the full matmul of hidden_states @ lm_head_weight^T (vocab_size=151936 columns), we first compute dot products against a small random subset of vocab rows to find a strong incumbent score, then use Cauchy-Schwarz upper bounds (row_norm * hidden_norm) to skip rows that provably can't beat the incumbent. Only the surviving rows get the actual dot product. For batch_size=1 decode steps, this can skip a large fraction of vocabulary rows, saving significant compute in the LM head which dominates single-token decode cost. The argmax result is exact.",
+  "error_msg": "SEARCH text not found in editable regions\n\nLooking for 26-line block starting with: '@torch.inference_mode()'\n\nFull search pattern:\n```\n@torch.inference_mode()\ndef decode_greedy(model, input_ids, max_new_tokens, eos_token_id=None, return_logits=False):\n    batch_size = input_ids.shape[0]\n    generated_ids = input_ids.new_empty((batch_size, max_new_tokens))\n    step_logits = None\n    if return_logits:\n        step_logits = torch.empty(\n            (batch_size, max_new_tokens, model.config.vocab_size),\n            dtype=model.dtype,\n            device=input_ids.device,\n        )\n    current_ids = input_ids\n    past_key_values = None\n    finished = None\n    if eos_token_id is not None:\n        finished = torch.zeros(batch_size, dtype=torch.bool, device=input_ids.device)\n    for step in range(max_new_tokens):\n        outputs = model(\n            input_ids=current_ids,\n            past_key_values=past_key_values,\n            use_cache=True,\n            logits_to_keep=1,\n        )\n        past_key_values = outputs.past_key_values\n        logits = outputs.logits[:, -1, :]\n        next_ids = logits.argmax(dim=-1)\n```\n\nFound similar code block at line 40 (\u2713 editable):\n\nDifferences between search pattern and actual code:\n```diff\n-  @torch.inference_mode()\n+  \n```\n\nEditable regions where you can make changes:\n  Region 1 (lines 38-78):\n    @torch.inference_mode()\n    def decode_greedy(model, input_ids, max_new_tokens, eos_token_id=None, return_logits=False):\n        batch_size = input_ids.shape[0]\n    ... (33 more lines)\n        if return_logits:\n            return generated_ids, step_logits\n        return generated_ids\n\nQuick fixes:\n\u2022 Check indentation - search text must match exactly including spaces/tabs\n\u2022 Look for typos in the search text\n\u2022 Try searching for just the first line instead of the full block",
+  "timestamp": "2026-12-08T13:26:38.508825",
+  "llm_cost": 0.080902,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_t4/shinka/gen_3/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

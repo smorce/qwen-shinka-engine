@@ -1,0 +1,19 @@
+<NAME>
+lm_head_max_with_index
+</NAME>
+<DESCRIPTION>
+LM ヘッドの BF16 ロジットに対し、バッチごとの最大値バッファを初回だけ確保し、以降は再利用します。CUDA の最大値・インデックス同時リダクションでトークンを選びます。同点では最初のインデックスが選ばれ、返却用ロジット、KV キャッシュ、EOS 処理は従来どおりです。速度差は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        logits = outputs.logits[:, -1, :]
+        next_ids = generated_ids[:, step]
+        torch.argmax(logits, dim=-1, out=next_ids)
+=======
+        logits = outputs.logits[:, -1, :]
+        next_ids = generated_ids[:, step]
+        if step == 0:
+            max_values = logits.new_empty((batch_size,))
+        torch.max(logits, dim=-1, out=(max_values, next_ids))
+>>>>>>> REPLACE
+</DIFF>

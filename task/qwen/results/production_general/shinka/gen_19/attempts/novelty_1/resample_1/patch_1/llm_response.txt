@@ -1,0 +1,21 @@
+<NAME>
+inplace_eos_mask_and_eq
+</NAME>
+
+<DESCRIPTION>
+Inside the decode loop, when `eos_token_id` is provided, `next_ids = next_ids.masked_fill(finished, eos_token_id)` and `finished = next_ids == eos_token_id` allocate two new `(batch_size,)` CUDA tensors on every decode step. Since `next_ids` is freshly produced by `logits.argmax(dim=-1)` and `finished` is an internal boolean buffer not aliased elsewhere, both operations can be performed in-place using `next_ids.masked_fill_(finished, eos_token_id)` and `torch.eq(next_ids, eos_token_id, out=finished)`. This preserves identical token outputs, shapes, dtypes, and EOS handling while eliminating two per-step GPU tensor allocations and caching-allocator round-trips.
+</DESCRIPTION>
+
+<DIFF>
+<<<<<<< SEARCH
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+            finished = next_ids == eos_token_id
+=======
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids.masked_fill_(finished, eos_token_id)
+            torch.eq(next_ids, eos_token_id, out=finished)
+>>>>>>> REPLACE
+</DIFF>

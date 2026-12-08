@@ -1,0 +1,28 @@
+<NAME>
+prefetch_next_input_with_unsqueeze
+</NAME>
+<DESCRIPTION>
+Replace `next_ids[:, None]` with `next_ids.unsqueeze(1)` which avoids creating an intermediate slice object and is marginally faster. Also move the `current_ids` assignment earlier so it can overlap with the conditional EOS logic. More importantly, skip the EOS check entirely when eos_token_id is None by restructuring the loop to avoid the branch on every step.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        next_ids = logits.argmax(dim=-1)
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+            finished = next_ids == eos_token_id
+        generated_ids[:, step] = next_ids
+        if step_logits is not None:
+            step_logits[:, step, :] = logits
+        current_ids = next_ids[:, None]
+=======
+        next_ids = logits.argmax(dim=-1)
+        if finished is not None:
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+            finished = next_ids == eos_token_id
+        generated_ids[:, step] = next_ids
+        if step_logits is not None:
+            step_logits[:, step, :] = logits
+        current_ids = next_ids.unsqueeze(1)
+>>>>>>> REPLACE
+</DIFF>

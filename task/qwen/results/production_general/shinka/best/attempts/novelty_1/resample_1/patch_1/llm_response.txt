@@ -1,0 +1,19 @@
+<NAME>
+inplace_eos_and_remove_redundant_copy
+</NAME>
+
+<DESCRIPTION>
+In the decode loop, `next_ids` is already a view of `generated_ids[:, step]`, and both `torch.argmax(logits, dim=-1, out=next_ids)` and `next_ids.masked_fill_(finished, eos_token_id)` write directly into `generated_ids[:, step]` in place. Keeping `generated_ids[:, step] = next_ids` triggers an unnecessary copy kernel launch on every decode step. Additionally, `finished = next_ids == eos_token_id` allocates a new boolean tensor on CUDA every step instead of reusing the pre-allocated `finished` buffer. Removing the redundant self-assignment and updating `finished` in place with `torch.eq(next_ids, eos_token_id, out=finished)` eliminates both a CUDA kernel launch and a tensor allocation per decode step while preserving exact token outputs, logits, and EOS behavior.
+</DESCRIPTION>
+
+<DIFF>
+<<<<<<< SEARCH
+            next_ids.masked_fill_(finished, eos_token_id)
+            finished = next_ids == eos_token_id
+        generated_ids[:, step] = next_ids
+=======
+            next_ids.masked_fill_(finished, eos_token_id)
+            torch.eq(next_ids, eos_token_id, out=finished)
+>>>>>>> REPLACE
+
+</DIFF>

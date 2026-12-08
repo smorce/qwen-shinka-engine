@@ -1,0 +1,15 @@
+{
+  "generation": 7,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "squeeze_step_logits",
+  "patch_description": "`logits_to_keep=1` \u304c\u8fd4\u3059\u30ed\u30b8\u30c3\u30c8\u306e\u7cfb\u5217\u6b21\u5143\u3092 `squeeze(1)` \u3067\u53d6\u308a\u9664\u304d\u3001\u5404\u30c7\u30b3\u30fc\u30c9\u30b9\u30c6\u30c3\u30d7\u306e\u30d3\u30e5\u30fc\u64cd\u4f5c\u3092\uff11\u56de\u306b\u6e1b\u3089\u3057\u307e\u3059\u3002\u30ed\u30b8\u30c3\u30c8\u306e\u5024\u3068\u5f62\u72b6\u3001argmax \u306e\u7d50\u679c\u3001KV \u30ad\u30e3\u30c3\u30b7\u30e5\u3001EOS \u51e6\u7406\u306f\u5143\u306e\u30b3\u30fc\u30c9\u3068\u540c\u3058\u3067\u3059\u3002CUDA \u3067\u306e\u901f\u5ea6\u5411\u4e0a\u5e45\u306f\u672a\u8a08\u6e2c\u3067\u3059\u3002",
+  "error_msg": null,
+  "timestamp": "2026-12-08T12:47:22.673069",
+  "llm_cost": 0.043556,
+  "llm_model": "headless/codex@gpt-6.2-sol",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_general/shinka/gen_7/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

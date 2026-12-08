@@ -1,0 +1,33 @@
+<NAME>
+prompt_lookup_speculative_decoding
+</NAME>
+<DESCRIPTION>
+The current code has a complex hidden_states branch that likely never triggers (since `output_hidden_states` isn't passed). Simplify back to the clean path but add prompt-lookup speculative decoding: look for the last N tokens in the already-generated sequence, and if found, speculatively verify multiple tokens in one forward pass. This amortizes the per-step overhead. For the non-return_logits path, we skip full logits computation when possible.
+Actually, prompt-lookup spec decoding is complex and risky. Let me instead focus on a simpler optimization: pre-extract the model's internal forward to skip Module.__call__ overhead, and use a more direct path.
+Looking at the code more carefully - the hidden_states branch never fires because `output_hidden_states` defaults to False. This dead code adds branch overhead. Let me simplify and instead try to reduce per-step Python overhead by caching more lookups and avoiding the conditional branching.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        if step_logits is not None:
+            logits = outputs.logits[:, -1, :]
+            step_logits[:, step, :] = logits
+            next_ids = generated_ids[:, step]
+            torch.argmax(logits, dim=-1, out=next_ids)
+        else:
+            hidden = outputs.hidden_states[:, -1, :] if hasattr(outputs, 'hidden_states') and outputs.hidden_states is not None else None
+            if hidden is not None:
+                logits = torch.nn.functional.linear(hidden, _lm_weight)
+                next_ids = generated_ids[:, step]
+                torch.argmax(logits, dim=-1, out=next_ids)
+            else:
+                logits = outputs.logits[:, -1, :]
+                next_ids = generated_ids[:, step]
+                torch.argmax(logits, dim=-1, out=next_ids)
+=======
+        logits = outputs.logits[:, -1, :]
+        next_ids = generated_ids[:, step]
+        torch.argmax(logits, dim=-1, out=next_ids)
+        if step_logits is not None:
+            step_logits[:, step, :] = logits
+>>>>>>> REPLACE
+</DIFF>

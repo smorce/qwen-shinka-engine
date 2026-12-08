@@ -1,0 +1,17 @@
+{
+  "generation": 19,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "inplace_eos_mask_and_eq",
+  "patch_description": "Inside the decode loop, when `eos_token_id` is provided, `next_ids = next_ids.masked_fill(finished, eos_token_id)` and `finished = next_ids == eos_token_id` allocate two new `(batch_size,)` CUDA tensors on every decode step. Since `next_ids` is freshly produced by `logits.argmax(dim=-1)` and `finished` is an internal boolean buffer not aliased elsewhere, both operations can be performed in-place using `next_ids.masked_fill_(finished, eos_token_id)` and `torch.eq(next_ids, eos_token_id, out=finished)`. This preserves identical token outputs, shapes, dtypes, and EOS handling while eliminating two per-step GPU tensor allocations and caching-allocator round-trips.",
+  "error_msg": null,
+  "timestamp": "2026-12-08T13:04:19.151526",
+  "llm_cost": 0.0,
+  "llm_model": "headless/antigravity",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_general/shinka/gen_19/attempts/novelty_1/resample_1/patch_1/headless_prompt.md",
+  "headless_route": "acp",
+  "headless_acp_exit_code": 0
+}

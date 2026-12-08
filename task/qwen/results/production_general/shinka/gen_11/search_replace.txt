@@ -1,0 +1,22 @@
+<NAME>
+reuse_next_token_buffer
+</NAME>
+<DESCRIPTION>
+初回の argmax で確保したトークン ID バッファを後続ステップで再利用し、EOS の埋め込みも同じバッファ上で行います。モデルのフォワードと前ステップの出力保存を終えた後に上書きするため、ロジット、KV キャッシュ、出力形状、EOS の挙動を保ちながら、一時テンソルの割り当てを減らします。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        next_ids = logits.argmax(dim=-1)
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+=======
+        if step == 0:
+            next_ids = logits.argmax(dim=-1)
+        else:
+            torch.argmax(logits, dim=-1, out=next_ids)
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids.masked_fill_(finished, eos_token_id)
+>>>>>>> REPLACE
+</DIFF>

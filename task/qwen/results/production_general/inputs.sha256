@@ -1,0 +1,8 @@
+61ca3f5199f240e8840a2f25fe8738a0150245933e2b11ddd8114fc7a9214412  /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/evaluate.py
+066901c854fffbb92d53aaac1f7141065cd603a1a416d3fcdcdc17274fd4c6a3  /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/initial.py
+b497d980e003b1bcd147d69f27dbd740590bbc21b3ce2099e3ea4a0aba866100  /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/prompts_evolve.json
+2fc728ad28f7ae1c9039decebddfb70bab89bb5d8b9550ee0cdfae660525e23a  /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/prompts_holdout.json
+1e76e819685aa9e593ec1a9a8ae248d25981eaf11261eeb719a18bb1974cc18b  /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/embedding/dedup.py
+6a680b4397392da5f73f21af2a6c3031a7295803bbbb37c240f5d3c23842e02d  /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/embedding/run_server.sh
+0b507a33a0be5df752478104bb5f61f46dbaba36bdfd834a414eef1429c144f3  /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/run_production.sh
+e6c7743b7d4a775795623b6b212eed140d3b9a950b4ade5f0d07eacd9c27f927  /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/check_billing.py

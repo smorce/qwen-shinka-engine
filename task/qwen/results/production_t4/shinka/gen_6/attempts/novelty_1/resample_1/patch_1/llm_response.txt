@@ -1,0 +1,18 @@
+<NAME>
+reuse_eos_mask
+</NAME>
+<DESCRIPTION>
+LM ヘッドの argmax が生成バッファへ直接書き込むため、同じ領域への再代入を省きます。EOS 判定には既存のブールバッファを再利用し、各ステップでの新規割り当てを削減します。トークン、logits、KV キャッシュ、EOS の挙動は維持されます。速度向上は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        if finished is not None:
+            next_ids.masked_fill_(finished, eos_token_id)
+            finished = next_ids == eos_token_id
+        generated_ids[:, step] = next_ids
+=======
+        if finished is not None:
+            next_ids.masked_fill_(finished, eos_token_id)
+            torch.eq(next_ids, eos_token_id, out=finished)
+>>>>>>> REPLACE
+</DIFF>

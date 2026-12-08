@@ -1,0 +1,17 @@
+{
+  "generation": 9,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "inplace_eos_mask_and_eq",
+  "patch_description": "Replace the out-of-place `masked_fill` and `==` comparison in the EOS tracking branch with in-place `masked_fill_` on the newly created `next_ids` tensor and `torch.eq(..., out=finished)` into the preallocated `finished` boolean buffer. This eliminates two per-step CUDA tensor allocations and their allocator overhead inside the greedy decode loop while preserving exact token outputs, logits, KV cache, shapes, and EOS behavior.",
+  "error_msg": null,
+  "timestamp": "2026-12-08T12:50:42.441630",
+  "llm_cost": 0.0,
+  "llm_model": "headless/antigravity",
+  "headless_prompt_path": "/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/results/production_general/shinka/gen_9/attempts/novelty_1/resample_1/patch_1/headless_prompt.md",
+  "headless_route": "acp",
+  "headless_acp_exit_code": 0
+}

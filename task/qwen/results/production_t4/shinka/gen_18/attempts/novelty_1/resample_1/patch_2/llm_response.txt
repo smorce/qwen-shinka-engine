@@ -1,0 +1,7 @@
+This task cannot be completed as specified because the current program is missing from the prompt.
+
+Specifically:
+- The system instructions require copying 1–4 contiguous lines verbatim from the current program inside its `EVOLVE-BLOCK` and verifying that the exact text appears once there, while prohibiting tool use and file reading/listing.
+- However, the `# User Request` section only contains `The previous attempt failed. Try again.` and `# Previous Messages` is `[]`, so no program source or `EVOLVE-BLOCK` is present in the user message.
+
+Without the current program text in the prompt (and with tool/file access disallowed), I cannot produce a valid verbatim `SEARCH/REPLACE` diff. Please include the full current program containing the `EVOLVE-BLOCK-START` / `EVOLVE-BLOCK-END` markers in the prompt and retry.

@@ -1,0 +1,20 @@
+<NAME>
+argmax_out
+</NAME>
+<DESCRIPTION>
+argmax の出力先に生成済みトークン用バッファの現在列を指定し、一時テンソルの確保を省きます。EOS の補完も同じ列に直接書き込みます。後続の代入は同じストレージ上の同じ範囲を指すため、CUDA での実データコピーは発生しません。argmax の比較対象と出力形状は従来どおりです。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        next_ids = logits.argmax(dim=-1)
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+=======
+        next_ids = generated_ids[:, step]
+        torch.argmax(logits, dim=-1, out=next_ids)
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids.masked_fill_(finished, eos_token_id)
+>>>>>>> REPLACE
+</DIFF>

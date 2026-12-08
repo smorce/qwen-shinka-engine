@@ -1,0 +1,6 @@
+I cannot produce a valid `SEARCH/REPLACE` diff because the task cannot be completed as specified with the information provided:
+
+- **Missing current program:** The instructions state *"The full current program is in the user message"* and require copying the `SEARCH` lines verbatim from inside its `EVOLVE-BLOCK`, but `# Previous Messages` is `[]` and `# User Request` only says `The previous attempt failed. Try again.`, with no source code included.
+- **Tool/interaction constraints:** The instructions forbid using tools, reading or listing files, and asking questions, so I cannot inspect the workspace file to obtain the `EVOLVE-BLOCK` contents or verify that a `SEARCH` block matches verbatim.
+
+To proceed, include the full current program (with `EVOLVE-BLOCK-START` / `EVOLVE-BLOCK-END`) in the user message or permit reading the target file.

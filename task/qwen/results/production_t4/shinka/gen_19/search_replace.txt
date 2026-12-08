@@ -1,0 +1,24 @@
+<NAME>
+direct_lm_head
+</NAME>
+<DESCRIPTION>
+Qwen のバックボーンを直接呼び出し、最後の位置だけを既存の LM ヘッドに渡します。各ステップで CausalLM ラッパーの処理と出力の組み立てを省きます。BF16 の射影、全語彙の logits、argmax、KV キャッシュ、EOS 処理は従来と同じです。速度向上は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+    current_ids = input_ids
+=======
+    backbone = model.model
+    lm_head = model.lm_head
+    def model(input_ids, past_key_values, use_cache, logits_to_keep):
+        outputs = backbone(
+            input_ids=input_ids,
+            past_key_values=past_key_values,
+            use_cache=use_cache,
+            return_dict=True,
+        )
+        outputs.logits = lm_head(outputs.last_hidden_state[:, -logits_to_keep:, :])
+        return outputs
+    current_ids = input_ids
+>>>>>>> REPLACE
+</DIFF>

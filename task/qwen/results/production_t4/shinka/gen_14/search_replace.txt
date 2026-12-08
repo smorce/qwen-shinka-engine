@@ -1,0 +1,97 @@
+<NAME>
+tiled_lm_head_argmax
+</NAME>
+<DESCRIPTION>
+バッチサイズが 1 の CUDA BF16 デコードで、LM ヘッドが出力した語彙スコアの argmax を二段階で計算します。第1段階では語彙を 2,048 要素ずつに分けて複数の CUDA ブロックで並列に走査し、第2段階では各区画の最大値だけを比較して、選んだトークン ID を出力先に直接書き込みます。ロジットの計算は従来どおりで、同点や NaN がある場合も PyTorch の argmax と同じインデックスを選びます。Triton を利用できない場合や対象外の入力では既存の経路を使います。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        logits = outputs.logits[:, -1, :]
+        next_ids = generated_ids[:, step]
+        torch.argmax(logits, dim=-1, out=next_ids)
+=======
+        logits = outputs.logits[:, -1, :]
+        next_ids = generated_ids[:, step]
+        if step == 0:
+            use_tiled_argmax = False
+            if (
+                batch_size == 1
+                and logits.is_cuda
+                and logits.dtype == torch.bfloat16
+                and logits.stride(-1) == 1
+            ):
+                try:
+                    import triton
+                    import triton.language as tl
+                except ImportError:
+                    pass
+                else:
+                    use_tiled_argmax = True
+                    @triton.jit
+                    def reduce_vocab_tiles(
+                        Logits, Scores, Indices, vocab_size: tl.constexpr,
+                        tile_size: tl.constexpr,
+                    ):
+                        tile = tl.program_id(0)
+                        offsets = tile * tile_size + tl.arange(0, tile_size)
+                        valid = offsets < vocab_size
+                        scores = tl.load(
+                            Logits + offsets, valid, other=-float("inf")
+                        ).to(tl.float32)
+                        is_nan = scores != scores
+                        numeric = tl.where(is_nan, -float("inf"), scores)
+                        best_score = tl.max(numeric, axis=0)
+                        first_nan = tl.min(
+                            tl.where(is_nan, offsets, vocab_size), axis=0
+                        )
+                        first_best = tl.min(
+                            tl.where(valid & (numeric == best_score), offsets, vocab_size),
+                            axis=0,
+                        )
+                        has_nan = first_nan < vocab_size
+                        tl.store(Scores + tile, tl.where(has_nan, float("nan"), best_score))
+                        tl.store(Indices + tile, tl.where(has_nan, first_nan, first_best))
+                    @triton.jit
+                    def select_vocab_winner(
+                        Scores, Indices, Result, tile_count: tl.constexpr,
+                        block_size: tl.constexpr,
+                    ):
+                        tiles = tl.arange(0, block_size)
+                        valid = tiles < tile_count
+                        scores = tl.load(Scores + tiles, valid, other=-float("inf"))
+                        indices = tl.load(Indices + tiles, valid, other=2147483647)
+                        is_nan = scores != scores
+                        numeric = tl.where(is_nan, -float("inf"), scores)
+                        best_score = tl.max(numeric, axis=0)
+                        first_nan = tl.min(
+                            tl.where(is_nan, indices, 2147483647), axis=0
+                        )
+                        first_best = tl.min(
+                            tl.where(valid & (numeric == best_score), indices, 2147483647),
+                            axis=0,
+                        )
+                        tl.store(
+                            Result, tl.where(first_nan < 2147483647, first_nan, first_best)
+                        )
+                    vocab_size = logits.shape[-1]
+                    tile_size = 2048
+                    tile_count = triton.cdiv(vocab_size, tile_size)
+                    tile_scores = torch.empty(
+                        tile_count, dtype=torch.float32, device=logits.device
+                    )
+                    tile_indices = torch.empty(
+                        tile_count, dtype=torch.int32, device=logits.device
+                    )
+                    winner_block_size = triton.next_power_of_2(tile_count)
+        if use_tiled_argmax:
+            with torch.cuda.device(logits.device):
+                reduce_vocab_tiles[(tile_count,)](
+                    logits, tile_scores, tile_indices, vocab_size, tile_size
+                )
+                select_vocab_winner[(1,)](
+                    tile_scores, tile_indices, next_ids, tile_count, winner_block_size
+                )
+        else:
+            torch.argmax(logits, dim=-1, out=next_ids)
+>>>>>>> REPLACE
+</DIFF>

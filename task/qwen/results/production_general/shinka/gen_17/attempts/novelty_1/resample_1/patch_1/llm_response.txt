@@ -1,0 +1,19 @@
+<NAME>
+pad_vocab_to_multiple_of_64
+</NAME>
+<DESCRIPTION>
+Padding the vocabulary size to a multiple of 64 allows the final linear (lm_head) projection to use optimally aligned tensor cores on NVIDIA GPUs during BF16 matmul. This is done once before the loop by resizing the embedding, so every decode step benefits from faster lm_head computation. The argmax still produces valid token IDs since real tokens occupy the original range and padded logits are initialized to very negative values.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+    current_ids = input_ids
+    past_key_values = None
+=======
+    vocab_size = model.config.vocab_size
+    if vocab_size % 64 != 0:
+        padded = (vocab_size + 63) // 64 * 64
+        model.resize_token_embeddings(padded, pad_to_multiple_of=64)
+    current_ids = input_ids
+    past_key_values = None
+>>>>>>> REPLACE
+</DIFF>

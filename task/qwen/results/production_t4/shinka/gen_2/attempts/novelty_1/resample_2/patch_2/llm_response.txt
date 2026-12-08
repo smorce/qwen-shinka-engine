@@ -1,0 +1,5 @@
+The task cannot be completed as specified because the current program is missing from the prompt.
+
+The instructions state that the full current program is in the user message, require `SEARCH` to be copied verbatim (1–4 contiguous lines) from inside its `EVOLVE-BLOCK`, and forbid using tools, reading/listing files, or asking questions. However, `# Previous Messages` is `[]` and `# User Request` contains only `"The previous attempt failed. Try again."`, with no program code or `EVOLVE-BLOCK` provided.
+
+Please include the full current program (with its `EVOLVE-BLOCK-START` / `EVOLVE-BLOCK-END` markers) in the prompt so a valid `<NAME>`, `<DESCRIPTION>`, and `<DIFF>` `SEARCH/REPLACE` block can be produced.
