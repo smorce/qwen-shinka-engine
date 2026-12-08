@@ -175,8 +175,19 @@ for name in ("prompts_evolve.json", "prompts_holdout.json"):
         sys.exit(f"No usable prompts in {name}.")
 PY
 /usr/lib/wsl/lib/nvidia-smi --query-gpu=name,memory.free --format=csv
+# This run uses Codex only (Claude weekly-limited, Antigravity weekly quota 0% until 2026-12-13).
+# The shared checker verifies all three providers and exits nonzero if any is unavailable;
+# record its full evidence, then gate on the provider this run actually uses.
 "$shinka_python" "$root/task/qwen/results/check_billing.py" \
-    "$out" "$codex" "$claude" "$SHINKA_ANTIGRAVITY_BINARY" </dev/null
+    "$out" "$codex" "$claude" "$SHINKA_ANTIGRAVITY_BINARY" </dev/null || true
+"$shinka_python" - "$out/billing_preflight.json" <<'PYEOF'
+import json, sys
+report = json.load(open(sys.argv[1]))
+codex = report["providers"]["codex"]
+if not codex.get("ok") or not codex.get("ordinary_usage_allowed"):
+    sys.exit("Codex billing/quota could not be verified for this run.")
+print("Codex-only billing gate passed (other providers recorded in billing_preflight.json).")
+PYEOF
 
 # headless がプロンプト用に開いた stdin を引数へ移し、実 CLI は /dev/null で起動する。
 # ラッパーの stdout にも元のストリームを渡し、headless の応答処理を保つ。
