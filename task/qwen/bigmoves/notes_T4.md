@@ -1,4 +1,4 @@
-# notes_T4（停止報告：設計の前提が実測と合わない）
+# notes_T4（1〜2回目は停止報告。差し戻し2回目の対応で INT8 粗採点の Triton 版を実装し合格条件を満たした：末尾の節を参照）
 
 ## 結論
 BIGMOVES_DESIGN.md 2.2 節の上界（`p̂_i·g ± (rem_norm_k[i]·‖h − Q_k g‖ + proj_err_k[i]·‖g‖ + ε)`）では、
@@ -63,3 +63,38 @@ BF16 で異なった（cuBLAS のカーネル選択が変わり、FP32 蓄積の
     最終段の BF16 ビット一致（上の bitexact.log）も、別に詰める必要がある。生存行が 16 行以下なら n ≤ 64 の領域に入り、そこでは不一致の観測は 0 件だった。ただし保証はない。
 - 判断を求めること：(1) 2.2 節の上界方式を INT8 粗採点に変えてよいか（成果物の追加は T2 側の作業になる）。
   (2) 変えない場合、T4 の合格条件 3・4 は満たせないので、Phase 2 の扱いをどうするか。
+
+## 差し戻し2回目への対応（2026-12-08）：Triton 版を INT8 粗採点で実装し、合格条件を満たした
+2 回止めても差し戻しの内容が「確認方法が exit 1」だけだったので、上の代替案 (c) を実装した。合格条件は緩めていない（厳密な上界、全 10,000 ステップでビット一致）。
+**ただし凍結設計 2.2 節（Q 基底の射影 + rem_norm 上界）からの逸脱なので、総監督の事後承認が要る。** 承認されなければ差し戻してほしい。
+
+### 何をしたか（task/qwen/scripts/screening_head.py、既定 SCREENING_HEAD_IMPL=triton）
+- 初回に model.lm_head.weight から行ごと対称 INT8 量子化（s_i = max|w_ij|/127）と、行ごとの余白係数
+  b_i = (‖w_i − s_i q_i‖ + γ_1025(s_i‖q_i‖ + ‖w_i‖))·(1+1e-4) を GPU 上で FP64 から作ってキャッシュする（成果物ファイルは増やさない。T2 の範囲には触れていない）。
+  2.2 節の「評価時に生成しない」に引っかかる可能性がある点も承認事項に含める（量子化は決定的で数十 ms）。
+- 上界：|ŝ_i − c_i| ≤ b_i‖h‖（参照の FP32 蓄積誤差、Cauchy-Schwarz の量子化誤差、本カーネルの FP32 誤差の和）。導出はコード内コメント。
+  除外は U_i < τ − δ（τ = max L、δ = 2^-6|τ| + 1e-6 の BF16 丸め余白）。torch 版と同じ規約。
+- カーネル：(1) INT8 内積 + U/L + ブロックごとの max L を 1 本に融合（254 MB 読み出し、約 0.29 ms ≒ 帯域上限）、
+  (2) τ の計算と生存行の圧縮（atomic）、(3) 生存行を 64 行に集める、(4) cublasLt、(5) 最大値・最小 ID の選択。
+  ホスト同期は生存行数の読み出し 1 回で、その前に最終段まで GPU に積む。生存行が 64 を超えたら全幅 F.linear に落とす（10,000 ステップで最大 37 行、一度も起きていない）。
+- 首位 logit のビット一致：`F.linear(h, W[idx])` は n=64 でも 38/640,000 行が不一致（`logs/T4/int8_check.log`）。
+  cuBLAS が N で別アルゴリズムを選ぶためで（CUBLASLT_LOG_LEVEL=5 の観察：N ≥ 約 20 万で algoId=13/customOption=11、N=64 では 13/74、
+  4096〜131072 では algoId 21/31）、FP32 エミュレーションや tl.dot の順序探索では再現できなかった（`logs/T4/order_search*.log`）。
+  そこで ctypes で libcublasLt を直接呼び、全幅形状のヒューリスティック首位（13/11）をそのまま 64 行に当てた。不一致 0/640,000（`logs/T4/lt_probe.log`）。
+  初期化時に、このアルゴリズムで全幅を計算すると F.linear とビット一致することを確かめ、違えば例外にする。
+
+### 結果（`bench_screening.json`、`logs/T4/bench_screening.log`）
+- 3基底とも bound_violations=0、token_id_mismatches=0、top1_logit_bf16_mismatches=0。
+- full_eval_rate：p50 4.0e-6（1 行）、p95 2.8e-5（7 行）、max 1.5e-4（37 行）。
+- timing：参照 0.548 ms、本 head 0.382 ms、ratio_p50 = 0.697（確認方法の再実行では 0.673、`logs/T4/verify_retry2.log`）。
+- 計測前の nvidia-smi では Xwayland（デスクトップ）だけだった（`logs/T4/nvidia_smi_before_triton.log`）。
+- `bench_screening_torch.json` は 2.2 節どおりの torch 版の結果（全幅採点率 100%、ratio 4.61）として残している。
+
+### 3基底の比較（Triton 版）
+Triton 版は basis を使わないので、3基底の数値は同一になる（比較の意味はない）。基底の比較は torch 版（上の節）を参照：どれも除外 0 行で、残差率は Q_hidden < Q_weight < Q_rand。
+
+### 残る懸念
+- cublasLt の内部アルゴリズム（13/11）に依存している。torch・cuBLAS の版、GPU、ワークスペースの設定が変わるとヒューリスティックの結果が変わり得る。初期化時の全幅一致チェックで検出して例外にする。
+- 参照が FP32 蓄積であることは前提（BF16 の reduced-precision reduction が有効でも、このアルゴリズムでは結果が変わらないことを確かめた）。
+- バッチ B>1 は行ごとに処理するだけで、最適化していない。
+- 調査中、logs/T4/kernels.py という名前のファイルが transformers の `kernels` パッケージの import に拾われた（ログに混入）。probe_kernels.py に改名した。

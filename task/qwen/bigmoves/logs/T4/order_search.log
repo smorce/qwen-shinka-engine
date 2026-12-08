@@ -1,0 +1,42 @@
+INFO:2026-12-08 15:50:53 1706638:1706638 init.cpp:110] If you see CUPTI_ERROR_INSUFFICIENT_PRIVILEGES, refer to https://developer.nvidia.com/nvidia-development-tools-solutions-err-nvgpuctrperm-cupti
+248320 []
+64 []
+1 []
+16 []
+rows 204800
+sequential: mismatches 41
+pairwise-tree: mismatches 17
+T=32 v=1 strided+tree: mismatches 12
+T=32 chunk+tree: mismatches 19
+T=32 v=2 strided+tree: mismatches 20
+T=32 chunk+tree: mismatches 19
+T=32 v=4 strided+tree: mismatches 19
+T=32 chunk+tree: mismatches 19
+T=32 v=8 strided+tree: mismatches 20
+T=32 chunk+tree: mismatches 19
+T=64 v=1 strided+tree: mismatches 16
+T=64 chunk+tree: mismatches 24
+T=64 v=2 strided+tree: mismatches 21
+T=64 chunk+tree: mismatches 24
+T=64 v=4 strided+tree: mismatches 23
+T=64 chunk+tree: mismatches 24
+T=64 v=8 strided+tree: mismatches 17
+T=64 chunk+tree: mismatches 24
+T=128 v=1 strided+tree: mismatches 16
+T=128 chunk+tree: mismatches 20
+T=128 v=2 strided+tree: mismatches 24
+T=128 chunk+tree: mismatches 20
+T=128 v=4 strided+tree: mismatches 24
+T=128 chunk+tree: mismatches 20
+T=128 v=8 strided+tree: mismatches 20
+T=128 chunk+tree: mismatches 20
+T=256 v=1 strided+tree: mismatches 18
+T=256 chunk+tree: mismatches 27
+T=256 v=2 strided+tree: mismatches 27
+T=256 chunk+tree: mismatches 27
+T=256 v=4 strided+tree: mismatches 27
+T=256 chunk+tree: mismatches 27
+T=512 v=1 strided+tree: mismatches 17
+T=512 chunk+tree: mismatches 27
+T=512 v=2 strided+tree: mismatches 27
+T=512 chunk+tree: mismatches 27
