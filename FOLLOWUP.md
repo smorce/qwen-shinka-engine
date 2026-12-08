@@ -126,3 +126,7 @@
 - Phase 1 (threads 43+44; Claude hit its weekly limit mid-run, resets 02:00 JST; Codex finished): single CUDA graph of the full decode step on static buffers; token-perfect vs eager at ctx512 and ctx4096; pure step median 5.225 ms (SPIKE.json).
 - Phase 2 (thread 45, Codex): integrated into task/qwen_backbone/initial.py. Unmodified evaluate.py: correct, token match 100%, ppl ratio 1.0, decode median 146.59 / 146.31 tok/s (two runs) >= MVP line 145. EOS cases token-exact vs eager; memory flat across repeated calls (2,026,773,504 B at all 9 points); graph capture occurs once during correctness calls and never inside timed runs. Conditions 5-8 MET (condition 6 margin is thin: ~1%).
 - Remaining overhead vs the 5.23 ms pure step: prefill, head-overflow .item() readbacks (~0.68 ms/step in the Phase 2 harness), per-call glue. Phase 3 targets >=175 tok/s via in-graph kernel fusion (GDN first at 2.06 ms), batched EOS readback (K), workspace reuse.
+
+## Backbone Phase 3 run 1 STOPPED by supervisor 2026-12-08
+- Seed scored 147.28, then 5 consecutive Codex full-rewrite mutations all failed correctness (e.g. gen1: tokens differ between return_logits modes). Full rewrites of the 638-line graphed program are systematically too error-prone; results preserved in results/backbone_run1_full/.
+- Run 2 switches patch mix to diff-dominant (full 0.25 / diff 0.75) and adds the return_logits consistency + small-local-changes guidance to the task message.

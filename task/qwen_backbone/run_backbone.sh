@@ -137,12 +137,12 @@ evo:
     static buffer addresses and shapes, the capture/replay lifecycle,
     the prefill-to-static handoff, or the eager fallback for over-long
     inputs. Do NOT weaken the INT8 head bounds, margins or final
-    full-precision rescoring. No torch.compile (known dead end on this
+    full-precision rescoring. Generated tokens must be identical between the return_logits=False and return_logits=True modes (the evaluator checks this); keep both modes on the same code path. Prefer small, local diff changes over full rewrites of this large program: every full rewrite in the previous run failed correctness. No torch.compile (known dead end on this
     hybrid DeltaNet model). Do not use tools, do not read or list
     files, and do not ask questions. The full current program is in
     the user message. Reply with the patch as plain text only.
   patch_types: [full, diff]
-  patch_type_probs: [0.7, 0.3]
+  patch_type_probs: [0.25, 0.75]
   max_patch_resamples: 2
   max_patch_attempts: 2
   max_novelty_attempts: 1
