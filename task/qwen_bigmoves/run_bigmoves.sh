@@ -82,8 +82,10 @@ done
 
 venv_dir="$root/task/qwen/.venv"
 python="$venv_dir/bin/python"
-shinka_python="$venv_dir/shinka/bin/python"
-runner="$venv_dir/shinka/bin/shinka_run"
+# shinka venv exists only in the Flight-2 T2 worktree (production runs used it there too).
+shinka_venv="/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/qwen/.venv/shinka"
+shinka_python="$shinka_venv/bin/python"
+runner="$shinka_venv/bin/shinka_run"
 codex=/home/smorce/.npm-global/bin/codex
 claude=/home/smorce/.npm-global/bin/claude
 export SHINKA_ANTIGRAVITY_BINARY=/home/smorce/.local/bin/agy
