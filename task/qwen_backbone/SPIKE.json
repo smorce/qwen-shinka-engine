@@ -1,0 +1,59 @@
+{
+  "capture_ok": true,
+  "match_ctx512": true,
+  "match_ctx4096": true,
+  "step_ms_median": 5.2254719734191895,
+  "capture_completed": true,
+  "meta": {
+    "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "max_len": 8192,
+    "history_cap": 287,
+    "static_attention": "Masked SDPA (MATH) with single-token queries grouped by shared KV head",
+    "reference_steps": 64,
+    "match_replays": 63,
+    "contexts": [
+      512,
+      4096
+    ],
+    "eos_token_id": null,
+    "timing_context": 512,
+    "warmup_replays": 30,
+    "timed_replays": 256,
+    "timing_events": 257,
+    "timing_method": "Median of adjacent external CUDA event intervals on the replay stream",
+    "step_ms_limit": 6.0,
+    "token_index_base": 0,
+    "model_id": "Qwen/Qwen3.5-0.8B",
+    "torch": "2.7.1+cu118",
+    "cuda": "11.8",
+    "device": "cuda:0",
+    "head_cap": 64,
+    "gpu": "NVIDIA GeForce RTX 4090"
+  },
+  "cases": {
+    "512": {
+      "position": 575,
+      "expected_position": 575,
+      "head_cursor": 64,
+      "expected_head_cursor": 64,
+      "head_overflow": 1,
+      "replay_ok": true
+    },
+    "4096": {
+      "position": 4159,
+      "expected_position": 4159,
+      "head_cursor": 64,
+      "expected_head_cursor": 64,
+      "head_overflow": 1,
+      "replay_ok": true
+    }
+  },
+  "timing_state": {
+    "position": 798,
+    "expected_position": 798,
+    "head_cursor": 287,
+    "expected_head_cursor": 287,
+    "head_overflow": 2
+  },
+  "failures": []
+}
