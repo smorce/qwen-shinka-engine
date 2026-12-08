@@ -1,0 +1,27 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+Model: Qwen/Qwen3.5-0.8B; program: task/qwen_bigmoves/initial.py
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 5181.97it/s]
+Reference field-notes: input_tokens=187, output_tokens=64
+Reference warehouse-sql: input_tokens=187, output_tokens=64
+Reference route-reasoning: input_tokens=197, output_tokens=64
+Reference translation: input_tokens=198, output_tokens=64
+Timed run 1: 6.185 s, 41.388 tok/s
+Timed run 2: 6.253 s, 40.938 tok/s
+Timed run 3: 6.186 s, 41.382 tok/s
+metrics.json: {
+  "combined_score": 41.381988316283,
+  "public": {
+    "decode_tok_s": 41.381988316283,
+    "token_match_rate": 1.0,
+    "ref_ppl": 1.406298113806552,
+    "cand_ppl": 1.406298113806552,
+    "ppl_ratio": 1.0,
+    "vram_peak_mib": 1750.412109375
+  }
+}
+correct.json: {
+  "correct": true,
+  "error": ""
+}
+Evaluation wall time: 48.764 s
