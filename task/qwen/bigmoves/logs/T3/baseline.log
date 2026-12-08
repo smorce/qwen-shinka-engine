@@ -1,0 +1,110 @@
++ date -Is
+2026-12-08T15:33:24+09:00
++ timeout 300 /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python task/qwen/scripts/bench_lm_head.py run --head reference --out task/qwen/bigmoves/bench_baseline.json
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 5388.30it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+GPU process snapshot (benchmark PID 1690767): /usr/lib/wsl/lib/nvidia-smi
+Tue Dec  8 15:33:37 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+| 30%   56C    P2   268W / 450W |   5249MiB / 24564MiB |     67%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|    0   N/A  N/A       643      G   /Xwayland                       N/A      |
+|    0   N/A  N/A   1690767      C   /python3.12                     N/A      |
++-----------------------------------------------------------------------------+
+WSL GPU device clients: 1690767
+GPU process snapshot (benchmark PID 1690767): /usr/lib/wsl/lib/nvidia-smi
+Tue Dec  8 15:33:40 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+| 30%   59C    P2   309W / 450W |   5253MiB / 24564MiB |    100%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|    0   N/A  N/A       643      G   /Xwayland                       N/A      |
+|    0   N/A  N/A   1690767      C   /python3.12                     N/A      |
++-----------------------------------------------------------------------------+
+WSL GPU device clients: 1690767
+{
+  "schema_version": 1,
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "vocab_size": 248320,
+  "hidden_size": 1024,
+  "hidden_cache": {
+    "path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/artifacts/bench_hidden/2fc06364715b967f1860aea9cf38778875588b17/verify_hidden.pt",
+    "sha256": "97e481560e6d0f0db469357f54624dcc4ff84b929094d7f3b0a5c3f3fce1c1c5",
+    "steps": 10000
+  },
+  "head": "reference",
+  "timing_basis": "reference",
+  "bases": {
+    "reference": {
+      "bound_violations": 0,
+      "token_id_mismatches": 0,
+      "top1_logit_bf16_mismatches": 0,
+      "stage1_survivor_rate": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      },
+      "full_eval_rate": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      }
+    }
+  },
+  "timing": {
+    "warmup": 100,
+    "iters": 2000,
+    "block": 50,
+    "reference_ms": {
+      "p50": 0.5478399991989136,
+      "p95": 0.9595391750335693
+    },
+    "head_ms": {
+      "p50": 0.5478399991989136,
+      "p95": 0.9492992162704468
+    },
+    "ratio_p50": 1.0
+  },
+  "vram": {
+    "max_memory_allocated_mib": 521.47412109375
+  },
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.7.1+cu118",
+  "triton": "3.3.1",
+  "command": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python task/qwen/scripts/bench_lm_head.py run --head reference --out task/qwen/bigmoves/bench_baseline.json",
+  "wall_s": 14.52673009200953
+}
++ result=0
++ date -Is
+2026-12-08T15:33:41+09:00
++ echo exit_code=0
+exit_code=0
++ exit 0

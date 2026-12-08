@@ -1,0 +1,12 @@
++ /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python -
+OK: 40 verification prompts, lengths 312–411; no overlap with 48 calibration prompts in ../T2/task/qwen/scripts/calib_prompts.json
++ result=0
++ echo exit_code=0
+exit_code=0
++ exit 0
++ /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python -
+OK: checked calibration prompts match the T2 artifact manifest (984778878ec4d209d5808826cfa590be509412a990296158db22aece964e6935)
++ result=0
++ echo exit_code=0
+exit_code=0
++ exit 0

@@ -1,0 +1,9 @@
++ set -euo pipefail
++ PY=/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python
+++ mktemp -d
++ T=/tmp/tmp.Be0XujFUXJ
++ test -f task/qwen/bigmoves/bench_baseline.json
++ timeout 300 /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python task/qwen/scripts/bench_lm_head.py run --head reference --out /tmp/tmp.Be0XujFUXJ/ref.json
++ /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python - /tmp/tmp.Be0XujFUXJ/ref.json
+OK
+exit_code=0
