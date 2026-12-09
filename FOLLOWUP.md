@@ -148,3 +148,7 @@
 - Nothing produced: no task/qwen_backbone/precheck.py, no task/qwen_backbone/notes_automation.md; repo HEAD unchanged (4627c68). Leftover worktree/branch swarm/abf189a9/T1 kept by the app (same as the previous run swarm/8dc289ef/T1).
 - Lesson: the preflight checker reported Codex ok=true at 99% weekly usage, but 99% weekly means effectively no usable quota for a multi-call swarm run. Before the next resume, require visible weekly headroom (not just ok=true) — and check the weekly usedPercent explicitly.
 - Next: retry only after the weekly reset (2026-12-10 23:41 JST); re-run the billing check first and confirm weekly headroom before re-posting the goal.
+
+## Automation batch COMPLETE 2026-12-09 (supervisor-verified)
+- Thread 47: T1 precheck hook + task/qwen_backbone/precheck.py merged; T2 failure handover merged. T3 live audit: 3-gen run EXIT=0, precheck ran for every candidate (6.2-7.2 s vs 21.5-24.5 s full eval), gen-2 prompts contained "## Recent failures to avoid" with gen-1 actual patch failure text (handover observed live).
+- T3 gate caught a real regression: T2s _with_recent_failures() assumed results_dir and broke 38 suite tests (AttributeError on test runners). Thread 48 fixed it (suite back to baseline: only the known wandb failure), notes_automation.md closed with STATUS=PASS.
