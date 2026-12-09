@@ -78,6 +78,7 @@ from shinka.core.async_summarizer import AsyncMetaSummarizer
 from shinka.core.async_novelty_judge import AsyncNoveltyJudge
 from shinka.core.novelty_judge import NoveltyJudge
 from shinka.core.config import EvolutionConfig, FOLDER_PREFIX
+from shinka.core.diversity_metric import diff_tokens, jaccard, unified_diff
 from shinka.core.billing import (
     BillingPersistenceError,
     GeneratedSeedHandoff,
@@ -154,6 +155,55 @@ _PROVISIONAL_HANG_LIMIT_CAP_SECONDS = 3600.0
 # recent proposals cost. All of them would let one outlier hold proposals back
 # for the rest of the run; the last few would forget how long the tail is.
 _PROPOSAL_RESERVATION_WINDOW = 50
+
+_SPECIALISATIONS = ("speed", "memory", "simplicity")
+
+
+def _specialisation(metadata: dict) -> Optional[str]:
+    description = metadata.get("patch_description")
+    if isinstance(description, str) and description.strip():
+        declaration = description.strip().splitlines()[0]
+        label = declaration.removeprefix("Specialisation: ")
+        if label != declaration and label in _SPECIALISATIONS:
+            return label
+    return None
+
+
+def _load_diversity_threshold(task_dir: Optional[Path]) -> Optional[float]:
+    if task_dir is None:
+        return None
+    path = Path(task_dir) / "diversity.json"
+    try:
+        config = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        if not path.is_symlink():
+            return None
+        raise ValueError(f"{path}: diversity configuration target does not exist")
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"{path}: cannot read diversity configuration: {exc}") from exc
+    if not isinstance(config, dict) or config.get("metric") != "jaccard_diff":
+        raise ValueError(f"{path}: diversity metric must be jaccard_diff")
+    threshold = config.get("threshold")
+    try:
+        if type(threshold) in (int, float) and math.isfinite(threshold):
+            return float(threshold)
+    except OverflowError:
+        pass
+    raise ValueError(f"{path}: diversity threshold must be a finite number")
+
+
+class DiversityPatchError(ValueError):
+    """採点済みの変異を多様性フィルタとともに確定できなかった。"""
+
+
+@dataclass
+class DiversityComparison:
+    program_id: str
+    tokens: set[str]
+    provenance: dict[str, str]
+    prior_count: int = 0
+    max_similarity: float = 0.0
+    nearest_id: Optional[str] = None
 
 
 def _adaptive_hang_limit_seconds(longest_evaluation_seconds: float) -> float:
@@ -272,6 +322,7 @@ class AsyncRunningJob:
     completion_detected_at: Optional[float] = None
     discard_if_completed: bool = False
     evaluation_slot_released: bool = False
+    diversity_evaluation_correct: bool = False
 
 
 @dataclass
@@ -346,6 +397,8 @@ class ShinkaEvolveRunner:
     _consecutive_endpoint_failures = 0
     _endpoint_stop: Optional[Dict[str, Any]] = None
     _precheck_path: Optional[Path] = None
+    _diversity_threshold: Optional[float] = None
+    _diversity_error: Optional[DiversityPatchError] = None
 
     def __init__(
         self,
@@ -361,6 +414,7 @@ class ShinkaEvolveRunner:
         init_program_str: Optional[str] = None,
         evaluate_str: Optional[str] = None,
         evaluation_source_path: Optional[Path] = None,
+        task_dir: Optional[Path] = None,
     ):
         """Initialize async evolution runner.
 
@@ -381,7 +435,15 @@ class ShinkaEvolveRunner:
                 (will be saved to results dir and path updated in job_config)
             evaluation_source_path: Original evaluation script, if supplied separately
                 from the job configuration
+            task_dir: diversity.json を探すタスクディレクトリ
         """
+        self._diversity_threshold = _load_diversity_threshold(task_dir)
+        if self._diversity_threshold is not None:
+            self._diversity_lock = asyncio.Lock()
+            self._diversity_priors: dict[str, set[str]] = {}
+            self._diversity_pending: dict[str, DiversityComparison] = {}
+            self._diversity_rowid = 0
+
         pricing_snapshot = (
             load_run_pricing_snapshot(Path(evo_config.results_dir))
             if evo_config.results_dir is not None
@@ -1540,6 +1602,8 @@ class ShinkaEvolveRunner:
 
             # Wait for the finalization signal instead of gathering all tasks
             await self.finalization_complete.wait()
+            if self._diversity_error is not None:
+                raise self._diversity_error
             if billing_error := getattr(self, "_billing_error", None):
                 raise billing_error
 
@@ -1760,6 +1824,8 @@ class ShinkaEvolveRunner:
             max_workers=self.max_db_workers,
             enable_deadlock_debugging=self.enable_deadlock_debugging,
         )
+        if self._diversity_threshold is not None:
+            await self._refresh_diversity_priors()
         await self._flush_unwritten_charges()
 
         # Keep the meta state on disk so that a resumed run can pick it up.
@@ -3472,6 +3538,9 @@ class ShinkaEvolveRunner:
                             continue
 
                         code_diff, meta_patch_data, success = patch_result
+                        if self._diversity_threshold is not None:
+                            if label := _specialisation(meta_patch_data):
+                                meta_patch_data["specialisation"] = label
                         api_costs += meta_patch_data.get("api_costs", 0.0)
                         endpoint_failed = bool(meta_patch_data.get("endpoint_error"))
                         if not endpoint_failed:
@@ -3816,6 +3885,7 @@ class ShinkaEvolveRunner:
         patch_name: Optional[str],
         patch_description: Optional[str],
         success: bool,
+        full_patch: bool = False,
     ):
         """Save patch attempt data to disk asynchronously for debugging and analysis."""
         # Create attempt directory structure
@@ -3855,6 +3925,13 @@ class ShinkaEvolveRunner:
             patch_file = attempt_dir / "patch.txt"
             await write_file_async(str(patch_file), patch_text)
 
+        if self._diversity_threshold is not None and full_patch and success:
+            # 後続の試行が世代直下のファイルを上書きする前に保存する。
+            for name in ("original.py", "main.py"):
+                await asyncio.to_thread(
+                    shutil.copyfile, attempt_dir.parents[3] / name, attempt_dir / name
+                )
+
         # Save metadata as JSON
         metadata = {
             "generation": generation,
@@ -3868,6 +3945,10 @@ class ShinkaEvolveRunner:
             "error_msg": error_msg,
             "timestamp": datetime.now().isoformat(),
         }
+
+        if self._diversity_threshold is not None:
+            if label := _specialisation(metadata):
+                metadata["specialisation"] = label
 
         if response:
             metadata["llm_cost"] = response.cost
@@ -3995,7 +4076,7 @@ class ShinkaEvolveRunner:
 
     def _read_patch_failure_attempts(
         self, results_dir: Path
-    ) -> dict[tuple[int, int, int, int], tuple[float, str]]:
+    ) -> dict[tuple[int, int, int, int], tuple[float, str, Optional[str]]]:
         attempts = {}
         for path in results_dir.glob(
             f"{FOLDER_PREFIX}_*/attempts/novelty_*/resample_*/patch_*/metadata.json"
@@ -4038,7 +4119,12 @@ class ShinkaEvolveRunner:
                     timestamp = path.stat().st_mtime
             except (OSError, ValueError):
                 continue
-            attempts[attempt] = (timestamp, error)
+            label = (
+                _specialisation(metadata)
+                if self._diversity_threshold is not None
+                else None
+            )
+            attempts[attempt] = (timestamp, error, label)
         return attempts
 
     def _stored_failure_reason(
@@ -4105,8 +4191,8 @@ class ShinkaEvolveRunner:
                 self._read_patch_failure_attempts, Path(results_dir)
             )
         failures = [
-            ((timestamp, *attempt, 0), error)
-            for attempt, (timestamp, error) in attempts.items()
+            ((timestamp, *attempt, 0), error, label)
+            for attempt, (timestamp, error, label) in attempts.items()
         ]
 
         read_rows = getattr(
@@ -4115,6 +4201,13 @@ class ShinkaEvolveRunner:
         if read_rows is not None:
             try:
                 rows = await read_rows()
+                if self._diversity_threshold is not None:
+                    rows += await asyncio.to_thread(
+                        self._read_diversity_rows,
+                        """SELECT rowid, generation, timestamp, text_feedback, metadata
+                           FROM programs WHERE correct = 1
+                           AND instr(metadata, '"diversity_rejected"') > 0""",
+                    )
             except sqlite3.Error:
                 rows = []
             for rowid, generation, timestamp, feedback, raw_metadata in rows:
@@ -4136,7 +4229,12 @@ class ShinkaEvolveRunner:
                     metadata = {}
                 if metadata.get("_is_island_copy") or metadata.get("_spawned_island"):
                     continue
-                reason, patch_failure = self._stored_failure_reason(metadata, feedback)
+                if self._diversity_threshold is not None and metadata.get("diversity_rejected"):
+                    similarity = metadata["diversity_max_similarity"]
+                    reason = f"Diff is too similar to an accepted mutation (Jaccard {similarity:g})."
+                    patch_failure = False
+                else:
+                    reason, patch_failure = self._stored_failure_reason(metadata, feedback)
                 if patch_failure:
                     attempt_numbers = tuple(
                         metadata.get(key)
@@ -4147,14 +4245,29 @@ class ShinkaEvolveRunner:
                     ) in attempts:
                         continue
                 if reason:
-                    failures.append(((timestamp, generation, 0, 0, 0, rowid), reason))
+                    label = (
+                        _specialisation(metadata)
+                        if self._diversity_threshold is not None
+                        else None
+                    )
+                    failures.append(
+                        ((timestamp, generation, 0, 0, 0, rowid), reason, label)
+                    )
 
         if not failures:
             return patch_sys
         # 見出しと区切りを含め、200 文字以内の理由を最大 5 件に収める。
         lines = ["\n\n## Recent failures to avoid"]
-        for _, reason in sorted(failures, reverse=True)[:5]:
-            lines.append("- " + " ".join(reason.split())[:200].rstrip())
+        labels = []
+        recent = sorted(failures, key=lambda item: item[0], reverse=True)[:5]
+        for _, reason, label in recent:
+            if label and label not in labels and len(labels) < 2:
+                labels.append(label)
+            prefix = f"[Specialisation: {label}] " if label else ""
+            reason = " ".join(reason.split())[: 200 - len(prefix)].rstrip()
+            lines.append(f"- {prefix}{reason}")
+        if labels:
+            lines.append("Specialisations to avoid: " + ", ".join(labels))
         return patch_sys + "\n".join(lines)
 
     def _collect_failure_artifacts(
@@ -4569,6 +4682,7 @@ class ShinkaEvolveRunner:
                         patch_name=patch_name,
                         patch_description=patch_description,
                         success=True,
+                        full_patch=True,
                     )
 
                     meta_patch_data = {
@@ -4848,6 +4962,7 @@ class ShinkaEvolveRunner:
                         patch_name=patch_name,
                         patch_description=patch_description,
                         success=True,
+                        full_patch=patch_type in ("full", "cross"),
                     )
 
                     meta_patch_data = {
@@ -5059,6 +5174,11 @@ class ShinkaEvolveRunner:
             "Program evaluation failed: the finished job could not be stored after "
             f"{job.db_retry_count} attempts ({job.last_persist_error})"
         )
+        if self._diversity_threshold is not None and job.diversity_evaluation_correct:
+            source_job_id = self._source_job_key(job)
+            self._diversity_pending.pop(source_job_id, None)
+            self._stop_for_diversity_error(DiversityPatchError(diagnostic))
+            return False
         try:
             try:
                 code = await self._read_file_async(job.exec_fname) or ""
@@ -5361,6 +5481,207 @@ class ShinkaEvolveRunner:
             and time.monotonic() < job.results_wait_deadline
         )
 
+    def _read_diversity_rows(self, query: str, parameters: tuple = ()) -> list[tuple]:
+        db_uri = Path(self.db.config.db_path).resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(db_uri, uri=True, timeout=60)) as connection:
+            return connection.execute(query, parameters).fetchall()
+
+    @staticmethod
+    def _write_diversity_file(path: Path, content: str) -> None:
+        try:
+            if path.read_text(encoding="utf-8") == content:
+                return
+        except (FileNotFoundError, UnicodeError):
+            pass
+        path.parent.mkdir(exist_ok=True, parents=True)
+        temporary = None
+        try:
+            with NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=path.parent, delete=False
+            ) as file:
+                temporary = Path(file.name)
+                file.write(content)
+            temporary.replace(path)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
+
+    def _cache_diversity_tokens(self, program_id: str, tokens: set[str]) -> None:
+        path = Path(self.results_dir) / "diversity_tokens" / f"{program_id}.json"
+        self._write_diversity_file(
+            path, json.dumps(sorted(tokens), ensure_ascii=False) + "\n"
+        )
+
+    def _read_diversity_patch(self, program: Program) -> tuple[set[str], dict[str, str]]:
+        results = Path(self.results_dir)
+        generation = results / f"{FOLDER_PREFIX}_{program.generation}"
+        metadata = program.metadata or {}
+        old_patch = program.code_diff
+        full_patch = metadata.get("patch_type") in ("full", "fix", "cross")
+
+        def applied_text(path: Path) -> Optional[str]:
+            if not path.is_file():
+                return None
+            patch = path.read_text(encoding="utf-8")
+            return patch if old_patch is None or patch == old_patch else None
+
+        saved_diff = generation / "edit.diff"
+        patch = applied_text(saved_diff)
+        attempt_dir = None
+        if full_patch or patch is None:
+            numbers = tuple(
+                metadata.get(field)
+                for field in ("novelty_attempt", "resample_attempt", "patch_attempt")
+            )
+            if all(type(number) is int and number > 0 for number in numbers):
+                novelty, resample, attempt = numbers
+                candidate = (
+                    generation / "attempts" / f"novelty_{novelty}"
+                    / f"resample_{resample}" / f"patch_{attempt}"
+                )
+                receipt = candidate / "metadata.json"
+                if receipt.is_file():
+                    attempt_metadata = json.loads(receipt.read_text(encoding="utf-8"))
+                    if (
+                        isinstance(attempt_metadata, dict)
+                        and attempt_metadata.get("success") is True
+                    ):
+                        attempt_dir = candidate
+
+        if full_patch:
+            source_dir = attempt_dir
+            if source_dir is None or not all(
+                (source_dir / name).is_file() for name in ("original.py", "main.py")
+            ):
+                # 以前の実行では、成功時のソースは世代直下にしか保存されていない。
+                if old_patch is None or patch is None:
+                    raise DiversityPatchError(
+                        f"Missing matching full-patch sources for generation {program.generation}"
+                    )
+                source_dir = generation
+            original_path = source_dir / "original.py"
+            modified_path = source_dir / "main.py"
+            modified = modified_path.read_text(encoding="utf-8")
+            if modified != program.code:
+                raise DiversityPatchError(
+                    f"Full-patch source differs from the evaluated program: {modified_path}"
+                )
+            patch = unified_diff(original_path.read_text(encoding="utf-8"), modified)
+            path = source_dir / "diversity.diff"
+            self._write_diversity_file(path, patch)
+            method = "full_patch"
+        else:
+            path = saved_diff
+            method = "edit.diff"
+            if patch is None and attempt_dir is not None:
+                path = attempt_dir / "patch.txt"
+                method = "attempt_patch.txt"
+                patch = applied_text(path)
+            if patch is None:
+                raise DiversityPatchError(
+                    f"Missing matching applied diff for generation {program.generation}"
+                )
+
+        return diff_tokens(patch), {
+            "diversity_patch_path": path.relative_to(results).as_posix(),
+            "diversity_patch_source": method,
+        }
+
+    async def _refresh_diversity_priors(self) -> None:
+        rows = await asyncio.to_thread(
+            self._read_diversity_rows,
+            """SELECT rowid, id, generation, code, code_diff, metadata
+               FROM programs WHERE rowid > ? AND generation > 0 AND correct = 1
+               ORDER BY rowid""",
+            (self._diversity_rowid,),
+        )
+        for rowid, program_id, generation, code, code_diff, raw_metadata in rows:
+            metadata = json.loads(raw_metadata or "{}") or {}
+            program = Program(
+                id=program_id, generation=generation, code=code,
+                code_diff=code_diff, metadata=metadata,
+            )
+            if not is_island_copy(program) and not metadata.get("diversity_rejected"):
+                tokens, _ = await asyncio.to_thread(self._read_diversity_patch, program)
+                await asyncio.to_thread(
+                    self._cache_diversity_tokens, program_id, tokens
+                )
+                self._diversity_priors[program_id] = tokens
+            self._diversity_rowid = rowid
+
+    def _stop_for_diversity_error(self, error: DiversityPatchError) -> None:
+        self._diversity_error = error
+        logger.error("Diversity persistence failed: %s", error)
+        self.finalization_complete.set()
+
+    async def _persist_diverse_program(
+        self, program: Program, add_program: Callable[[], Awaitable[bool]]
+    ) -> bool:
+        async with self._diversity_lock:
+            if self._diversity_error is not None:
+                raise self._diversity_error
+            source_job_id = program.metadata["source_job_id"]
+            existing = await self.async_db.get_program_by_source_job_id_async(
+                source_job_id
+            )
+            comparison = self._diversity_pending.get(source_job_id)
+            if existing is not None:
+                if comparison is not None and existing.id == comparison.program_id:
+                    await asyncio.to_thread(
+                        self._cache_diversity_tokens, existing.id, comparison.tokens
+                    )
+                self._diversity_pending.pop(source_job_id, None)
+                return False
+
+            try:
+                await self._refresh_diversity_priors()
+                if comparison is None:
+                    tokens, provenance = await asyncio.to_thread(
+                        self._read_diversity_patch, program
+                    )
+                    comparison = DiversityComparison(program.id, tokens, provenance)
+                    self._diversity_pending[source_job_id] = comparison
+            except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                raise DiversityPatchError(f"Cannot read diversity artifacts: {exc}") from exc
+
+            # 再試行では、新たに確定した採用行との組だけを比較する。
+            for prior_id, prior_tokens in islice(
+                self._diversity_priors.items(), comparison.prior_count, None
+            ):
+                similarity = jaccard(comparison.tokens, prior_tokens)
+                if comparison.nearest_id is None or similarity > comparison.max_similarity:
+                    comparison.nearest_id = prior_id
+                    comparison.max_similarity = similarity
+            comparison.prior_count = len(self._diversity_priors)
+            rejected = (
+                comparison.prior_count > 0
+                and comparison.max_similarity >= self._diversity_threshold
+            )
+            program.id = comparison.program_id
+            program.metadata.update(
+                comparison.provenance,
+                diversity_rejected=rejected,
+                diversity_max_similarity=comparison.max_similarity,
+                diversity_nearest_id=comparison.nearest_id,
+                diversity_prior_count=comparison.prior_count,
+            )
+            if rejected:
+                program.combined_score = 0.0
+
+            async def store_program() -> bool:
+                added = await add_program()
+                if added:
+                    await asyncio.to_thread(
+                        self._cache_diversity_tokens, program.id, comparison.tokens
+                    )
+                    self._diversity_pending.pop(source_job_id, None)
+                return added
+
+            # 書き込みスレッドの確定結果を待ってから、比較と登録のロックを解放する。
+            insertion = asyncio.create_task(store_program())
+            await finish_cost_recording(insertion)
+            return insertion.result()
+
     async def _persist_completed_job(
         self, job: AsyncRunningJob
     ) -> CompletedJobPersistResult:
@@ -5575,21 +5896,29 @@ class ShinkaEvolveRunner:
             )
 
             try:
-                added = await asyncio.wait_for(
-                    self.async_db.add_program_async(
-                        program,
-                        parent_id=job.parent_id,
-                        archive_insp_ids=job.archive_insp_ids,
-                        top_k_insp_ids=job.top_k_insp_ids,
-                        code_diff=job.code_diff,
-                        meta_patch_data=job.meta_patch_data,
-                        code_embedding=job.code_embedding,
-                        embed_cost=job.embed_cost,
-                        verbose=self.verbose,
-                        defer_maintenance=True,
-                    ),
-                    timeout=90.0,  # 90 second timeout for DB operations
+                add_program = partial(
+                    self.async_db.add_program_async,
+                    program,
+                    parent_id=job.parent_id,
+                    archive_insp_ids=job.archive_insp_ids,
+                    top_k_insp_ids=job.top_k_insp_ids,
+                    code_diff=job.code_diff,
+                    meta_patch_data=job.meta_patch_data,
+                    code_embedding=job.code_embedding,
+                    embed_cost=job.embed_cost,
+                    verbose=self.verbose,
+                    defer_maintenance=True,
                 )
+                if (
+                    self._diversity_threshold is not None
+                    and program.generation > 0
+                    and program.correct
+                    and not is_island_copy(program)
+                ):
+                    job.diversity_evaluation_correct = True
+                    added = await self._persist_diverse_program(program, add_program)
+                else:
+                    added = await asyncio.wait_for(add_program(), timeout=90.0)
                 if added:
                     logger.info(
                         f"✅ DB SUCCESS: Program {program.id} successfully added to database for {job.job_id} (gen {job.generation})"
@@ -5714,6 +6043,9 @@ class ShinkaEvolveRunner:
                         ),
                     )
 
+            except DiversityPatchError as exc:
+                self._stop_for_diversity_error(exc)
+                return CompletedJobPersistResult(job=job, success=False)
             except asyncio.TimeoutError:
                 self._queue_failed_db_job(
                     job,

@@ -426,6 +426,7 @@ def _build_runner(
         "init_program_str": init_program_str,
         "evaluate_str": evaluate_str,
         "evaluation_source_path": args.task_dir.resolve() / "evaluate.py",
+        "task_dir": args.task_dir.resolve(),
     }
     if args.max_evaluation_jobs is not None:
         runner_kwargs["max_evaluation_jobs"] = args.max_evaluation_jobs
