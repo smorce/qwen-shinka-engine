@@ -152,3 +152,8 @@
 ## Automation batch COMPLETE 2026-12-09 (supervisor-verified)
 - Thread 47: T1 precheck hook + task/qwen_backbone/precheck.py merged; T2 failure handover merged. T3 live audit: 3-gen run EXIT=0, precheck ran for every candidate (6.2-7.2 s vs 21.5-24.5 s full eval), gen-2 prompts contained "## Recent failures to avoid" with gen-1 actual patch failure text (handover observed live).
 - T3 gate caught a real regression: T2s _with_recent_failures() assumed results_dir and broke 38 suite tests (AttributeError on test runners). Thread 48 fixed it (suite back to baseline: only the known wandb failure), notes_automation.md closed with STATUS=PASS.
+
+## VPO calibration STOP
+
+- 本番の gen_1〜gen_19 から、適用済みの diff パッチを各世代につき1件、計19件採取した。gen_15 はパッチ適用に成功し、評価の正解ゲートで不合格だったため、適用済み変異として校正に含めた。
+- CodeRankEmbed（リビジョン `3c4b60807d71f79b43f3c4363786d9493691f8b1`）で全171組を計測した。コサイン類似度は `0.9802286171348794`〜`1.0`。全組が厳密に `0.7880` を超えたため、判定を `STOP` とし、フィルタ実装と T2 の比較実験は開始しない。 [校正結果（task/qwen/vpo_calibration.json）](task/qwen/vpo_calibration.json)
