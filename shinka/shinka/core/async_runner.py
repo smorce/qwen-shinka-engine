@@ -4098,9 +4098,12 @@ class ShinkaEvolveRunner:
         return feedback, False
 
     async def _with_recent_failures(self, patch_sys: str) -> str:
-        attempts = await asyncio.to_thread(
-            self._read_patch_failure_attempts, Path(self.results_dir)
-        )
+        results_dir = getattr(self, "results_dir", None)
+        attempts = {}
+        if results_dir is not None:
+            attempts = await asyncio.to_thread(
+                self._read_patch_failure_attempts, Path(results_dir)
+            )
         failures = [
             ((timestamp, *attempt, 0), error)
             for attempt, (timestamp, error) in attempts.items()
