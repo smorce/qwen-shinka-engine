@@ -1,0 +1,447 @@
+{
+  "task": "T1 Qwen3.5-0.8B INT8 fused decode (QWEN_BACKBONE_INT8=1)",
+  "candidate_initial_py_sha256": "4e11653aba1332c6def1ae31a009df0e67014c9f54d1075fc2f1a5877355656e",
+  "implementation": {
+    "switch": "QWEN_BACKBONE_INT8=1 enables INT8 (read on every decode_greedy call); unset/0 selects the unchanged seed BF16 path",
+    "packed": "24 layers, packed once per model/device on first INT8 decode: linear_attn.{in_proj_qkv,in_proj_z,in_proj_b,in_proj_a,out_proj}, self_attn.{q_proj,k_proj,v_proj,o_proj}, mlp.{gate_proj,up_proj,down_proj}",
+    "quantization": "per output row: scale=FP32(absmax)/127 (zero row -> 1); q=round_half_even(FP32 w / scale) clamped to [-127,127], int8 codes + FP32 scales",
+    "kept_bf16": "A_log, dt_bias, conv1d, all norms, all biases (none on targets), embeddings; LM head keeps the existing exact INT8 screening + BF16 confirmation",
+    "decode_graph": "Triton _int8_gemv inside the existing CUDA Graph step: code*scale in FP32 -> BF16, FP32 multiply-accumulate, BF16 output; rows of in_proj_{qkv,z,b,a} / q,k,v / gate,up are concatenated into one launch each (row-wise math unchanged). No dequantized matrix is materialized during replay; packing and Triton compile happen before capture (ensure_capacity warmup).",
+    "prefill_and_eager_fallbacks": "run the HF backbone with BF16 weights restored from the same codes and scales (q.float()*scale -> BF16), swapped into module._parameters only for the duration of the INT8 decode call and restored in finally; original parameters are never written (teacher_forced control CE re-computed identically after restore)",
+    "caches": "static decoder cache key = (device, stream, mode) inside model.__dict__; INT8 pack cache per model/device; LM head screen cache unchanged",
+    "return_logits": "INT8 batch-1: both modes run the same static graph (same state updates and screened token choice); True additionally returns F.linear(hidden_buf, lm_head) BF16 full-vocab logits per step. Screen overflow -> both modes fall back to the same eager restored-weight _decode. EOS fill, shapes/dtypes, 0 steps, context limit 8192, batch>1 fallbacks preserved."
+  },
+  "teacher_forced": {
+    "control_ce": 0.33979735942510914,
+    "candidate_ce": 0.34066294817146314,
+    "candidate_ppl": 1.4058793068054247,
+    "control_ppl": 1.4046629200200258,
+    "ce_increase": 0.0008655887463540068,
+    "ppl_ratio": 1.0008659634764059,
+    "ce_increase_threshold_guide": 0.02956,
+    "nll_sum": 87.20971473189456,
+    "scored_tokens": 256,
+    "argmax_agreement": 1.0,
+    "per_prompt": [
+      {
+        "id": "field-notes",
+        "input_length": 187,
+        "first_scored_position": 186,
+        "last_scored_position": 249,
+        "scored_tokens": 64,
+        "nll_sum": 34.02775688987458,
+        "argmax_agreement": 64
+      },
+      {
+        "id": "warehouse-sql",
+        "input_length": 187,
+        "first_scored_position": 186,
+        "last_scored_position": 249,
+        "scored_tokens": 64,
+        "nll_sum": 14.011871084348968,
+        "argmax_agreement": 64
+      },
+      {
+        "id": "route-reasoning",
+        "input_length": 197,
+        "first_scored_position": 196,
+        "last_scored_position": 259,
+        "scored_tokens": 64,
+        "nll_sum": 15.276370231546025,
+        "argmax_agreement": 64
+      },
+      {
+        "id": "translation",
+        "input_length": 198,
+        "first_scored_position": 197,
+        "last_scored_position": 260,
+        "scored_tokens": 64,
+        "nll_sum": 23.89371652612499,
+        "argmax_agreement": 64
+      }
+    ],
+    "input_ids_sha256": "165de9e72bf2ccf5a4e53e98edbc7afbdd8ff895a807f5901acfd7bb9d180da7",
+    "reference_ids_sha256": "6d5b8be3aeed42018caf93b0a35f886013d2eaadefa7522318051db30c91e690",
+    "holdout_file_sha256": "2fc728ad28f7ae1c9039decebddfb70bab89bb5d8b9550ee0cdfae660525e23a",
+    "reference_source": "QUANT_PROTOCOL.json T1 control/bf16 measurements.reference.reference_ids (hashes verified as in protocol_t2.items_from_t1)",
+    "scoring": "protocol_common.teacher_forced: one forward over input+ref[:-1] with BF16 weights restored from the implementation's packed codes/scales; logits at P-1..P+62 score the 64 reference tokens; NLL summed over all 256 tokens",
+    "control_ce_recomputed_same_session": 0.33979735942510914,
+    "control_ce_recomputed_after_restore": 0.33979735942510914,
+    "fused_graph_forced_supplement": {
+      "method": "real static CUDA Graph per mode: prefill, then before each replay head.output is overwritten with the previous reference token; logits=F.linear(hidden_buf, BF16 lm_head)",
+      "int8": {
+        "nll_sum": 87.48874518800676,
+        "token_count": 256,
+        "ce": 0.3417529108906514,
+        "argmax_agreement": 0.99609375
+      },
+      "bf16": {
+        "nll_sum": 87.61199681382186,
+        "token_count": 256,
+        "ce": 0.34223436255399164,
+        "argmax_agreement": 1.0
+      },
+      "int8_ce_increase_vs_control": 0.001955551465542271,
+      "int8_ppl_ratio_vs_control": 1.0019574648033163,
+      "int8_ppl_ratio_vs_bf16_graph": 0.9995186642159143,
+      "bf16_graph_ppl_ratio_vs_control": 1.0024399750346984
+    }
+  },
+  "evaluate": {
+    "token_match_rate": 0.80078125,
+    "ppl_ratio": 12.762063660379447,
+    "correct": false,
+    "error": "Candidate token match rate is below 0.98.",
+    "metrics_json": {
+      "combined_score": 0.0,
+      "public": {
+        "decode_tok_s": 0.0,
+        "token_match_rate": 0.80078125,
+        "ref_ppl": 1.406298113806552,
+        "cand_ppl": 17.947266053870756,
+        "ppl_ratio": 12.762063660379447,
+        "vram_peak_mib": null
+      }
+    },
+    "correct_json": {
+      "correct": false,
+      "error": "Candidate token match rate is below 0.98."
+    },
+    "how": "unmodified evaluate.py run via runpy with sys.prefix=<worktree>/task/qwen_quant/.eval-prefix (temporary; hf-home symlink to the existing task/qwen/.venv/hf-home cache; removed afterwards) so TASK_DIR resolves to the work copy; QWEN_BACKBONE_INT8=1, HF_HUB_OFFLINE=1",
+    "note": "strict gate fails on free-running token match: the INT8 trajectory diverges from the BF16 reference on field-notes (other 3 prompts match 64/64), and evaluate.py then scores the BF16 reference tokens against logits of the diverged trajectory, so ppl_ratio is not a teacher-forced quality measure. Speed is not measured by evaluate.py once the gate fails (decode_tok_s=0.0)."
+  },
+  "replica": {
+    "bf16": {
+      "runs": [
+        {
+          "run": 0,
+          "kind": "warmup",
+          "seconds": 1.659842324006604,
+          "tok_s": 154.23151723354985,
+          "tokens_match_expected": true
+        },
+        {
+          "run": 1,
+          "kind": "timed",
+          "seconds": 1.6634784880006919,
+          "tok_s": 153.8943856783398,
+          "tokens_match_expected": true
+        },
+        {
+          "run": 2,
+          "kind": "timed",
+          "seconds": 1.656244683006662,
+          "tok_s": 154.56653393463017,
+          "tokens_match_expected": true
+        },
+        {
+          "run": 3,
+          "kind": "timed",
+          "seconds": 1.683732723002322,
+          "tok_s": 152.04313398596753,
+          "tokens_match_expected": true
+        }
+      ],
+      "median_decode_tok_s": 153.8943856783398,
+      "token_count": 256,
+      "return_logits_modes_match_in_accuracy_pass": true,
+      "vram_peak_mib": 1962.43896484375
+    },
+    "int8": {
+      "runs": [
+        {
+          "run": 0,
+          "kind": "warmup",
+          "seconds": 1.4554484510008479,
+          "tok_s": 175.89080521811684,
+          "tokens_match_expected": true
+        },
+        {
+          "run": 1,
+          "kind": "timed",
+          "seconds": 1.4718118509990745,
+          "tok_s": 173.93527564425148,
+          "tokens_match_expected": true
+        },
+        {
+          "run": 2,
+          "kind": "timed",
+          "seconds": 1.5002629469963722,
+          "tok_s": 170.63675438530913,
+          "tokens_match_expected": true
+        },
+        {
+          "run": 3,
+          "kind": "timed",
+          "seconds": 1.4742871330017806,
+          "tok_s": 173.64324375453313,
+          "tokens_match_expected": true
+        }
+      ],
+      "median_decode_tok_s": 173.64324375453313,
+      "token_count": 256,
+      "return_logits_modes_match_in_accuracy_pass": true,
+      "vram_peak_mib": 3622.70947265625
+    },
+    "measurement_order": [
+      "bf16",
+      "int8"
+    ],
+    "procedure": "same process & GPU, per mode: evaluate.py accuracy loop (return_logits=True then False per holdout prompt, input.clone() at call, EOS disabled, 64 tokens), then 1 warmup + 3 timed passes over all 4 holdout prompts in order with inputs cloned before torch.cuda.synchronize()+perf_counter and synchronize after; each pass checked token-exact against that mode's own return_logits=True output",
+    "session": "session 2 (record of measurement)",
+    "earlier_attempt_session1": {
+      "bf16_median_decode_tok_s": 154.52955196739572,
+      "int8_median_decode_tok_s": 193.22055288263286,
+      "note": "same harness; session aborted later by a harness bug in the overflow check (in-place edit outside inference_mode), so all values were re-measured in session 2; session 1 kept for transparency"
+    },
+    "environment": {
+      "python": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python",
+      "python_version": "3.12.3",
+      "torch": "2.7.1+cu118",
+      "transformers": "5.9.0",
+      "triton": "3.3.1",
+      "device": "NVIDIA GeForce RTX 4090",
+      "cuda_runtime": "11.8",
+      "tf32_matmul": false,
+      "model_id": "Qwen/Qwen3.5-0.8B",
+      "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+      "candidate_sha256": "4e11653aba1332c6def1ae31a009df0e67014c9f54d1075fc2f1a5877355656e",
+      "evaluate_sha256": "61ca3f5199f240e8840a2f25fe8738a0150245933e2b11ddd8114fc7a9214412",
+      "holdout_sha256": "2fc728ad28f7ae1c9039decebddfb70bab89bb5d8b9550ee0cdfae660525e23a",
+      "hf_hub_offline": "1",
+      "gpu_processes_note": "llama-server process resident on the same GPU (nvidia-smi)"
+    }
+  },
+  "step_breakdown": {
+    "bf16": {
+      "prompt_id": "field-notes",
+      "input_tokens": 187,
+      "positions": [
+        187,
+        249
+      ],
+      "replays_per_batch": 63,
+      "graph_step_ms_raw": [
+        4.726393926711309,
+        4.745394752139137,
+        4.771579802982391,
+        4.728539360894097,
+        4.799338688926091
+      ],
+      "graph_step_ms_median": 4.745394752139137,
+      "instrumented_graph_step_ms_median": 5.81413944183834,
+      "instrumented_span_count_per_step": 187,
+      "breakdown_ms": {
+        "attention_projections": 1.2468180369866628,
+        "ffn_projections": 0.9593264828953478,
+        "lm_head": 0.5257594907094562,
+        "other_backbone": 3.082235431246873
+      },
+      "instrumented_minus_real_ms": 1.0687446896992032
+    },
+    "int8": {
+      "prompt_id": "field-notes",
+      "input_tokens": 187,
+      "positions": [
+        187,
+        249
+      ],
+      "replays_per_batch": 63,
+      "graph_step_ms_raw": [
+        3.979312715076265,
+        3.9413597470238093,
+        3.9416036454458085,
+        3.985407995799231,
+        3.986817617265005
+      ],
+      "graph_step_ms_median": 3.979312715076265,
+      "instrumented_graph_step_ms_median": 4.58964369032118,
+      "instrumented_span_count_per_step": 97,
+      "breakdown_ms": {
+        "attention_projections": 0.5542013998039894,
+        "ffn_projections": 0.5606740343842714,
+        "lm_head": 0.5091718075767396,
+        "other_backbone": 2.96559644855618
+      },
+      "instrumented_minus_real_ms": 0.6103309752449153
+    },
+    "int8_minus_bf16_graph_step_ms": -0.7660820370628718,
+    "int8_minus_bf16_breakdown_ms": {
+      "attention_projections": -0.6926166371826734,
+      "ffn_projections": -0.3986524485110764,
+      "lm_head": -0.016587683132716524,
+      "other_backbone": -0.11663898269069328
+    },
+    "separate_process": true,
+    "timing_scope": "graph_step_ms: CUDA events around 63 consecutive replays of the real decode graph (positions 187..249 of holdout prompt field-notes), 1 warmup + 5 timed batches, median; excluded: prefill + stage_prefill, graph capture (ensure_capacity), final history copy",
+    "profile_method": "Kernel profilers were unavailable on this WSL2 host (torch/CUPTI: CUPTI_ERROR_NOT_INITIALIZED; ncu: ERR_NVGPUCTRPERM; nsys 2022.4: QdstrmImporter missing). Instead the same step() code was re-captured into a second graph with external CUDA event-record nodes (cudaEventRecordWithFlags(..., cudaEventRecordExternal)) around every projection call (attention = DeltaNet in/out + self_attn q/k/v/o or their fused INT8 launches; FFN = gate/up/down or fused gate+up and down) and around the LM head screen; spans are summed per category per replay over the same 63 positions.",
+    "kernel_sum_vs_step_time": "other_backbone = instrumented step total - (attention + FFN + LM head spans), so it absorbs all remaining kernels plus launch gaps. The instrumented graph is slower than the real graph by instrumented_minus_real_ms (event-node overhead: 187 spans BF16, 97 spans INT8); category spans are therefore upper-biased and the real per-step time is graph_step_ms_median.",
+    "environment": {
+      "python": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python",
+      "python_version": "3.12.3",
+      "torch": "2.7.1+cu118",
+      "transformers": "5.9.0",
+      "triton": "3.3.1",
+      "device": "NVIDIA GeForce RTX 4090",
+      "cuda_runtime": "11.8",
+      "tf32_matmul": false,
+      "model_id": "Qwen/Qwen3.5-0.8B",
+      "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+      "candidate_sha256": "4e11653aba1332c6def1ae31a009df0e67014c9f54d1075fc2f1a5877355656e",
+      "evaluate_sha256": "61ca3f5199f240e8840a2f25fe8738a0150245933e2b11ddd8114fc7a9214412",
+      "holdout_sha256": "2fc728ad28f7ae1c9039decebddfb70bab89bb5d8b9550ee0cdfae660525e23a",
+      "hf_hub_offline": "1",
+      "gpu_processes_note": "llama-server process resident on the same GPU (nvidia-smi)"
+    }
+  },
+  "checks": {
+    "holdout": [
+      {
+        "id": "field-notes",
+        "modes_equal": true,
+        "logits_shape": [
+          1,
+          64,
+          248320
+        ],
+        "logits_dtype": "torch.bfloat16",
+        "argmax_equals_tokens": true,
+        "ids_shape": [
+          1,
+          64
+        ],
+        "ids_dtype": "torch.int64",
+        "match_vs_bf16_engine": 0.203125
+      },
+      {
+        "id": "warehouse-sql",
+        "modes_equal": true,
+        "logits_shape": [
+          1,
+          64,
+          248320
+        ],
+        "logits_dtype": "torch.bfloat16",
+        "argmax_equals_tokens": true,
+        "ids_shape": [
+          1,
+          64
+        ],
+        "ids_dtype": "torch.int64",
+        "match_vs_bf16_engine": 1.0
+      },
+      {
+        "id": "route-reasoning",
+        "modes_equal": true,
+        "logits_shape": [
+          1,
+          64,
+          248320
+        ],
+        "logits_dtype": "torch.bfloat16",
+        "argmax_equals_tokens": true,
+        "ids_shape": [
+          1,
+          64
+        ],
+        "ids_dtype": "torch.int64",
+        "match_vs_bf16_engine": 1.0
+      },
+      {
+        "id": "translation",
+        "modes_equal": true,
+        "logits_shape": [
+          1,
+          64,
+          248320
+        ],
+        "logits_dtype": "torch.bfloat16",
+        "argmax_equals_tokens": true,
+        "ids_shape": [
+          1,
+          64
+        ],
+        "ids_dtype": "torch.int64",
+        "match_vs_bf16_engine": 1.0
+      }
+    ],
+    "eos": {
+      "eos_token_id": 310,
+      "first_eos_index": 10,
+      "modes_equal": true,
+      "matches_expected_fill": true,
+      "argmax_before_eos_equal": true,
+      "logits_shape": [
+        1,
+        64,
+        248320
+      ]
+    },
+    "zero_steps": {
+      "ids_shape": [
+        1,
+        0
+      ],
+      "logits_shape": [
+        1,
+        0,
+        248320
+      ],
+      "modes_equal": true,
+      "false_shape": [
+        1,
+        0
+      ]
+    },
+    "context_exact_limit_static": {
+      "input_length": 8128,
+      "modes_equal": true,
+      "logits_shape": [
+        1,
+        64,
+        248320
+      ],
+      "argmax_equals_tokens": true
+    },
+    "context_over_limit_eager": {
+      "input_length": 8129,
+      "modes_equal": true,
+      "logits_shape": [
+        1,
+        64,
+        248320
+      ],
+      "argmax_equals_tokens": true
+    },
+    "batch2": {
+      "ids_shape": [
+        2,
+        64
+      ],
+      "logits_shape": [
+        2,
+        64,
+        248320
+      ],
+      "modes_equal": true,
+      "argmax_equals_tokens": true
+    },
+    "screen_overflow": {
+      "forced_by": "screen bound b += 1e4 so every row survives (>64)",
+      "overflow_value_after": 248320,
+      "modes_equal": true,
+      "argmax_equals_tokens": true,
+      "eos_modes_equal": true,
+      "static_path_restored_after": true,
+      "tokens_vs_static": 1.0
+    }
+  },
+  "return_logits_modes_agree": true,
+  "gates": {
+    "teacher_forced_ppl_ratio_le_1_03": true,
+    "replica_int8_median_gt_161_8": true,
+    "return_logits_modes_agree": true,
+    "passed": true,
+    "evaluator_strict_correct": false
+  }
+}
