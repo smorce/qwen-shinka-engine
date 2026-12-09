@@ -162,6 +162,128 @@ def _pick(scores, indices, count, overflow, output, history, cursor,
         tl.store(history + step, token, mask=step < HISTORY_CAP)
         tl.store(cursor, step + 1)
     tl.store(overflow, tl.maximum(tl.load(overflow), tl.where(n == 0, CAP + 1, n)))
+# ---- 幅2検証用の2行 head（共有重みタイルで2行を screening し、和集合を1回 gather して採点する） ----
+@triton.jit
+def _prepare_hidden2(h, norm, HN_UP: tl.constexpr):
+    row = tl.program_id(0)
+    cols = tl.arange(0, 256) + row * 1024
+    h0 = tl.load(h + cols).to(tl.float32)
+    h1 = tl.load(h + cols + 256).to(tl.float32)
+    h2 = tl.load(h + cols + 512).to(tl.float32)
+    h3 = tl.load(h + cols + 768).to(tl.float32)
+    squares = h0 * h0
+    squares += h1 * h1
+    squares += h2 * h2
+    squares += h3 * h3
+    tl.store(norm + row, tl.sqrt_rn(tl.sum(squares, axis=0)) * HN_UP)
+@triton.jit
+def _intervals2(q, scale, b, h, norm, upper, lower_max,
+                V: tl.constexpr, K: tl.constexpr, R: tl.constexpr,
+                TK: tl.constexpr, MMA: tl.constexpr, TILES: tl.constexpr):
+    # 重みタイルを1回だけ読み、行0・行1の区間上界を同時に求める。
+    tile = tl.program_id(0)
+    rows = tile * R + tl.arange(0, R)
+    valid = rows < V
+    cols = tl.arange(0, TK)
+    if MMA:
+        lanes = tl.arange(0, 16)
+        acc = tl.zeros((R, 16), tl.float32)
+        for block in range(K // TK):
+            k = block * TK + cols
+            weights = tl.load(
+                q + rows[:, None] * K + k[None, :],
+                mask=valid[:, None], other=0,
+            ).to(tl.bfloat16)
+            hidden0 = tl.load(h + k)
+            hidden1 = tl.load(h + K + k)
+            rhs = tl.where(
+                lanes[None, :] == 0, hidden0[:, None],
+                tl.where(lanes[None, :] == 1, hidden1[:, None], 0),
+            ).to(tl.bfloat16)
+            acc = tl.dot(weights, rhs, acc)
+        dot0 = tl.sum(tl.where(lanes[None, :] == 0, acc, 0.0), axis=1)
+        dot1 = tl.sum(tl.where(lanes[None, :] == 1, acc, 0.0), axis=1)
+    else:
+        acc0 = tl.zeros((R, TK), tl.float32)
+        acc1 = tl.zeros((R, TK), tl.float32)
+        for block in tl.static_range(K // TK):
+            k = block * TK + cols
+            weights = tl.load(
+                q + rows[:, None] * K + k[None, :],
+                mask=valid[:, None], other=0,
+            ).to(tl.float32)
+            acc0 += weights * tl.load(h + k).to(tl.float32)[None, :]
+            acc1 += weights * tl.load(h + K + k).to(tl.float32)[None, :]
+        dot0 = tl.sum(acc0, axis=1)
+        dot1 = tl.sum(acc1, axis=1)
+    s = tl.load(scale + rows, mask=valid, other=1.0)
+    bound = tl.load(b + rows, mask=valid, other=0.0)
+    c0 = dot0 * s
+    r0 = bound * tl.load(norm) + 1e-5 * tl.abs(c0) + 1e-6
+    tl.store(upper + rows, c0 + r0, mask=valid)
+    tl.store(lower_max + tile, tl.max(tl.where(valid, c0 - r0, float("-inf")), axis=0))
+    c1 = dot1 * s
+    r1 = bound * tl.load(norm + 1) + 1e-5 * tl.abs(c1) + 1e-6
+    tl.store(upper + V + rows, c1 + r1, mask=valid)
+    tl.store(lower_max + TILES + tile, tl.max(tl.where(valid, c1 - r1, float("-inf")), axis=0))
+@triton.jit
+def _threshold2(lower_max, threshold, count, N: tl.constexpr, B: tl.constexpr):
+    row = tl.program_id(0)
+    offsets = tl.arange(0, B)
+    tau = tl.max(
+        tl.load(lower_max + row * N + offsets, mask=offsets < N, other=float("-inf")), axis=0,
+    )
+    tl.store(threshold + row, tau - (tl.abs(tau) * 0.015625 + 1e-6))
+    tl.store(count + row, 0)
+@triton.jit
+def _pack_survivors2(upper, threshold, indices, count,
+                     V: tl.constexpr, CAP: tl.constexpr, B: tl.constexpr):
+    row = tl.program_id(1)
+    rows = tl.program_id(0) * B + tl.arange(0, B)
+    valid = rows < V
+    u = tl.load(upper + row * V + rows, mask=valid, other=float("-inf"))
+    keep = valid & (u >= tl.load(threshold + row))
+    n = tl.sum(keep.to(tl.int32), axis=0)
+    if n > 0:
+        first = tl.atomic_add(count + row, n, sem="relaxed")
+        pos = first + tl.cumsum(keep.to(tl.int32), axis=0) - 1
+        tl.store(indices + row * CAP + pos, rows.to(tl.int64), mask=keep & (pos < CAP))
+@triton.jit
+def _gather2(weight, indices, count, gathered, K: tl.constexpr, CAP: tl.constexpr):
+    # 行0の生存候補 [0, CAP) と行1の生存候補 [CAP, 2CAP) を1回の起動で集める。
+    slot = tl.program_id(0)
+    row = slot // CAP
+    local = slot % CAP
+    n = tl.load(count + row)
+    source = tl.load(
+        indices + row * CAP + tl.where(local < tl.minimum(n, CAP), local, 0),
+        mask=n > 0, other=0,
+    )
+    cols = tl.arange(0, K)
+    tl.store(gathered + slot * K + cols, tl.load(weight + source * K + cols))
+@triton.jit
+def _pick2(scores, indices, count, overflow, output, rows_out, history, cursor,
+           V: tl.constexpr, CAP: tl.constexpr, HISTORY_CAP: tl.constexpr):
+    # 行ごとに自分の候補集合だけで argmax（同点は最小 ID）、overflow は両行で累積、履歴は行0→行1。
+    slots = tl.arange(0, CAP)
+    step = tl.load(cursor)
+    worst = tl.load(overflow)
+    for r in tl.static_range(2):
+        n = tl.load(count + r)
+        valid = slots < n
+        values = tl.load(
+            scores + r * (2 * CAP) + r * CAP + slots, mask=valid, other=float("-inf"),
+        ).to(tl.float32)
+        rows = tl.load(indices + r * CAP + slots, mask=valid, other=V)
+        best = tl.max(values, axis=0)
+        winner = tl.min(tl.where(valid & (values == best), rows, V), axis=0)
+        token = tl.where(winner < V, winner, 0)
+        tl.store(rows_out + r, token)
+        tl.store(history + step + r, token, mask=step + r < HISTORY_CAP)
+        tl.store(output, token)
+        worst = tl.maximum(worst, tl.where(n == 0, CAP + 1, n))
+    tl.store(cursor, step + 2)
+    tl.store(overflow, worst)
 class _LtGemv:
     """全語彙の参照 GEMV と同じアルゴリズムで候補行を採点する。"""
     def __init__(self, weight):
@@ -334,6 +456,42 @@ class _Screen:
             self.record_graph = graph
             self.history = history
         return self.record_graph.replay
+    def alloc2(self):
+        if getattr(self, "upper2", None) is not None:
+            return
+        device = self.weight.device
+        def empty(shape, dtype=torch.float32):
+            return torch.empty(shape, dtype=dtype, device=device)
+        self.norm2 = empty((2,))
+        self.upper2 = empty((2, _VOCAB))
+        self.lower_max2 = empty((2, self.tiles))
+        self.threshold2 = empty((2,))
+        self.indices2 = empty((2 * _CAP,), torch.int64)
+        self.count2 = empty((2,), torch.int32)
+        self.gathered2 = empty((2 * _CAP, _HIDDEN), torch.bfloat16)
+        self.scores2 = empty((2, 2 * _CAP), torch.bfloat16)
+    def launch2(self, h2, history, rows_out):
+        """h2 [2,1024] の2行を1回の screening・1回の gather・1回の BF16 行列積で採点する。"""
+        _prepare_hidden2[(2,)](h2, self.norm2, 1 + 2 * _gamma(1026))
+        _intervals2[(self.tiles,)](
+            self.q, self.scale, self.b, h2, self.norm2, self.upper2, self.lower_max2,
+            _VOCAB, _HIDDEN, self.rows, self.tile_k, self.mma, self.tiles, num_warps=4,
+        )
+        _threshold2[(2,)](
+            self.lower_max2, self.threshold2, self.count2, self.tiles,
+            triton.next_power_of_2(self.tiles),
+            num_warps=8, enable_fp_fusion=False,
+        )
+        _pack_survivors2[(triton.cdiv(_VOCAB, 1024), 2)](
+            self.upper2, self.threshold2, self.indices2, self.count2, _VOCAB, _CAP, 1024,
+        )
+        _gather2[(2 * _CAP,)](self.weight, self.indices2, self.count2, self.gathered2, _HIDDEN, _CAP)
+        # 元の BF16 重み（gather した和集合）で両行を一度に採点する。
+        torch.mm(h2, self.gathered2.t(), out=self.scores2)
+        _pick2[(1,)](
+            self.scores2, self.indices2, self.count2, self.overflow, self.output, rows_out,
+            history, self.cursor, _VOCAB, _CAP, history.numel(),
+        )
     def one(self, h):
         self.hidden.copy_(h)
         if self.token_graph is None:
@@ -441,6 +599,21 @@ def _add_rms_norm(residual, update, weight, rounded, normalized,
     tl.store(normalized + cols, (x * inv_rms * scale).to(normalized.dtype.element_ty))
 
 
+@triton.jit
+def _add_rms_norm2(residual, update, weight, rounded, normalized,
+                   WIDTH: tl.constexpr, EPS: tl.constexpr):
+    # 幅2用: 1プログラム1行で、_add_rms_norm と同じ丸めと和の順を行ごとに適用する。
+    cols = tl.arange(0, WIDTH)
+    offs = tl.program_id(0) * WIDTH + cols
+    summed = tl.load(residual + offs).to(tl.float32) + tl.load(update + offs).to(tl.float32)
+    summed = summed.to(residual.dtype.element_ty)
+    tl.store(rounded + offs, summed)
+    x = summed.to(tl.float32)
+    inv_rms = tl.rsqrt(_rms_mean(x) + EPS)
+    scale = 1.0 + tl.load(weight + cols).to(tl.float32)
+    tl.store(normalized + offs, (x * inv_rms * scale).to(normalized.dtype.element_ty))
+
+
 class _StaticDecoder:
     """eager prefill の状態を固定バッファに移し、1トークンずつ再生する。"""
 
@@ -463,6 +636,7 @@ class _StaticDecoder:
         self.graph2_key = None
         self.restore_graph = None
         self.input2 = None
+        self.mtp_draft = None
 
         self.layer_states = []
         for layer in self.backbone.layers:
@@ -625,7 +799,7 @@ class _StaticDecoder:
         self.head.launch(self.hidden_buf, self.history)
         self.pos_buf.add_(1)
 
-    # ---- 幅2検証（MTP 深さ1の [p, d]） ----
+    # ---- 幅2検証（MTP 深さ1の [p, d]）: 2行を各層へまとめて渡す専用 forward ----
 
     def _alloc_width2(self):
         if self.input2 is not None:
@@ -634,7 +808,12 @@ class _StaticDecoder:
         self.input2 = like.new_zeros((1, 2))
         # [p, d, 行0 argmax, 行1 argmax]。ホストは1サイクル1回だけこれを読む。
         self.trial_out = like.new_zeros((4,))
-        self.hidden_row = torch.zeros_like(self.hidden_buf)
+        self.offsets2 = torch.arange(2, device=self.device, dtype=torch.long)
+        self.pos2 = torch.zeros(2, device=self.device, dtype=torch.long)
+        # 最終 norm 後の2行。行0は hidden_row（ビュー）、行1は hidden_buf へ写す。
+        self.hidden2 = torch.zeros((1, 2, _HIDDEN), device=self.device, dtype=self.hidden_buf.dtype)
+        self.hidden_row = self.hidden2[:, 0]
+        self.head.alloc2()
         # 固定側状態表の退避領域（固定アドレス、事前確保）。
         self.saved_layers = []
         for layer, state in zip(self.backbone.layers, self.layer_states, strict=True):
@@ -669,38 +848,153 @@ class _StaticDecoder:
         for live, saved in self.saved_small:
             live.copy_(saved)
 
-    def step2(self):
-        """固定 [1,2] 入力 [p, d] を1回のレイヤー走査で処理する幅2試行。
+    @staticmethod
+    def _gated_delta2(mixer, hidden, conv_state, recurrent_state, decay):
+        """2行 [1,2,1024] の Gated DeltaNet。投影は2行で1回ずつ、conv と再帰は L → L+1 の順に更新する。"""
+        batch, seq_len, _ = hidden.shape
+        mixed_qkv = mixer.in_proj_qkv(hidden).transpose(1, 2)
+        z = mixer.in_proj_z(hidden).reshape(batch, seq_len, -1, mixer.head_v_dim)
+        b = mixer.in_proj_b(hidden)
+        a = mixer.in_proj_a(hidden)
+        # 因果畳み込み: 状態 [s, L, L+1] の窓を位置順に畳み込み、状態は BF16 のまま末尾へ進める
+        # （1行ずつ2回更新した場合と同じ窓・同じ状態値）。
+        mixed_qkv = mixer.causal_conv1d_update(
+            mixed_qkv, conv_state, mixer.conv1d.weight.squeeze(1), mixer.conv1d.bias, mixer.activation
+        ).transpose(1, 2)
+        from transformers.models.qwen3_5.modeling_qwen3_5 import l2norm, torch_recurrent_gated_delta_rule
 
-        行0は p を位置 L、行1は d を位置 L+1 で処理し、各行は幅1 step と同じ _layer_row・
-        同じ [1,1] 形状・同じカーネルと型変換を使う。head も行ごとに既存の1行採点
-        （同点は最小 ID、overflow は累積最大）を行い、history へ逐次と同じ順に記録する。
+        fused_qk = mixer.recurrent_gated_delta_rule is torch_recurrent_gated_delta_rule
+        groups = mixer.num_v_heads // mixer.num_k_heads
+        if fused_qk:
+            query_key, value = mixed_qkv.split((2 * mixer.key_dim, mixer.value_dim), dim=-1)
+            query_key = l2norm(query_key.reshape(batch, seq_len, 2, -1, mixer.head_k_dim))
+            if groups > 1:
+                query_key = query_key.repeat_interleave(groups, dim=3)
+            query, key = query_key.unbind(dim=2)
+        else:
+            query, key, value = mixed_qkv.split((mixer.key_dim, mixer.key_dim, mixer.value_dim), dim=-1)
+            query = query.reshape(batch, seq_len, -1, mixer.head_k_dim)
+            key = key.reshape(batch, seq_len, -1, mixer.head_k_dim)
+            if groups > 1:
+                query = query.repeat_interleave(groups, dim=2)
+                key = key.repeat_interleave(groups, dim=2)
+        value = value.reshape(batch, seq_len, -1, mixer.head_v_dim)
+        beta = b.sigmoid()
+        g = decay * F.softplus(a.float() + mixer.dt_bias)
+
+        if fused_qk:
+            # torch_recurrent_gated_delta_rule と同じ演算を2行分の変換をまとめて行い、
+            # 行 L の更新後に状態を BF16 へ書き戻してから行 L+1 を処理する（幅1と同じ型と丸め）。
+            initial_dtype = query.dtype
+            q, k, v, bt, gt = [
+                x.transpose(1, 2).contiguous().to(torch.float32) for x in (query, key, value, beta, g)
+            ]
+            q = q * (1 / (q.shape[-1] ** 0.5))
+            outs = []
+            for i in range(seq_len):
+                k_t = k[:, :, i]
+                state = recurrent_state.to(torch.float32)
+                state = state * gt[:, :, i].exp().unsqueeze(-1).unsqueeze(-1)
+                kv_mem = (state * k_t.unsqueeze(-1)).sum(dim=-2)
+                delta = (v[:, :, i] - kv_mem) * bt[:, :, i].unsqueeze(-1)
+                state = state + k_t.unsqueeze(-1) * delta.unsqueeze(-2)
+                outs.append((state * q[:, :, i].unsqueeze(-1)).sum(dim=-2))
+                recurrent_state.copy_(state)
+            core = torch.stack(outs, dim=1).to(initial_dtype)
+        else:
+            rows = []
+            for i in range(seq_len):
+                out, updated = mixer.recurrent_gated_delta_rule(
+                    query[:, i:i + 1], key[:, i:i + 1], value[:, i:i + 1], g=g[:, i:i + 1],
+                    beta=beta[:, i:i + 1], initial_state=recurrent_state,
+                    output_final_state=True, use_qk_l2norm_in_kernel=True,
+                )
+                recurrent_state.copy_(updated)
+                rows.append(out)
+            core = torch.cat(rows, dim=1)
+        core = mixer.norm(core.reshape(-1, mixer.head_v_dim), z.reshape(-1, mixer.head_v_dim))
+        return mixer.out_proj(core.reshape(batch, seq_len, -1))
+
+    def _attention2(self, attn, hidden, keys, values, cos, sin, mask, pos):
+        """2行の通常 attention。Q/K/V/O は2行で1回ずつ、KV は位置 L, L+1 の順に書き、行0は L+1 を見ない。"""
+        rows = hidden.shape[1]
+        head_shape = (1, rows, -1, attn.head_dim)
+        query, gate = attn.q_proj(hidden).view(1, rows, -1, attn.head_dim * 2).chunk(2, dim=-1)
+        gate = gate.reshape(1, rows, -1)
+        query = attn.q_norm(query.view(head_shape)).transpose(1, 2)
+        key = attn.k_norm(attn.k_proj(hidden).view(head_shape)).transpose(1, 2)
+        value = attn.v_proj(hidden).view(head_shape).transpose(1, 2)
+        query, key = self._apply_rope(query, key, cos, sin)
+        keys.index_copy_(2, pos, key.float())
+        values.index_copy_(2, pos, value.float())
+        kv_heads, groups = keys.shape[1], attn.num_key_value_groups
+        # [KV ヘッド, グループ, 行] の順に束ね、行ごとの因果マスク（行 r は位置 L+r まで）を共有する。
+        query = query.reshape(1, kv_heads, groups * rows, attn.head_dim)
+        output = F.scaled_dot_product_attention(
+            query.float(), keys, values, attn_mask=mask,
+            dropout_p=attn.attention_dropout if attn.training else 0.0,
+            scale=attn.scaling,
+        )
+        output = output.view(1, kv_heads, groups, rows, attn.head_dim).permute(0, 3, 1, 2, 4)
+        output = output.to(hidden.dtype).reshape(1, rows, -1) * torch.sigmoid(gate)
+        return attn.o_proj(output)
+
+    def _forward2(self):
+        """input2 [p, d] を位置 pos2 = [L, L+1] で、2行まとめて全層へ通し hidden2 に最終 norm 後を書く。"""
+        layers = self.backbone.layers
+        residual = self.backbone.embed_tokens(self.input2)
+        hidden = layers[0].input_layernorm(residual)
+        cos = self.cos.index_select(1, self.pos2)
+        sin = self.sin.index_select(1, self.pos2)
+        groups = next(l.self_attn.num_key_value_groups for l in layers if l.layer_type != "linear_attention")
+        future = self.arange_buf[None, :] > self.pos2[:, None]
+        mask = torch.zeros_like(future, dtype=torch.float32).masked_fill_(future, float("-inf"))
+        mask = mask.repeat(groups, 1).view(1, 1, groups * 2, _MAX_CONTEXT)
+        rounded = torch.empty_like(residual)
+        for index, layer in enumerate(layers):
+            state = self.layer_states[index]
+            if layer.layer_type == "linear_attention":
+                update = self._gated_delta2(layer.linear_attn, hidden, *state)
+            else:
+                update = self._attention2(layer.self_attn, hidden, *state, cos, sin, mask, self.pos2)
+            post_norm = layer.post_attention_layernorm
+            _add_rms_norm2[(2,)](
+                residual, update, post_norm.weight, rounded, hidden,
+                _HIDDEN, post_norm.eps, enable_fp_fusion=False,
+            )
+            update = layer.mlp(hidden)
+            if index + 1 < len(layers):
+                norm, normalized = layers[index + 1].input_layernorm, hidden
+            else:
+                norm, normalized = self.backbone.norm, self.hidden2
+            _add_rms_norm2[(2,)](
+                rounded, update, norm.weight, residual, normalized,
+                _HIDDEN, norm.eps, enable_fp_fusion=False,
+            )
+
+    def step2(self):
+        """固定 [1,2] 入力 [p, d] を2行バッチで1回のレイヤー走査に通す幅2試行。
+
+        行0は p を位置 L、行1は d を位置 L+1 で処理する。線形投影・FFN は2行の行列積を1回、
+        Gated DeltaNet の conv/再帰は L → L+1 の順に BF16 で書き戻し、通常 attention は行ごとの
+        位置・KV 書き込み順・因果マスクを保つ。head は2行を共有タイルで screening し、
+        和集合を1回 gather して BF16 で一度に採点、行ごとの候補集合で argmax を取り history へ行0→行1で記録する。
         """
         self._save()
         self.input2[:, :1].copy_(self.head.token_input)
         self.trial_out[:2].copy_(self.input2[0])
-        pos1 = self.pos_buf + 1
-        self._forward_rows([
-            (self.input2[:, :1], self.pos_buf, self.hidden_row),
-            (self.input2[:, 1:], pos1, self.hidden_buf),
-        ])
-        self.head.launch(self.hidden_row, self.history)
-        self.trial_out[2:3].copy_(self.head.output)
-        self.head.launch(self.hidden_buf, self.history)
-        self.trial_out[3:4].copy_(self.head.output)
+        torch.add(self.pos_buf, self.offsets2, out=self.pos2)
+        self._forward2()
+        self.hidden_buf.copy_(self.hidden2[:, 1])
+        self.head.launch2(self.hidden2.view(2, _HIDDEN), self.history, self.trial_out[2:])
         self.pos_buf.add_(2)
 
-    def width2_rowwise_equivalent(self):
-        """幅2試行の終状態が「p, d を幅1 graph で順に2回消費した状態」と演算・状態遷移で同値になる構造条件。
+    def width2_graph_valid(self):
+        """幅2グラフが現在の history・ストリーム・幅1グラフに対してキャプチャ済みかの構造判定。
 
-        (1) 行ごとの演算は幅1 step と同じ _layer_row を同じ [1,1] 形状で呼ぶ（GEMV/conv/DeltaNet/
-            SDPA(MATH)/RMSNorm/MLP/head の形状・カーネル・型変換が同一）。
-        (2) 各層で行0→行1の順に処理し、行1は行0が書き戻した BF16 conv/recurrent と位置 L の KV を読む。
-            層 k の行1が読む値は逐次2回目の層 k が読む値と同一で、行0が層 k+1 以降で書く状態は読まない。
-        (3) 行0の SDPA は位置 L+1 をマスクで不可視にし、行1は位置 L+1 を自身で書いてから読む。
-        (4) 両グラフは同じデバイス・ストリーム・history・SDPA バックエンド(MATH)でキャプチャされている。
-        実行時の条件（行0の argmax が d に等しいこと、d が EOS でないこと、残枠と位置が範囲内であること）は
-        呼び出し側が判定する。
+        2行行列積と幅1 GEMV のビット一致は前提にしない。全受理（行0 argmax == d）の判定は幅2試行
+        自身の行0 argmax で行い、その終状態をそのままコミットする。不一致・EOS・例外では開始状態へ復元し、
+        確定分を幅1グラフで再生する。実行時の条件（d が EOS でない、残枠と位置が範囲内）は呼び出し側が判定する。
         """
         return (
             self.graph2 is not None
@@ -730,7 +1024,7 @@ class _StaticDecoder:
                 self.step()
             self.graph = graph
             self.graph_key = (self.device, current.cuda_stream, id(graph))
-        if width2 and not self.width2_rowwise_equivalent():
+        if width2 and not self.width2_graph_valid():
             # 幅2グラフと退避領域は試行の外で確保・キャプチャし、その後に prefill を stage する。
             self._alloc_width2()
             current = torch.cuda.current_stream(self.device)
@@ -882,36 +1176,117 @@ def _mtp_for(model):
     return mtp
 
 
-def _snapshot(cache):
-    """キャッシュ各層の参照・フラグと、インプレース更新される線形層状態の値を保存する。"""
-    saved = []
-    for layer in cache.layers:
-        attrs = dict(layer.__dict__)
-        values = {}
-        for name in ("conv_states", "recurrent_states"):
-            tensor = attrs.get(name)
-            if isinstance(tensor, torch.Tensor):
-                values[name] = tensor.clone()
-        keys = attrs.get("keys")
-        length = keys.shape[-2] if isinstance(keys, torch.Tensor) and keys.ndim == 4 else None
-        saved.append((attrs, values, length))
-    return saved
+class _MtpDraft:
+    """MTP 深さ1のドラフトを固定アドレスの KV と事前キャプチャした CUDA Graph で実行する。
+
+    KV スロット j は絶対位置 j+1（shifted pair）。論理長 length はホスト側で持ち、各サイクルで
+    base にステージする。追加分はスロット [length, length+n) にだけ書き、因果マスク
+    （スロット j はクエリ位置 length+1+i 以下のみ可視）で論理長より後ろの古い末尾を隠す。
+    保留ペア数 n=1, 2 のグラフを持ち、候補（全語彙 argmax）を state.input2 の第2列へ直接書く。
+    """
+
+    def __init__(self, state, mtp, weight):
+        self.state, self.mtp, self.weight = state, mtp, weight
+        attn = mtp.layers[0].self_attn
+        device = state.device
+        shape = (1, attn.config.num_key_value_heads, _MAX_CONTEXT, attn.head_dim)
+        # FP32 で保持し、注意の行列積を FP32 のまま行う（prefill の BF16 KV は正確に変換される）。
+        self.keys = torch.zeros(shape, device=device, dtype=torch.float32)
+        self.values = torch.zeros_like(self.keys)
+        self.hidden = torch.zeros((1, 2, _HIDDEN), device=device, dtype=weight.dtype)
+        # [トークン0, トークン1, 論理長] を1回の H2D 転送でステージする（ピン留めの送り元を再利用する。
+        # 各サイクルの判定読み出しで同期するため、次の書き込み時には前回の転送は完了している）。
+        self.staged = torch.zeros(3, device=device, dtype=torch.long)
+        self.staging = torch.zeros(3, dtype=torch.long, pin_memory=True)
+        self.tokens = self.staged[:2].view(1, 2)
+        self.base = self.staged[2:]
+        self.offsets = torch.arange(2, device=device, dtype=torch.long)
+        self.length = 0
+        self.graphs = {}
+        current = torch.cuda.current_stream(device)
+        side = torch.cuda.Stream(device=device)
+        side.wait_stream(current)
+        saved_draft = state.input2[:, 1:].clone()
+        with torch.cuda.stream(side):
+            for n in (1, 2):
+                for _ in range(2):
+                    self.base.zero_()
+                    self._forward(n)
+        current.wait_stream(side)
+        for n in (1, 2):
+            graph = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(graph, stream=side):
+                self._forward(n)
+            self.graphs[n] = graph
+        state.input2[:, 1:].copy_(saved_draft)
+        self.key = (id(mtp), id(state.input2), current.cuda_stream)
+
+    def _forward(self, n):
+        mtp, state = self.mtp, self.state
+        backbone = state.backbone
+        layer = mtp.layers[0]
+        attn = layer.self_attn
+        slots = self.base + self.offsets[:n]
+        positions = slots + 1
+        embedded = mtp.pre_fc_norm_embedding(backbone.embed_tokens(self.tokens[:, :n]))
+        hidden = mtp.fc(torch.cat((embedded, mtp.pre_fc_norm_hidden(self.hidden[:, :n])), dim=-1))
+        cos = state.cos.index_select(1, positions)
+        sin = state.sin.index_select(1, positions)
+        residual = hidden
+        x = layer.input_layernorm(hidden)
+        head_shape = (1, n, -1, attn.head_dim)
+        query, gate = attn.q_proj(x).view(1, n, -1, attn.head_dim * 2).chunk(2, dim=-1)
+        gate = gate.reshape(1, n, -1)
+        query = attn.q_norm(query.view(head_shape)).transpose(1, 2)
+        key = attn.k_norm(attn.k_proj(x).view(head_shape)).transpose(1, 2)
+        value = attn.v_proj(x).view(head_shape).transpose(1, 2)
+        query, key = state._apply_rope(query, key, cos, sin)
+        # 追加分だけを固定 KV のスロット [length, length+n) に書く。
+        self.keys.index_copy_(2, slots, key.float())
+        self.values.index_copy_(2, slots, value.float())
+        kv_heads, groups = self.keys.shape[1], attn.num_key_value_groups
+        hidden_mask = (state.arange_buf[None, :] > slots[:, None]).repeat(groups, 1)
+        query = query.reshape(1, kv_heads, groups * n, attn.head_dim).float()
+        # 固定長 KV 全体に対する明示的な FP32 注意（論理長より後ろは -inf で隠す）。
+        scores = torch.matmul(query, self.keys.transpose(-1, -2)) * attn.scaling
+        scores.masked_fill_(hidden_mask.view(1, 1, groups * n, _MAX_CONTEXT), float("-inf"))
+        output = torch.matmul(scores.softmax(dim=-1), self.values).to(hidden.dtype)
+        output = output.view(1, kv_heads, groups, n, attn.head_dim).permute(0, 3, 1, 2, 4).reshape(1, n, -1)
+        hidden = residual + attn.o_proj(output * torch.sigmoid(gate))
+        hidden = hidden + layer.mlp(layer.post_attention_layernorm(hidden))
+        hidden = mtp.norm(hidden)
+        # 共有埋め込み（LM head）で全語彙の argmax を取り、候補を固定入力の第2列へ直接書く。
+        state.input2[:, 1:].copy_(F.linear(hidden[0, n - 1:], self.weight).argmax(dim=-1, keepdim=True))
+
+    def reset(self, cache, length):
+        """世代呼び出しの開始: eager MTP prefill の KV を固定バッファへ移し、論理長を初期化する。"""
+        self.length = 0
+        if cache is not None and length > 0:
+            layer = cache.layers[0]
+            self.keys[:, :, :length].copy_(layer.keys)
+            self.values[:, :, :length].copy_(layer.values)
+            self.length = length
+
+    def draft(self, pairs):
+        n = len(pairs)
+        if n not in self.graphs or self.length + n > _MAX_CONTEXT:
+            raise RuntimeError("Unsupported MTP pending pair count or context.")
+        torch.cat([h for h, _ in pairs], dim=1, out=self.hidden[:, :n])
+        for i, (_, token) in enumerate(pairs):
+            self.staging[i] = token
+        self.staging[2] = self.length
+        self.staged.copy_(self.staging, non_blocking=True)
+        self.graphs[n].replay()
+        self.length += n
 
 
-def _restore(cache, saved):
-    """保存時の参照とフラグへ戻し、元テンソルへ copy_ して固定アドレスを保つ。"""
-    # 試行中に遅延生成された層は取り除く（MTP の初回 append など）。
-    del cache.layers[len(saved):]
-    if len(cache.layers) != len(saved):
-        raise RuntimeError("Cache layer count changed during a speculative trial.")
-    for layer, (attrs, values, length) in zip(cache.layers, saved):
-        layer.__dict__.clear()
-        layer.__dict__.update(attrs)
-        for name, value in values.items():
-            attrs[name].copy_(value)
-        keys = layer.__dict__.get("keys")
-        if length is not None and (keys.shape[-2] != length or layer.values.shape[-2] != length):
-            raise RuntimeError("Restored attention cache length mismatch.")
+def _mtp_draft_for(state, mtp, weight):
+    current = torch.cuda.current_stream(state.device)
+    draft = state.mtp_draft
+    if draft is None or draft.key != (id(mtp), id(state.input2), current.cuda_stream):
+        draft = _MtpDraft(state, mtp, weight)
+        state.mtp_draft = draft
+    return draft
 
 
 # 検証用の切り替え。通常経路では既定値のまま使う（計測スクリプトだけが変更する）。
@@ -953,12 +1328,22 @@ def _same_state(left, right):
     )
 
 
+def _state_max_abs_diff(left, right):
+    """照合用: 浮動小数の状態テンソル間の最大絶対差（幅2と幅1逐次の数値差の大きさを記録する）。"""
+    worst = 0.0
+    for a, b in zip(left, right):
+        if a.is_floating_point() and a.shape == b.shape:
+            worst = max(worst, float((a.float() - b.float()).abs().max().item()))
+    return worst
+
+
 def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
     """MTP 深さ1の投機デコード（固定側の幅2検証）。
 
-    1サイクル: MTP が d を固定入力 [p, d] の2列目へ書き、幅2グラフを1回再生する。
-    - 全受理（行0 argmax == d、d が EOS でない）: width2_rowwise_equivalent の構造条件により、
-      試行の終状態は p, d を幅1 graph で順に消費した状態と同値なので、そのままコミットし d と行1 argmax を出力する。
+    1サイクル: 保留ペア数（1 または 2）に対応する MTP ドラフトグラフが d を固定入力 [p, d] の2列目へ書き、
+    2行バッチの幅2グラフを1回再生する。
+    - 全受理（幅2試行の行0 argmax == d、d が EOS でない）: 試行の終状態（2行行列積で計算した状態）を
+      そのままコミットし d と行1 argmax を出力する。幅1 GEMV とのビット一致は前提にしない。
     - 拒否: 開始状態へ復元し、p だけを既存幅1 graph で消費してその argmax を訂正トークンにする。
       逐次結果が試行と食い違い、しかも d と一致した場合は d も幅1 graph で再生する（逐次救済）。
     訂正または追加トークンは次サイクルの pending になる。
@@ -976,12 +1361,13 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
         eos_restores=0, width1_replays_full_accept=0, width1_replays_reject=0,
         width1_replays_other=0, restores=0, fallbacks=0, overflow_fallbacks=0,
         audit_cycles=0, audit_row_mismatches=0, audit_state_mismatches=0, audit_restore_mismatches=0,
-        fallback_errors=[], accepted_positions=[],
+        fallback_errors=[], accepted_positions=[], audit_state_max_abs_diff=0.0,
     )
     profile = [] if options["profile"] else None
 
     state = _static_for(model, head)
     state.ensure_capacity(steps, width2=True)
+    drafter = _mtp_draft_for(state, mtp, weight)
     out = backbone(input_ids=input_ids, past_key_values=None, use_cache=True)
     state.stage_prefill(out, length)
     hidden = out.last_hidden_state
@@ -990,11 +1376,15 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
     outputs = [pending]
     done = eos_token_id is not None and pending == eos_token_id
     consumed = length
-    # MTP KV は固定側と分離し、呼び出しごとに shifted pair を位置1から prefill する。
-    mtp_cache = DynamicCache()
+    # MTP KV は固定側と分離し、呼び出しごとに shifted pair を位置1から eager で prefill して、
+    # その KV を MTP 専用の固定アドレスのバッファへ移す（論理長と有効範囲もここで初期化する）。
+    mtp_cache = None
     if length > 1 and steps > 1 and not done:
+        mtp_cache = DynamicCache()
         positions = torch.arange(1, length, device=device)[None, :]
         mtp(backbone, hidden[:, :-1], input_ids[:, 1:], positions, mtp_cache)
+    drafter.reset(mtp_cache, length - 1 if mtp_cache is not None else 0)
+    del mtp_cache
     # MTP へ未投入の確定ペア（ターゲットの最終 norm 後 hidden, 実際の入力トークン）。
     pairs = [(hidden[:, -1:].clone(), pending)]
     del out, hidden
@@ -1033,23 +1423,18 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
         if options["inject_overflow_cycle"] == stats["cycles"]:
             # 検証用: 確定済みの採点が screening の上限を超えた状況を作る。
             state.head.overflow.fill_(_CAP + 1)
-        mtp_saved = _snapshot(mtp_cache)
+        mtp_saved = drafter.length
         audit_before = _audit_state(state, consumed) if options["audit"] else None
         trial_started = False
         marks = [event()] if profile is not None else None
         try:
-            if not state.width2_rowwise_equivalent():
+            if not state.width2_graph_valid():
                 raise RuntimeError("Width-2 graph is not valid for the current history and stream.")
-            pair_h = torch.cat([h for h, _ in pairs], dim=1)
-            pair_t = torch.tensor([[t for _, t in pairs]], dtype=input_ids.dtype, device=device)
-            first = mtp_cache.get_seq_length() + 1
-            if first + len(pairs) - 1 != consumed:
+            if drafter.length + len(pairs) != consumed:
                 raise RuntimeError("The target and shifted MTP histories are out of alignment.")
-            pair_pos = torch.arange(first, first + len(pairs), device=device)[None, :]
-            draft_h = mtp(backbone, pair_h, pair_t, pair_pos, mtp_cache)
-            # 候補はデバイス上で固定入力の2列目へ書き、ホスト同期を挟まない。
-            state.input2[:, 1:].copy_(F.linear(draft_h[0, -1:], weight).argmax(dim=-1, keepdim=True))
-            del draft_h
+            # 入力・絶対位置・論理長をステージしてグラフを再生する。候補はデバイス上で
+            # 固定入力の2列目へ直接書かれ、ホスト同期を挟まない。
+            drafter.draft(pairs)
             if marks is not None:
                 marks.append(event())
             trial_started = True
@@ -1067,7 +1452,8 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
             if trial_started:
                 state.restore_graph.replay()
                 stats["restores"] += 1
-            _restore(mtp_cache, mtp_saved)
+            # MTP の論理長を戻す。書きかけの末尾は以後の因果マスクで不可視になり、次の追記で上書きされる。
+            drafter.length = mtp_saved
             stats["fallbacks"] += 1
             stats["fallback_errors"].append(f"{type(exc).__name__}: {exc}")
             speculate = False
@@ -1107,11 +1493,13 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
             stats["audit_row_mismatches"] += int(pending != a1)
             sequential_after = _audit_state(state, consumed) + [row0_hidden]
             stats["audit_state_mismatches"] += int(not _same_state(trial_after, sequential_after))
+            stats["audit_state_max_abs_diff"] = max(
+                stats["audit_state_max_abs_diff"], _state_max_abs_diff(trial_after, sequential_after))
             pairs = [(h0, d), (h1, pending)]
             continue
 
         if a0 == d and not d_is_eos:
-            # 全受理: 構造条件（width2_rowwise_equivalent）と実行時条件が揃うので、試行の終状態を直接コミットする。
+            # 全受理: 幅2グラフが有効（width2_graph_valid）で行0 argmax == d なので、試行の終状態を直接コミットする。
             stats["accepted"] += 1
             stats["full_accepts"] += 1
             stats["accepted_positions"].append(committed)

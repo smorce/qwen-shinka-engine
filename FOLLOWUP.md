@@ -191,3 +191,17 @@
 - 区間（自然文ホールドアウト、402 試行）: draft 2.85 ms/試行（MTP eager 1層 + 全語彙 GEMV）、verify 9.20 ms/試行（退避 + 幅2グラフ）、rollback 5.22 ms/復元サイクル（51件、復元 0.05 ms + 幅1再生1回）、判定待ち 0.20 ms。単体再生は幅1 step 4.78 ms、幅2 9.09 ms（1.90倍）。
 - 推定ボトルネック: **行別の幅2検証そのもの**。逐次と同値にするため各行が同じ形状の GEMV 等を再実行し重みを2回読むので、draft がゼロでも 9.09/(1+0.873) = 4.86 ms/token で幅1の 4.78 ms/token を超える。次点は eager MTP の draft（2.85 ms）。高速化には行をまとめた GEMM（M=2）で同値性を別途保証する方式か検証付きの別方式が必要だが、本タスクでは第三の方式に着手していない。
 - 計測時、同じ GPU 上で llama-server プロセスが常駐していた（nvidia-smi で確認）。非投機の速度は過去の 146〜162 tok/s 帯と整合。
+
+## 2026-12-09 — qwen_spec Phase 3（2行バッチの幅2検証＋MTP ドラフトの CUDA Graph 化）：phase_passed=false
+- 証跡：task/qwen_spec/SPEC_IMPL3.json（候補 SHA-256 b85ad0ca…、同一セッション 71a89690…、RTX 4090 / CUDA 11.8 / torch 2.7.1）。
+- 結果
+  - 公式 evaluate.py：QWEN_SPEC_ENABLE=0 は exit 0・correct=true・decode 152.93 tok/s。QWEN_SPEC_ENABLE=1 は exit 0 だが **correct=false**（"Generated tokens differ between the two return_logits modes."）で、計測前に中断するため decode_tok_s=0.0。
+  - 境界13セル：全セルで形状・全トークン一致（1.0）。
+  - ホールドアウト4件（64トークン、EOS 無効）：受理率 116/135=0.859、tokens/cycle 252/136=1.853。field-notes だけ位置31から非投機と分岐（一致率 0.484）、他3件は 1.0。
+  - 単体グラフ（位置64、50再生平均）：幅1 4.84 ms、幅2 5.76 ms（**目標 6.5 ms 以下を達成**、Phase 2 は 9.09 ms）、復元 0.05 ms、MTP ドラフトグラフ 0.94/0.95 ms（1/2ペア）。
+  - ホールドアウト区間（1周ウォームアップ＋3周）：draft 平均 1.075 ms（405試行、**目標 1.0 ms は未達**。Phase 2 は 2.85 ms）、verify 5.79 ms（405）、rollback 5.23 ms（57復元サイクル）。
+  - 参考（非公式・判定に不使用）：同一プロセスで evaluate と同じ手順の速度は OFF 150.8 / ON 166.5 tok/s。速度面では ON が上回るが、正しさの門で不合格。
+- 不合格の原因（正しさ）：2行行列積（cuBLAS M=2）は幅1 GEMV（M=1）とビット一致しない（モデルの投影9形状中8形状で不一致。N=1 用 cuBLASLt アルゴリズムは N=2 で NOT_SUPPORTED）。全受理で幅2の終状態をそのままコミットするため BF16 丸め差が蓄積し（監査モード：行別 argmax 不一致 0、状態ビット不一致 116/135 試行、状態最大絶対差 0.75）、field-notes の位置31で 1 ulp 差（19.25 対 19.375）の argmax が反転した。evaluate.py は return_logits=True（幅1経路）と False（投機経路）の完全一致を要求するので不合格になる。
+- 補助検査：field-notes 起点の注入不一致・EOS・反復呼び出し・注入失敗は上記の分岐のため不合格。同じ検査を warehouse-sql で行うと全て合格で、復元・逐次再確認・EOS・上限・overflow の仕組み自体は動いている。
+- 残存ボトルネック（速度）：verify（GDN の再帰・conv・正規化などの小カーネルが層ごとに残り、幅1の 1.19 倍）、draft（全語彙 BF16 LM head GEMV 約0.58 ms＋ステージ時のホスト起動待ち）、拒否時の幅1再生。
+- 次の判断材料（方式変更は本タスクでは行っていない）：投機 ON を公式の門に通すには、幅2の結果を幅1とビット一致させる（幅1側も同じ自作2行対応 GEMV に揃える等）か、全受理でも幅1の状態で確定する設計が必要。後者は Phase 2 と同じく速度で負ける見込み。
