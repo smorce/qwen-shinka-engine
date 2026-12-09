@@ -681,13 +681,13 @@ class _StaticDecoder:
         self.head.launch(self.hidden_buf, self.history)
 
     @staticmethod
-    def _gated_delta(mixer, hidden, conv_state, recurrent_state, decay):
-        batch, seq_len, _ = hidden.shape
-        mixed_qkv = mixer.in_proj_qkv(hidden).transpose(1, 2)
-        z = mixer.in_proj_z(hidden).reshape(batch, seq_len, -1, mixer.head_v_dim)
-        b = mixer.in_proj_b(hidden)
-        a = mixer.in_proj_a(hidden)
+    def _gated_delta_row(mixer, mixed_qkv, z, b, a, conv_state, recurrent_state, decay):
+        """射影済みの1位置分（mixed_qkv [1,C,1]、z [1,1,H,Dv]、b/a [1,1,H]）の Gated DeltaNet。
 
+        幅1と幅2の両方がこの関数を位置ごとに呼ぶ。conv_state と recurrent_state を書き戻し、
+        出力正規化後の [1,1,H*Dv] を返す（out_proj は呼び出し側）。
+        """
+        batch, seq_len = z.shape[:2]
         # 本環境では両関数とも Transformers の PyTorch フォールバックを指す。
         mixed_qkv = mixer.causal_conv1d_update(
             mixed_qkv, conv_state, mixer.conv1d.weight.squeeze(1), mixer.conv1d.bias, mixer.activation
@@ -720,7 +720,17 @@ class _StaticDecoder:
         )
         recurrent_state.copy_(updated)
         core = mixer.norm(core.reshape(-1, mixer.head_v_dim), z.reshape(-1, mixer.head_v_dim))
-        return mixer.out_proj(core.reshape(batch, seq_len, -1))
+        return core.reshape(batch, seq_len, -1)
+
+    @staticmethod
+    def _gated_delta(mixer, hidden, conv_state, recurrent_state, decay):
+        batch, seq_len, _ = hidden.shape
+        mixed_qkv = mixer.in_proj_qkv(hidden).transpose(1, 2)
+        z = mixer.in_proj_z(hidden).reshape(batch, seq_len, -1, mixer.head_v_dim)
+        b = mixer.in_proj_b(hidden)
+        a = mixer.in_proj_a(hidden)
+        core = _StaticDecoder._gated_delta_row(mixer, mixed_qkv, z, b, a, conv_state, recurrent_state, decay)
+        return mixer.out_proj(core)
 
     def _attention(self, attn, hidden, keys, values, cos, sin, mask, pos):
         input_shape = hidden.shape[:-1]
@@ -850,70 +860,21 @@ class _StaticDecoder:
 
     @staticmethod
     def _gated_delta2(mixer, hidden, conv_state, recurrent_state, decay):
-        """2行 [1,2,1024] の Gated DeltaNet。投影は2行で1回ずつ、conv と再帰は L → L+1 の順に更新する。"""
+        """2行 [1,2,1024] の Gated DeltaNet。4つの入力射影と out_proj は2行で1回ずつ行い、
+        conv と再帰は幅1と同じ _gated_delta_row を位置 L、続いて L+1 に呼んで順に書き戻す。"""
         batch, seq_len, _ = hidden.shape
-        mixed_qkv = mixer.in_proj_qkv(hidden).transpose(1, 2)
+        qkv = mixer.in_proj_qkv(hidden)
         z = mixer.in_proj_z(hidden).reshape(batch, seq_len, -1, mixer.head_v_dim)
         b = mixer.in_proj_b(hidden)
         a = mixer.in_proj_a(hidden)
-        # 因果畳み込み: 状態 [s, L, L+1] の窓を位置順に畳み込み、状態は BF16 のまま末尾へ進める
-        # （1行ずつ2回更新した場合と同じ窓・同じ状態値）。
-        mixed_qkv = mixer.causal_conv1d_update(
-            mixed_qkv, conv_state, mixer.conv1d.weight.squeeze(1), mixer.conv1d.bias, mixer.activation
-        ).transpose(1, 2)
-        from transformers.models.qwen3_5.modeling_qwen3_5 import l2norm, torch_recurrent_gated_delta_rule
-
-        fused_qk = mixer.recurrent_gated_delta_rule is torch_recurrent_gated_delta_rule
-        groups = mixer.num_v_heads // mixer.num_k_heads
-        if fused_qk:
-            query_key, value = mixed_qkv.split((2 * mixer.key_dim, mixer.value_dim), dim=-1)
-            query_key = l2norm(query_key.reshape(batch, seq_len, 2, -1, mixer.head_k_dim))
-            if groups > 1:
-                query_key = query_key.repeat_interleave(groups, dim=3)
-            query, key = query_key.unbind(dim=2)
-        else:
-            query, key, value = mixed_qkv.split((mixer.key_dim, mixer.key_dim, mixer.value_dim), dim=-1)
-            query = query.reshape(batch, seq_len, -1, mixer.head_k_dim)
-            key = key.reshape(batch, seq_len, -1, mixer.head_k_dim)
-            if groups > 1:
-                query = query.repeat_interleave(groups, dim=2)
-                key = key.repeat_interleave(groups, dim=2)
-        value = value.reshape(batch, seq_len, -1, mixer.head_v_dim)
-        beta = b.sigmoid()
-        g = decay * F.softplus(a.float() + mixer.dt_bias)
-
-        if fused_qk:
-            # torch_recurrent_gated_delta_rule と同じ演算を2行分の変換をまとめて行い、
-            # 行 L の更新後に状態を BF16 へ書き戻してから行 L+1 を処理する（幅1と同じ型と丸め）。
-            initial_dtype = query.dtype
-            q, k, v, bt, gt = [
-                x.transpose(1, 2).contiguous().to(torch.float32) for x in (query, key, value, beta, g)
-            ]
-            q = q * (1 / (q.shape[-1] ** 0.5))
-            outs = []
-            for i in range(seq_len):
-                k_t = k[:, :, i]
-                state = recurrent_state.to(torch.float32)
-                state = state * gt[:, :, i].exp().unsqueeze(-1).unsqueeze(-1)
-                kv_mem = (state * k_t.unsqueeze(-1)).sum(dim=-2)
-                delta = (v[:, :, i] - kv_mem) * bt[:, :, i].unsqueeze(-1)
-                state = state + k_t.unsqueeze(-1) * delta.unsqueeze(-2)
-                outs.append((state * q[:, :, i].unsqueeze(-1)).sum(dim=-2))
-                recurrent_state.copy_(state)
-            core = torch.stack(outs, dim=1).to(initial_dtype)
-        else:
-            rows = []
-            for i in range(seq_len):
-                out, updated = mixer.recurrent_gated_delta_rule(
-                    query[:, i:i + 1], key[:, i:i + 1], value[:, i:i + 1], g=g[:, i:i + 1],
-                    beta=beta[:, i:i + 1], initial_state=recurrent_state,
-                    output_final_state=True, use_qk_l2norm_in_kernel=True,
-                )
-                recurrent_state.copy_(updated)
-                rows.append(out)
-            core = torch.cat(rows, dim=1)
-        core = mixer.norm(core.reshape(-1, mixer.head_v_dim), z.reshape(-1, mixer.head_v_dim))
-        return mixer.out_proj(core.reshape(batch, seq_len, -1))
+        rows = [
+            _StaticDecoder._gated_delta_row(
+                mixer, qkv[:, i:i + 1].transpose(1, 2), z[:, i:i + 1], b[:, i:i + 1], a[:, i:i + 1],
+                conv_state, recurrent_state, decay,
+            )
+            for i in range(seq_len)
+        ]
+        return mixer.out_proj(torch.cat(rows, dim=1))
 
     def _attention2(self, attn, hidden, keys, values, cos, sin, mask, pos):
         """2行の通常 attention。Q/K/V/O は2行で1回ずつ、KV は位置 L, L+1 の順に書き、行0は L+1 を見ない。"""
