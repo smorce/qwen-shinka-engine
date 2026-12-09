@@ -163,3 +163,12 @@
 - 出典: Wang et al. "Test-Time Compute Scales Better with Parallel Agent Teams" (arXiv:2611.09798)。10体×10チーム（掲示板共有）が100体個別に12課題中10課題で勝利、ただしデコード課題では約8%劣った。
 - 取り込み決定: (1) 変異指示文に「成功した改善＋実測値」の自動差し込み（成功ボード）を、失敗引き継ぎと対で追加する。VPOラン完了後の自動化次便で実装。(2) 投機的デコードフェーズは独立系統の並行＋系統内の所見共有＋系統間の最良選択で設計する。(3) decode微最適化は独立系統＋最良選択を維持する。
 - 詳細メモ: Muse側 hidden_files/ref-agent-teams-note-2026-12-09.md
+
+## VPO diversity trial round 2 — comparison runs COMPLETE 2026-12-09 (supervisor-verified)
+
+- Recalibration (Jaccard on diff tokens): same-type >= 0.70, different-type <= 0.0714, threshold 0.3857142857142857, decision PROCEED (task/qwen/vpo_calibration2.json). Filter + run_vpo.sh merged as e561c1c.
+- Resume: quota checked 13:52 JST — Codex ok=true, 5h window 0% used, weekly window 16% used (resets 2026-12-16 08:48 JST). Claude ok=true. Antigravity weekly 0% remaining (not used by these runs: llm_models are codex + claude only).
+- Launch gap fixed: task/qwen/.venv/shinka was missing in the main checkout (it only existed inside swarm worktrees); recreated with uv venv + uv pip install -e shinka before launching. Control and VPO runs launched 13:56-13:57 JST via run_vpo.sh, sequential, seed 12, 10 generations each (seed + 9 mutations).
+- Results: both EXIT=0. Control: 9/9 mutations accepted, best 40.22 tok/s (gen 9, claude). VPO: 5 accepted / 4 diversity-rejected (similarities 0.50-1.00, incl. one exact repeat at 1.00); accepted pairwise Jaccard all < 0.3857 (max 0.200, mean 0.086) vs control mean 0.174 with 4/36 pairs >= threshold (max 1.00). All accepted passed the accuracy gate (token match 1.0, ppl ratio 1.0). Best VPO accepted 38.20 (gen 9, claude); seed 40.34. No new speed record.
+- Verification: recorded diversity_max_similarity / nearest / prior_count match an independent recomputation from gen_N/edit.diff exactly (accepted gen 2/6/7/9; rejected gen 3/4/5/8). Frozen conditions (i)-(iii) all PASS. Control seed measured 21.49 once; re-measurement of the same program gave 40.55 — transient outlier, mutations unaffected (all measured on a warm GPU).
+- Concurrency: a second resume mechanism dispatched runs-only swarm thread 52 at ~13:55; this job held the run_vpo.sh lock, so no duplicate ran; thread 52 finished with T1 failed. Results: task/qwen/results/vpo2_control, vpo2_trial.
