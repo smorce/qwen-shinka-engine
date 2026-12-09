@@ -1,0 +1,2327 @@
+{
+  "quality": {
+    "INT8": {
+      "metrics": {
+        "combined_score": 0.0,
+        "public": {
+          "decode_tok_s": 0.0,
+          "token_match_rate": 0.80078125,
+          "ref_ppl": 1.406298113806552,
+          "cand_ppl": 17.93369611381755,
+          "ppl_ratio": 12.752414255377776,
+          "vram_peak_mib": null
+        }
+      },
+      "correct": {
+        "correct": false,
+        "error": "Candidate token match rate is below 0.98."
+      },
+      "results_dir": "/home/smorce/agent-manager-local/swarm-worktrees/01d337d3c154/quant_runs/int8/results",
+      "relaxed_gate_passed": false,
+      "strict_gate_passed": false,
+      "ppl_ratio_null_due_to_nonfinite_candidate_ppl": false,
+      "run": {
+        "command": "QWEN_QUANT_SCHEME=INT8 task/qwen/.venv/bin/python -EBu -c <EVALUATE_CHILD> /home/smorce/agent-manager-local/swarm-worktrees/01d337d3c154/T1/task/qwen_quant/.venv /home/smorce/agent-manager-local/swarm-worktrees/01d337d3c154/T1/task/qwen_quant/evaluate.py --program_path /home/smorce/agent-manager-local/swarm-worktrees/01d337d3c154/T1/task/qwen_quant/candidate_quant.py --results_dir /home/smorce/agent-manager-local/swarm-worktrees/01d337d3c154/quant_runs/int8/results",
+        "evaluate_child": "import runpy; import sys; sys.prefix = sys.argv.pop(1); runpy.run_path(sys.argv.pop(1), run_name=\"__main__\")  (scripts/verify_phase3.py の EVALUATE_CHILD と同じ)",
+        "scheme_env": {
+          "QWEN_QUANT_SCHEME": "INT8"
+        },
+        "fresh_process_and_empty_results_dir": true,
+        "candidate_sha256": "e4f43e06f264548d781e9664b9b76e456c497d96564f34b816611f41229ec1a6",
+        "evaluate_sha256": "61ca3f5199f240e8840a2f25fe8738a0150245933e2b11ddd8114fc7a9214412",
+        "quantized_targets": 186,
+        "quantized_target_counts": {
+          "linear_attn.in_proj_qkv (6144,1024)": 18,
+          "linear_attn.in_proj_z (2048,1024)": 18,
+          "linear_attn.in_proj_b (16,1024)": 18,
+          "linear_attn.in_proj_a (16,1024)": 18,
+          "linear_attn.out_proj (1024,2048)": 18,
+          "self_attn.q_proj (4096,1024)": 6,
+          "self_attn.k_proj (512,1024)": 6,
+          "self_attn.v_proj (512,1024)": 6,
+          "self_attn.o_proj (1024,2048)": 6,
+          "mlp.gate_proj (3584,1024)": 24,
+          "mlp.up_proj (3584,1024)": 24,
+          "mlp.down_proj (1024,3584)": 24
+        },
+        "model_structure": "24 層（linear_attention 18、full_attention 6）、全層に MLP。バイアスなし。tie_word_embeddings=True（LM head と埋め込みは共有で量子化対象外）",
+        "gate_eval_order_note": "INT8 の評価→INT8 マイクロベンチと推計→INT8 不合格の確定→FP8 の評価の順に実行。評価とベンチは同時実行していない。"
+      },
+      "supplementary_diagnostic": {
+        "note": "公式判定には使わない参考診断（別プロセス、HF eager の teacher forcing、参照 greedy 系列に対する同一位置の argmax 一致と KL）。量子化実装が壊れていないことの確認用。",
+        "down_proj_layer0_relative_frobenius_error": 0.00976,
+        "teacher_forced_argmax_agreement": {
+          "field-notes": 0.984375,
+          "warehouse-sql": 1.0,
+          "route-reasoning": 1.0,
+          "translation": 1.0
+        },
+        "teacher_forced_mean_kl": {
+          "field-notes": 0.00296,
+          "warehouse-sql": 0.00091,
+          "route-reasoning": 0.00088,
+          "translation": 0.00155
+        },
+        "interpretation": "1 トークン単位の誤差は小さいが、自己回帰の自由生成で 1 か所でも argmax が反転すると以降の系列が参照から外れ、評価器の候補 logits（候補自身の文脈上）による参照トークン perplexity が大きく悪化する。公式の 2 指標はこの分岐感受性を含めて判定する。"
+      }
+    },
+    "FP8": {
+      "metrics": {
+        "combined_score": 0.0,
+        "public": {
+          "decode_tok_s": 0.0,
+          "token_match_rate": 0.40625,
+          "ref_ppl": 1.406298113806552,
+          "cand_ppl": 5874.756568005104,
+          "ppl_ratio": 4177.461741809053,
+          "vram_peak_mib": null
+        }
+      },
+      "correct": {
+        "correct": false,
+        "error": "Candidate token match rate is below 0.98."
+      },
+      "results_dir": "/home/smorce/agent-manager-local/swarm-worktrees/01d337d3c154/quant_runs/fp8/results",
+      "relaxed_gate_passed": false,
+      "strict_gate_passed": false,
+      "ppl_ratio_null_due_to_nonfinite_candidate_ppl": false,
+      "run": {
+        "command": "QWEN_QUANT_SCHEME=FP8 task/qwen/.venv/bin/python -EBu -c <EVALUATE_CHILD> /home/smorce/agent-manager-local/swarm-worktrees/01d337d3c154/T1/task/qwen_quant/.venv /home/smorce/agent-manager-local/swarm-worktrees/01d337d3c154/T1/task/qwen_quant/evaluate.py --program_path /home/smorce/agent-manager-local/swarm-worktrees/01d337d3c154/T1/task/qwen_quant/candidate_quant.py --results_dir /home/smorce/agent-manager-local/swarm-worktrees/01d337d3c154/quant_runs/fp8/results",
+        "evaluate_child": "import runpy; import sys; sys.prefix = sys.argv.pop(1); runpy.run_path(sys.argv.pop(1), run_name=\"__main__\")  (scripts/verify_phase3.py の EVALUATE_CHILD と同じ)",
+        "scheme_env": {
+          "QWEN_QUANT_SCHEME": "FP8"
+        },
+        "fresh_process_and_empty_results_dir": true,
+        "candidate_sha256": "e4f43e06f264548d781e9664b9b76e456c497d96564f34b816611f41229ec1a6",
+        "evaluate_sha256": "61ca3f5199f240e8840a2f25fe8738a0150245933e2b11ddd8114fc7a9214412",
+        "quantized_targets": 186,
+        "quantized_target_counts": {
+          "linear_attn.in_proj_qkv (6144,1024)": 18,
+          "linear_attn.in_proj_z (2048,1024)": 18,
+          "linear_attn.in_proj_b (16,1024)": 18,
+          "linear_attn.in_proj_a (16,1024)": 18,
+          "linear_attn.out_proj (1024,2048)": 18,
+          "self_attn.q_proj (4096,1024)": 6,
+          "self_attn.k_proj (512,1024)": 6,
+          "self_attn.v_proj (512,1024)": 6,
+          "self_attn.o_proj (1024,2048)": 6,
+          "mlp.gate_proj (3584,1024)": 24,
+          "mlp.up_proj (3584,1024)": 24,
+          "mlp.down_proj (1024,3584)": 24
+        },
+        "model_structure": "24 層（linear_attention 18、full_attention 6）、全層に MLP。バイアスなし。tie_word_embeddings=True（LM head と埋め込みは共有で量子化対象外）",
+        "gate_eval_order_note": "INT8 の評価→INT8 マイクロベンチと推計→INT8 不合格の確定→FP8 の評価の順に実行。評価とベンチは同時実行していない。"
+      }
+    }
+  },
+  "spike_passed": false,
+  "speed": {
+    "INT8": {
+      "representative_shapes": [
+        {
+          "module": "linear_attn.in_proj_a",
+          "shape": [
+            16,
+            1024
+          ],
+          "weights_cycled": 18,
+          "weight_cycling": "18 層の実重みを層順に巡回し、グラフ内で複数周繰り返す",
+          "bf16_flinear_original_weights": {
+            "calls_per_replay": 198,
+            "warmup_replays": 489,
+            "warmup_min_ms": 300.0,
+            "batches": 10,
+            "batch_ms_raw": [
+              0.5734400153160095,
+              0.5784639716148376,
+              0.5734400153160095,
+              0.5742080211639404,
+              0.5785599946975708,
+              0.5744640231132507,
+              0.5734400153160095,
+              0.5785599946975708,
+              0.5784639716148376,
+              0.5741119980812073
+            ],
+            "per_call_ms_raw": [
+              0.0028961616935151997,
+              0.0029215352101759477,
+              0.0028961616935151997,
+              0.0029000405109289923,
+              0.0029220201752402568,
+              0.002901333450066923,
+              0.0028961616935151997,
+              0.0029220201752402568,
+              0.0029215352101759477,
+              0.002899555545864683
+            ],
+            "per_call_ms_median": 0.0029006869804979575,
+            "rounds": 11,
+            "weights_cycled": 18
+          },
+          "fused_trials": [
+            {
+              "config": {
+                "BLOCK_N": 4,
+                "BLOCK_K": 1024,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.0,
+                "max_rel_err_vs_max": 0.0,
+                "exact_fraction": 1.0,
+                "max_abs_err_fp64_fused": 0.00759477075189352,
+                "max_abs_err_fp64_flinear": 0.00759477075189352,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 1017,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  0.2639999985694885,
+                  0.26419198513031006,
+                  0.26419198513031006,
+                  0.26390400528907776,
+                  0.27852800488471985,
+                  0.26390400528907776,
+                  0.26393601298332214,
+                  0.26316800713539124,
+                  0.26419198513031006,
+                  0.26316800713539124
+                ],
+                "per_call_ms_raw": [
+                  0.001333333326108528,
+                  0.0013343029552035863,
+                  0.0013343029552035863,
+                  0.0013328485115609988,
+                  0.001406707095377373,
+                  0.0013328485115609988,
+                  0.001333010166582435,
+                  0.0013291313491686427,
+                  0.0013343029552035863,
+                  0.0013291313491686427
+                ],
+                "per_call_ms_median": 0.0013331717463454815,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 8,
+                "BLOCK_K": 512,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.0,
+                "max_rel_err_vs_max": 0.0,
+                "exact_fraction": 1.0,
+                "max_abs_err_fp64_fused": 0.00759477075189352,
+                "max_abs_err_fp64_flinear": 0.00759477075189352,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 826,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  0.3256320059299469,
+                  0.3256320059299469,
+                  0.3426559865474701,
+                  0.3266560137271881,
+                  0.3256320059299469,
+                  0.3256320059299469,
+                  0.33164799213409424,
+                  0.32655999064445496,
+                  0.3264000117778778,
+                  0.3256320059299469
+                ],
+                "per_call_ms_raw": [
+                  0.0016446060905552873,
+                  0.0016446060905552873,
+                  0.0017305857906437883,
+                  0.0016497778471070107,
+                  0.0016446060905552873,
+                  0.0016446060905552873,
+                  0.0016749898592631023,
+                  0.0016492928820427018,
+                  0.0016484849079690799,
+                  0.0016446060905552873
+                ],
+                "per_call_ms_median": 0.0016465454992621836,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 8,
+                "BLOCK_K": 1024,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.0,
+                "max_rel_err_vs_max": 0.0,
+                "exact_fraction": 1.0,
+                "max_abs_err_fp64_fused": 0.00759477075189352,
+                "max_abs_err_fp64_flinear": 0.00759477075189352,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 810,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  0.3375360071659088,
+                  0.33689600229263306,
+                  0.33689600229263306,
+                  0.33587199449539185,
+                  0.3378559947013855,
+                  0.33689600229263306,
+                  0.33686399459838867,
+                  0.33689600229263306,
+                  0.33689600229263306,
+                  0.33657601475715637
+                ],
+                "per_call_ms_raw": [
+                  0.0017047273089187314,
+                  0.0017014949610739043,
+                  0.0017014949610739043,
+                  0.001696323204522181,
+                  0.001706343407582755,
+                  0.0017014949610739043,
+                  0.001701333306052468,
+                  0.0017014949610739043,
+                  0.0017014949610739043,
+                  0.0016998788624098806
+                ],
+                "per_call_ms_median": 0.0017014949610739043,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 16,
+                "BLOCK_K": 256,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.0,
+                "max_rel_err_vs_max": 0.0,
+                "exact_fraction": 1.0,
+                "max_abs_err_fp64_fused": 0.00759477075189352,
+                "max_abs_err_fp64_flinear": 0.00759477075189352,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 643,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  0.4280320107936859,
+                  0.4277440011501312,
+                  0.4352000057697296,
+                  0.4280320107936859,
+                  0.4235199987888336,
+                  0.4280320107936859,
+                  0.4280320107936859,
+                  0.42793598771095276,
+                  0.4280320107936859,
+                  0.4280320107936859
+                ],
+                "per_call_ms_raw": [
+                  0.002161777832291343,
+                  0.002160323238131976,
+                  0.0021979798271198467,
+                  0.002161777832291343,
+                  0.002138989892872897,
+                  0.002161777832291343,
+                  0.002161777832291343,
+                  0.002161292867227034,
+                  0.002161777832291343,
+                  0.002161777832291343
+                ],
+                "per_call_ms_median": 0.002161777832291343,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 16,
+                "BLOCK_K": 512,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.0,
+                "max_rel_err_vs_max": 0.0,
+                "exact_fraction": 1.0,
+                "max_abs_err_fp64_fused": 0.00759477075189352,
+                "max_abs_err_fp64_flinear": 0.00759477075189352,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 609,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  0.45260798931121826,
+                  0.4525119960308075,
+                  0.45260798931121826,
+                  0.457504004240036,
+                  0.4525440037250519,
+                  0.45260798931121826,
+                  0.45260798931121826,
+                  0.45260798931121826,
+                  0.45260798931121826,
+                  0.45257601141929626
+                ],
+                "per_call_ms_raw": [
+                  0.002285898935915244,
+                  0.0022854141213677144,
+                  0.002285898935915244,
+                  0.002310626284040586,
+                  0.002285575776389151,
+                  0.002285898935915244,
+                  0.002285898935915244,
+                  0.002285898935915244,
+                  0.002285898935915244,
+                  0.0022857374314105873
+                ],
+                "per_call_ms_median": 0.002285898935915244,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 32,
+                "BLOCK_K": 128,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.0,
+                "max_rel_err_vs_max": 0.0,
+                "exact_fraction": 1.0,
+                "max_abs_err_fp64_fused": 0.00759477075189352,
+                "max_abs_err_fp64_flinear": 0.00759477075189352,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 438,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  0.6317440271377563,
+                  1.3041919469833374,
+                  0.6359040141105652,
+                  0.6307839751243591,
+                  0.6307839751243591,
+                  0.63155198097229,
+                  0.6307839751243591,
+                  0.6359040141105652,
+                  0.6307839751243591,
+                  0.6307839751243591
+                ],
+                "per_call_ms_raw": [
+                  0.003190626399685638,
+                  0.006586828015067361,
+                  0.0032116364349018445,
+                  0.0031857776521432278,
+                  0.0031857776521432278,
+                  0.0031896564695570204,
+                  0.0031857776521432278,
+                  0.0032116364349018445,
+                  0.0031857776521432278,
+                  0.0031857776521432278
+                ],
+                "per_call_ms_median": 0.003187717060850124,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 32,
+                "BLOCK_K": 256,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.0,
+                "max_rel_err_vs_max": 0.0,
+                "exact_fraction": 1.0,
+                "max_abs_err_fp64_fused": 0.00759477075189352,
+                "max_abs_err_fp64_flinear": 0.00759477075189352,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 477,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  0.5898240208625793,
+                  0.5906239748001099,
+                  0.590719997882843,
+                  0.5898240208625793,
+                  0.5908480286598206,
+                  0.5908480286598206,
+                  0.5908480286598206,
+                  0.5898240208625793,
+                  0.5908480286598206,
+                  0.5907520055770874
+                ],
+                "per_call_ms_raw": [
+                  0.0029789091962756534,
+                  0.0029829493676773225,
+                  0.002983434332741631,
+                  0.0029789091962756534,
+                  0.0029840809528273765,
+                  0.0029840809528273765,
+                  0.0029840809528273765,
+                  0.0029789091962756534,
+                  0.0029840809528273765,
+                  0.002983595987763068
+                ],
+                "per_call_ms_median": 0.0029835151602523495,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 64,
+                "BLOCK_K": 128,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.0,
+                "max_rel_err_vs_max": 0.0,
+                "exact_fraction": 1.0,
+                "max_abs_err_fp64_fused": 0.00759477075189352,
+                "max_abs_err_fp64_flinear": 0.00759477075189352,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 294,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  0.974560022354126,
+                  0.9738240242004395,
+                  0.97462397813797,
+                  0.9735999703407288,
+                  0.9738240242004395,
+                  0.9738240242004395,
+                  0.9728000164031982,
+                  0.9737920165061951,
+                  0.9738240242004395,
+                  0.9738240242004395
+                ],
+                "per_call_ms_raw": [
+                  0.004922020314919828,
+                  0.004918303152527472,
+                  0.004922343323929141,
+                  0.004917171567377418,
+                  0.004918303152527472,
+                  0.004918303152527472,
+                  0.004913131395975749,
+                  0.0049181414975060355,
+                  0.004918303152527472,
+                  0.004918303152527472
+                ],
+                "per_call_ms_median": 0.004918303152527472,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 16,
+                "BLOCK_K": 512,
+                "num_warps": 8
+              },
+              "error": {
+                "max_abs_err": 0.0,
+                "max_rel_err_vs_max": 0.0,
+                "exact_fraction": 1.0,
+                "max_abs_err_fp64_fused": 0.00759477075189352,
+                "max_abs_err_fp64_flinear": 0.00759477075189352,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 691,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  0.3989439904689789,
+                  0.3983359932899475,
+                  0.4034560024738312,
+                  0.3989439904689789,
+                  0.3983359932899475,
+                  0.398144006729126,
+                  0.3983359932899475,
+                  0.3989439904689789,
+                  0.3983359932899475,
+                  0.3983359932899475
+                ],
+                "per_call_ms_raw": [
+                  0.0020148686387322164,
+                  0.0020117979459088257,
+                  0.0020376565781506624,
+                  0.0020148686387322164,
+                  0.0020117979459088257,
+                  0.0020108283168137676,
+                  0.0020117979459088257,
+                  0.0020148686387322164,
+                  0.0020117979459088257,
+                  0.0020117979459088257
+                ],
+                "per_call_ms_median": 0.0020117979459088257,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 32,
+                "BLOCK_K": 256,
+                "num_warps": 8
+              },
+              "error": {
+                "max_abs_err": 0.0,
+                "max_rel_err_vs_max": 0.0,
+                "exact_fraction": 1.0,
+                "max_abs_err_fp64_fused": 0.00759477075189352,
+                "max_abs_err_fp64_flinear": 0.00759477075189352,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 517,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  0.5416960120201111,
+                  0.5413119792938232,
+                  0.5416960120201111,
+                  0.5406720042228699,
+                  0.5415040254592896,
+                  0.5406720042228699,
+                  0.541375994682312,
+                  0.5416960120201111,
+                  0.5416960120201111,
+                  0.5415040254592896
+                ],
+                "per_call_ms_raw": [
+                  0.0027358384445460154,
+                  0.0027338988853223395,
+                  0.0027358384445460154,
+                  0.0027306666879942923,
+                  0.0027348688154509573,
+                  0.0027306666879942923,
+                  0.002734222195365212,
+                  0.0027358384445460154,
+                  0.0027358384445460154,
+                  0.0027348688154509573
+                ],
+                "per_call_ms_median": 0.0027348688154509573,
+                "rounds": 11
+              }
+            }
+          ],
+          "selected_config": {
+            "BLOCK_N": 4,
+            "BLOCK_K": 1024,
+            "num_warps": 4
+          },
+          "fused_call_ms": 0.0013331717463454815,
+          "bf16_call_ms": 0.0029006869804979575,
+          "ratio": 0.459605519419616,
+          "error_vs_flinear_restored_bf16": {
+            "max_abs_err": 0.0,
+            "max_rel_err_vs_max": 0.0,
+            "exact_fraction": 1.0,
+            "max_abs_err_fp64_fused": 0.00759477075189352,
+            "max_abs_err_fp64_flinear": 0.00759477075189352,
+            "passed": true
+          },
+          "inventory_bf16_call_ms": 0.0028965925728833236,
+          "bf16_consistency_rel_diff": 0.0014135255516996015
+        },
+        {
+          "module": "linear_attn.in_proj_qkv",
+          "shape": [
+            6144,
+            1024
+          ],
+          "weights_cycled": 18,
+          "weight_cycling": "18 層の実重みを層順に巡回し、グラフ内で複数周繰り返す",
+          "bf16_flinear_original_weights": {
+            "calls_per_replay": 198,
+            "warmup_replays": 90,
+            "warmup_min_ms": 300.0,
+            "batches": 10,
+            "batch_ms_raw": [
+              3.4527039527893066,
+              3.1938560009002686,
+              3.1938560009002686,
+              3.19484806060791,
+              3.201024055480957,
+              3.645440101623535,
+              3.1986560821533203,
+              3.195904016494751,
+              3.195712089538574,
+              3.199712038040161
+            ],
+            "per_call_ms_raw": [
+              0.017437898751461144,
+              0.01613058586313267,
+              0.01613058586313267,
+              0.016135596265696515,
+              0.016166788158994732,
+              0.018411313644563308,
+              0.016154828697744043,
+              0.016140929376236117,
+              0.01613996004817462,
+              0.01616016180828364
+            ],
+            "per_call_ms_median": 0.01614787903699008,
+            "rounds": 11,
+            "weights_cycled": 18
+          },
+          "fused_trials": [
+            {
+              "config": {
+                "BLOCK_N": 4,
+                "BLOCK_K": 1024,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.00390625,
+                "max_rel_err_vs_max": 0.001207729452289641,
+                "exact_fraction": 0.9994574652777778,
+                "max_abs_err_fp64_fused": 0.015340730547904968,
+                "max_abs_err_fp64_flinear": 0.015340730547904968,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 166,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  1.723296046257019,
+                  1.7274880409240723,
+                  1.721343994140625,
+                  1.7219840288162231,
+                  1.9179519414901733,
+                  1.7305599451065063,
+                  1.7285120487213135,
+                  1.7244160175323486,
+                  1.7223680019378662,
+                  1.7274880409240723
+                ],
+                "per_call_ms_raw": [
+                  0.00870351538513646,
+                  0.008724687075374103,
+                  0.008693656536063762,
+                  0.00869688903442537,
+                  0.009686625967122088,
+                  0.008740201742962153,
+                  0.008729858831925825,
+                  0.008709171805718932,
+                  0.008698828292615486,
+                  0.008724687075374103
+                ],
+                "per_call_ms_median": 0.008716929440546518,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 8,
+                "BLOCK_K": 512,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.00390625,
+                "max_rel_err_vs_max": 0.001207729452289641,
+                "exact_fraction": 0.9994122540509259,
+                "max_abs_err_fp64_fused": 0.015340730547904968,
+                "max_abs_err_fp64_flinear": 0.015340730547904968,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 143,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  2.304960012435913,
+                  1.9975039958953857,
+                  1.9896320104599,
+                  1.990623950958252,
+                  1.9896320104599,
+                  1.9896320104599,
+                  1.9927040338516235,
+                  1.99782395362854,
+                  2.3978559970855713,
+                  1.993407964706421
+                ],
+                "per_call_ms_raw": [
+                  0.011641212184019763,
+                  0.010088404019673666,
+                  0.010048646517474242,
+                  0.01005365631797097,
+                  0.010048646517474242,
+                  0.010048646517474242,
+                  0.010064161787129412,
+                  0.010090019967820909,
+                  0.012110383823664502,
+                  0.010067716993466772
+                ],
+                "per_call_ms_median": 0.010065939390298092,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 8,
+                "BLOCK_K": 1024,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.00390625,
+                "max_rel_err_vs_max": 0.001207729452289641,
+                "exact_fraction": 0.9994574652777778,
+                "max_abs_err_fp64_fused": 0.015340730547904968,
+                "max_abs_err_fp64_flinear": 0.015340730547904968,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 146,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  1.943552017211914,
+                  1.931264042854309,
+                  1.9240959882736206,
+                  1.9291199445724487,
+                  1.930016040802002,
+                  1.9288959503173828,
+                  1.9292160272598267,
+                  1.9220479726791382,
+                  1.9322880506515503,
+                  2.2415359020233154
+                ],
+                "per_call_ms_raw": [
+                  0.009815919278848052,
+                  0.00975385880229449,
+                  0.009717656506432427,
+                  0.009743030023093175,
+                  0.009747555761626272,
+                  0.00974189873897668,
+                  0.009743515289191044,
+                  0.00970731299332898,
+                  0.009759030558846214,
+                  0.01132088839405715
+                ],
+                "per_call_ms_median": 0.009745535525408657,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 16,
+                "BLOCK_K": 256,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.0078125,
+                "max_rel_err_vs_max": 0.002463054144755006,
+                "exact_fraction": 0.9994303385416666,
+                "max_abs_err_fp64_fused": 0.015340730547904968,
+                "max_abs_err_fp64_flinear": 0.015340730547904968,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 173,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  1.6650240421295166,
+                  1.6680959463119507,
+                  1.8634239435195923,
+                  1.6588799953460693,
+                  1.6578559875488281,
+                  1.6640000343322754,
+                  1.6588799953460693,
+                  1.6721919775009155,
+                  1.6596479415893555,
+                  1.656831979751587
+                ],
+                "per_call_ms_raw": [
+                  0.008409212333987457,
+                  0.008424727001575509,
+                  0.00941123203797774,
+                  0.008378181794677118,
+                  0.008373010038125395,
+                  0.008404040577435734,
+                  0.008378181794677118,
+                  0.008445414027782401,
+                  0.00838206031105735,
+                  0.008367838281573671
+                ],
+                "per_call_ms_median": 0.008393050444246541,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 16,
+                "BLOCK_K": 512,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.00390625,
+                "max_rel_err_vs_max": 0.001207729452289641,
+                "exact_fraction": 0.9994122540509259,
+                "max_abs_err_fp64_fused": 0.015340730547904968,
+                "max_abs_err_fp64_flinear": 0.015340730547904968,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 150,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  1.9168000221252441,
+                  1.9159040451049805,
+                  1.9157439470291138,
+                  1.9187519550323486,
+                  2.1237759590148926,
+                  1.9165760278701782,
+                  1.9169280529022217,
+                  1.913856029510498,
+                  1.913856029510498,
+                  1.921023964881897
+                ],
+                "per_call_ms_raw": [
+                  0.009680808192551738,
+                  0.00967628305608576,
+                  0.00967547447994502,
+                  0.009690666439557316,
+                  0.010726141207145922,
+                  0.009679676908435244,
+                  0.009681454812637482,
+                  0.009665939542982314,
+                  0.009665939542982314,
+                  0.009702141236777257
+                ],
+                "per_call_ms_median": 0.00968024255049349,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 32,
+                "BLOCK_K": 128,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.0078125,
+                "max_rel_err_vs_max": 0.002463054144755006,
+                "exact_fraction": 0.9994212962962963,
+                "max_abs_err_fp64_fused": 0.015340730547904968,
+                "max_abs_err_fp64_flinear": 0.015340730547904968,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 152,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  1.8910399675369263,
+                  2.3408639430999756,
+                  1.890239953994751,
+                  1.9271680116653442,
+                  1.8953919410705566,
+                  1.8899519443511963,
+                  1.8882559537887573,
+                  1.8882559537887573,
+                  1.8903039693832397,
+                  1.896448016166687
+                ],
+                "per_call_ms_raw": [
+                  0.009550706906752153,
+                  0.011822545167171595,
+                  0.009546666434316925,
+                  0.009733171776087597,
+                  0.009572686571063417,
+                  0.009545211840157558,
+                  0.00953664623125635,
+                  0.00953664623125635,
+                  0.009546989744359797,
+                  0.009578020283670136
+                ],
+                "per_call_ms_median": 0.009548848325555975,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 32,
+                "BLOCK_K": 256,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.0078125,
+                "max_rel_err_vs_max": 0.002463054144755006,
+                "exact_fraction": 0.9994303385416666,
+                "max_abs_err_fp64_fused": 0.015340730547904968,
+                "max_abs_err_fp64_flinear": 0.015340730547904968,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 153,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  1.8677760362625122,
+                  1.8780159950256348,
+                  2.382848024368286,
+                  1.8657280206680298,
+                  1.8718719482421875,
+                  1.881983995437622,
+                  1.8698240518569946,
+                  1.8636800050735474,
+                  1.8674559593200684,
+                  1.8708479404449463
+                ],
+                "per_call_ms_raw": [
+                  0.009433212304356122,
+                  0.009484929267806237,
+                  0.01203458598165801,
+                  0.009422868791252675,
+                  0.009453898728495896,
+                  0.009504969673927385,
+                  0.009443555817459568,
+                  0.009412525278149229,
+                  0.009431595754141759,
+                  0.009448726971944174
+                ],
+                "per_call_ms_median": 0.00944614139470187,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 64,
+                "BLOCK_K": 128,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.0078125,
+                "max_rel_err_vs_max": 0.002463054144755006,
+                "exact_fraction": 0.9994212962962963,
+                "max_abs_err_fp64_fused": 0.015340730547904968,
+                "max_abs_err_fp64_flinear": 0.015340730547904968,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 137,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  2.08076810836792,
+                  2.0992000102996826,
+                  2.0746240615844727,
+                  2.0746240615844727,
+                  2.0848639011383057,
+                  2.0930559635162354,
+                  2.363327980041504,
+                  2.0797441005706787,
+                  2.0877439975738525,
+                  2.0889599323272705
+                ],
+                "per_call_ms_raw": [
+                  0.01050892984024202,
+                  0.0106020202540388,
+                  0.01047789930093168,
+                  0.01047789930093168,
+                  0.010529615662314674,
+                  0.010570989714728462,
+                  0.011935999899199514,
+                  0.010503758083690296,
+                  0.010544161603908347,
+                  0.010550302688521569
+                ],
+                "per_call_ms_median": 0.01053688863311151,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 16,
+                "BLOCK_K": 512,
+                "num_warps": 8
+              },
+              "error": {
+                "max_abs_err": 0.00390625,
+                "max_rel_err_vs_max": 0.001207729452289641,
+                "exact_fraction": 0.9994122540509259,
+                "max_abs_err_fp64_fused": 0.015340730547904968,
+                "max_abs_err_fp64_flinear": 0.015340730547904968,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 141,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  2.027359962463379,
+                  2.0322558879852295,
+                  2.225152015686035,
+                  2.026495933532715,
+                  2.027519941329956,
+                  2.0254719257354736,
+                  2.0272319316864014,
+                  2.0274240970611572,
+                  2.0254719257354736,
+                  2.0336639881134033
+                ],
+                "per_call_ms_raw": [
+                  0.010239191729613024,
+                  0.010263918626188027,
+                  0.011238141493363813,
+                  0.010234827947134923,
+                  0.010239999703686647,
+                  0.0102296561905832,
+                  0.01023854510952728,
+                  0.010239515641723016,
+                  0.0102296561905832,
+                  0.010271030242996986
+                ],
+                "per_call_ms_median": 0.01023935368566802,
+                "rounds": 11
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 32,
+                "BLOCK_K": 256,
+                "num_warps": 8
+              },
+              "error": {
+                "max_abs_err": 0.0078125,
+                "max_rel_err_vs_max": 0.002463054144755006,
+                "exact_fraction": 0.9994303385416666,
+                "max_abs_err_fp64_fused": 0.015340730547904968,
+                "max_abs_err_fp64_flinear": 0.015340730547904968,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 198,
+                "warmup_replays": 172,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  1.6824320554733276,
+                  1.6875519752502441,
+                  1.686527967453003,
+                  1.686527967453003,
+                  1.686527967453003,
+                  1.6844799518585205,
+                  1.6824320554733276,
+                  1.6814080476760864,
+                  2.0848639011383057,
+                  1.6953920125961304
+                ],
+                "per_call_ms_raw": [
+                  0.008497131593299635,
+                  0.008522989773991132,
+                  0.00851781801743941,
+                  0.00851781801743941,
+                  0.00851781801743941,
+                  0.008507474504335963,
+                  0.008497131593299635,
+                  0.00849195983674791,
+                  0.010529615662314674,
+                  0.008562585922202678
+                ],
+                "per_call_ms_median": 0.00851781801743941,
+                "rounds": 11
+              }
+            }
+          ],
+          "selected_config": {
+            "BLOCK_N": 16,
+            "BLOCK_K": 256,
+            "num_warps": 4
+          },
+          "fused_call_ms": 0.008393050444246541,
+          "bf16_call_ms": 0.01614787903699008,
+          "ratio": 0.5197617857441532,
+          "error_vs_flinear_restored_bf16": {
+            "max_abs_err": 0.0078125,
+            "max_rel_err_vs_max": 0.002463054144755006,
+            "exact_fraction": 0.9994303385416666,
+            "max_abs_err_fp64_fused": 0.015340730547904968,
+            "max_abs_err_fp64_flinear": 0.015340730547904968,
+            "passed": true
+          },
+          "inventory_bf16_call_ms": 0.016269979452846025,
+          "bf16_consistency_rel_diff": -0.007504644748311917
+        },
+        {
+          "module": "mlp.down_proj",
+          "shape": [
+            1024,
+            3584
+          ],
+          "weights_cycled": 24,
+          "weight_cycling": "24 層の実重みを層順に巡回し、グラフ内で複数周繰り返す",
+          "bf16_flinear_original_weights": {
+            "calls_per_replay": 192,
+            "warmup_replays": 161,
+            "warmup_min_ms": 300.0,
+            "batches": 10,
+            "batch_ms_raw": [
+              1.7827839851379395,
+              1.785856008529663,
+              2.381824016571045,
+              1.7940479516983032,
+              1.7885760068893433,
+              1.7797119617462158,
+              1.798143982887268,
+              1.7854399681091309,
+              1.7807040214538574,
+              1.780735969543457
+            ],
+            "per_call_ms_raw": [
+              0.009285333255926767,
+              0.009301333377758661,
+              0.01240533341964086,
+              0.009343999748428663,
+              0.009315500035881996,
+              0.009269333134094873,
+              0.009365333244204521,
+              0.00929916650056839,
+              0.00927450011173884,
+              0.00927466650803884
+            ],
+            "per_call_ms_median": 0.009300249939163525,
+            "rounds": 8,
+            "weights_cycled": 24
+          },
+          "fused_trials": [
+            {
+              "config": {
+                "BLOCK_N": 4,
+                "BLOCK_K": 1024,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.000244140625,
+                "max_rel_err_vs_max": 0.00014076576917432249,
+                "exact_fraction": 0.9998779296875,
+                "max_abs_err_fp64_fused": 0.007641968040843494,
+                "max_abs_err_fp64_flinear": 0.007641968040843494,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 192,
+                "warmup_replays": 286,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  0.9953280091285706,
+                  0.9871360063552856,
+                  0.9943040013313293,
+                  0.9943040013313293,
+                  0.9939200282096863,
+                  1.0199040174484253,
+                  0.9881600141525269,
+                  0.9891520142555237,
+                  0.9940800070762634,
+                  0.9963520169258118
+                ],
+                "per_call_ms_raw": [
+                  0.005184000047544639,
+                  0.00514133336643378,
+                  0.005178666673600674,
+                  0.005178666673600674,
+                  0.005176666813592116,
+                  0.005312000090877215,
+                  0.005146666740377744,
+                  0.0051518334075808525,
+                  0.005177500036855538,
+                  0.005189333421488603
+                ],
+                "per_call_ms_median": 0.005178083355228106,
+                "rounds": 8
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 8,
+                "BLOCK_K": 512,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.000244140625,
+                "max_rel_err_vs_max": 0.00014076576917432249,
+                "exact_fraction": 0.9998372395833334,
+                "max_abs_err_fp64_fused": 0.007641968040843494,
+                "max_abs_err_fp64_flinear": 0.007641968040843494,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 192,
+                "warmup_replays": 264,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  1.0628160238265991,
+                  1.0626879930496216,
+                  1.0618879795074463,
+                  1.0617280006408691,
+                  1.0639359951019287,
+                  1.062656044960022,
+                  1.06496000289917,
+                  1.0680320262908936,
+                  1.0618879795074463,
+                  1.061568021774292
+                ],
+                "per_call_ms_raw": [
+                  0.00553550012409687,
+                  0.005534833297133446,
+                  0.005530666559934616,
+                  0.005529833336671193,
+                  0.005541333307822545,
+                  0.0055346669008334475,
+                  0.00554666668176651,
+                  0.005562666803598404,
+                  0.005530666559934616,
+                  0.005529000113407771
+                ],
+                "per_call_ms_median": 0.005534750098983446,
+                "rounds": 8
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 8,
+                "BLOCK_K": 1024,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.000244140625,
+                "max_rel_err_vs_max": 0.00014076576917432249,
+                "exact_fraction": 0.9998779296875,
+                "max_abs_err_fp64_fused": 0.007641968040843494,
+                "max_abs_err_fp64_flinear": 0.007641968040843494,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 192,
+                "warmup_replays": 234,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  1.2175359725952148,
+                  1.481503963470459,
+                  1.2124160528182983,
+                  1.2111999988555908,
+                  1.2072960138320923,
+                  1.2111040353775024,
+                  1.2100800275802612,
+                  1.2113920450210571,
+                  1.2083200216293335,
+                  1.2072960138320923
+                ],
+                "per_call_ms_raw": [
+                  0.006341333190600078,
+                  0.007716166476408641,
+                  0.0063146669417619705,
+                  0.006308333327372869,
+                  0.006288000072042148,
+                  0.006307833517591159,
+                  0.006302500143647194,
+                  0.006309333567818006,
+                  0.006293333445986112,
+                  0.006288000072042148
+                ],
+                "per_call_ms_median": 0.006308083422482014,
+                "rounds": 8
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 16,
+                "BLOCK_K": 256,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.000244140625,
+                "max_rel_err_vs_max": 0.00014076576917432249,
+                "exact_fraction": 0.9998779296875,
+                "max_abs_err_fp64_fused": 0.007641968040843494,
+                "max_abs_err_fp64_flinear": 0.007641968040843494,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 192,
+                "warmup_replays": 199,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  1.4190080165863037,
+                  1.4131200313568115,
+                  1.4172159433364868,
+                  1.410048007965088,
+                  1.4151040315628052,
+                  1.6719039678573608,
+                  1.4108799695968628,
+                  1.4254080057144165,
+                  1.4141440391540527,
+                  1.4243839979171753
+                ],
+                "per_call_ms_raw": [
+                  0.007390666753053665,
+                  0.007360000163316727,
+                  0.007381333038210869,
+                  0.007344000041484833,
+                  0.007370333497722943,
+                  0.008707833165923754,
+                  0.007348333174983661,
+                  0.007424000029762586,
+                  0.007365333537260692,
+                  0.007418666655818622
+                ],
+                "per_call_ms_median": 0.007375833267966906,
+                "rounds": 8
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 16,
+                "BLOCK_K": 512,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.000244140625,
+                "max_rel_err_vs_max": 0.00014076576917432249,
+                "exact_fraction": 0.9998372395833334,
+                "max_abs_err_fp64_fused": 0.007641968040843494,
+                "max_abs_err_fp64_flinear": 0.007641968040843494,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 192,
+                "warmup_replays": 219,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  1.3114880323410034,
+                  1.3103679418563843,
+                  1.311743974685669,
+                  1.3125760555267334,
+                  1.310655951499939,
+                  1.311743974685669,
+                  1.3217920064926147,
+                  1.3230079412460327,
+                  1.3228800296783447,
+                  1.5308799743652344
+                ],
+                "per_call_ms_raw": [
+                  0.006830666835109393,
+                  0.006824833030502002,
+                  0.006831999868154526,
+                  0.0068363336225350695,
+                  0.0068263330807288485,
+                  0.006831999868154526,
+                  0.006884333367149035,
+                  0.006890666360656421,
+                  0.006890000154574712,
+                  0.00797333319981893
+                ],
+                "per_call_ms_median": 0.006834166745344797,
+                "rounds": 8
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 32,
+                "BLOCK_K": 128,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.0009765625,
+                "max_rel_err_vs_max": 0.0004921259824186563,
+                "exact_fraction": 0.9997965494791666,
+                "max_abs_err_fp64_fused": 0.007641968040843494,
+                "max_abs_err_fp64_flinear": 0.007641968040843494,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 192,
+                "warmup_replays": 115,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  2.75763201713562,
+                  2.500607967376709,
+                  2.4924159049987793,
+                  2.501312017440796,
+                  2.4934399127960205,
+                  2.5004799365997314,
+                  2.6992640495300293,
+                  2.5180160999298096,
+                  2.500607967376709,
+                  2.4944639205932617
+                ],
+                "per_call_ms_raw": [
+                  0.014362666755914688,
+                  0.013023999830087027,
+                  0.012981332838535309,
+                  0.013027666757504145,
+                  0.012986666212479273,
+                  0.013023333003123602,
+                  0.014058666924635569,
+                  0.013114667187134424,
+                  0.013023999830087027,
+                  0.012991999586423239
+                ],
+                "per_call_ms_median": 0.013023999830087027,
+                "rounds": 8
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 32,
+                "BLOCK_K": 256,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.000244140625,
+                "max_rel_err_vs_max": 0.00014076576917432249,
+                "exact_fraction": 0.9998779296875,
+                "max_abs_err_fp64_fused": 0.007641968040843494,
+                "max_abs_err_fp64_flinear": 0.007641968040843494,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 192,
+                "warmup_replays": 124,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  2.3436479568481445,
+                  2.3384640216827393,
+                  2.338815927505493,
+                  2.342911958694458,
+                  2.588383913040161,
+                  2.3398399353027344,
+                  2.338495969772339,
+                  2.3395841121673584,
+                  2.3396480083465576,
+                  2.338815927505493
+                ],
+                "per_call_ms_raw": [
+                  0.012206499775250753,
+                  0.012179500112930933,
+                  0.012181332955757776,
+                  0.012202666451533636,
+                  0.01348116621375084,
+                  0.012186666329701742,
+                  0.012179666509230932,
+                  0.012185333917538324,
+                  0.012185666710138321,
+                  0.012181332955757776
+                ],
+                "per_call_ms_median": 0.012185500313838322,
+                "rounds": 8
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 64,
+                "BLOCK_K": 128,
+                "num_warps": 4
+              },
+              "error": {
+                "max_abs_err": 0.0009765625,
+                "max_rel_err_vs_max": 0.0004921259824186563,
+                "exact_fraction": 0.9997965494791666,
+                "max_abs_err_fp64_fused": 0.007641968040843494,
+                "max_abs_err_fp64_flinear": 0.007641968040843494,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 192,
+                "warmup_replays": 24,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  5.310431957244873,
+                  5.566463947296143,
+                  5.311488151550293,
+                  5.584896087646484,
+                  5.922815799713135,
+                  5.310463905334473,
+                  5.326784133911133,
+                  5.562111854553223,
+                  5.3094401359558105,
+                  5.333983898162842
+                ],
+                "per_call_ms_raw": [
+                  0.027658499777317047,
+                  0.028991999725500744,
+                  0.027664000789324444,
+                  0.029088000456492107,
+                  0.030847998956839245,
+                  0.027658666173617046,
+                  0.027743667364120483,
+                  0.028969332575798035,
+                  0.027653334041436512,
+                  0.0277811661362648
+                ],
+                "per_call_ms_median": 0.027762416750192642,
+                "rounds": 8
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 16,
+                "BLOCK_K": 512,
+                "num_warps": 8
+              },
+              "error": {
+                "max_abs_err": 0.000244140625,
+                "max_rel_err_vs_max": 0.00014076576917432249,
+                "exact_fraction": 0.9998372395833334,
+                "max_abs_err_fp64_fused": 0.007641968040843494,
+                "max_abs_err_fp64_flinear": 0.007641968040843494,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 192,
+                "warmup_replays": 233,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  1.2206079959869385,
+                  1.4896320104599,
+                  1.2256959676742554,
+                  1.2257280349731445,
+                  1.2216320037841797,
+                  1.2267520427703857,
+                  1.2431360483169556,
+                  1.2195839881896973,
+                  1.2171200513839722,
+                  1.2216320037841797
+                ],
+                "per_call_ms_raw": [
+                  0.0063573333124319715,
+                  0.007758500054478645,
+                  0.00638383316497008,
+                  0.006384000182151794,
+                  0.006362666686375936,
+                  0.006389333556095759,
+                  0.006474666918317477,
+                  0.006351999938488007,
+                  0.006339166934291522,
+                  0.006362666686375936
+                ],
+                "per_call_ms_median": 0.006373249925673008,
+                "rounds": 8
+              }
+            },
+            {
+              "config": {
+                "BLOCK_N": 32,
+                "BLOCK_K": 256,
+                "num_warps": 8
+              },
+              "error": {
+                "max_abs_err": 0.000244140625,
+                "max_rel_err_vs_max": 0.00014076576917432249,
+                "exact_fraction": 0.9998779296875,
+                "max_abs_err_fp64_fused": 0.007641968040843494,
+                "max_abs_err_fp64_flinear": 0.007641968040843494,
+                "passed": true
+              },
+              "timing": {
+                "calls_per_replay": 192,
+                "warmup_replays": 166,
+                "warmup_min_ms": 300.0,
+                "batches": 10,
+                "batch_ms_raw": [
+                  1.716223955154419,
+                  1.7178879976272583,
+                  1.7254400253295898,
+                  1.714176058769226,
+                  1.7172479629516602,
+                  1.7131520509719849,
+                  1.7138240337371826,
+                  1.714176058769226,
+                  1.7131520509719849,
+                  1.714176058769226
+                ],
+                "per_call_ms_raw": [
+                  0.008938666433095932,
+                  0.008947333320975304,
+                  0.008986666798591614,
+                  0.00892800030608972,
+                  0.008943999807039896,
+                  0.008922666932145754,
+                  0.008926166842381159,
+                  0.00892800030608972,
+                  0.008922666932145754,
+                  0.00892800030608972
+                ],
+                "per_call_ms_median": 0.00892800030608972,
+                "rounds": 8
+              }
+            }
+          ],
+          "selected_config": {
+            "BLOCK_N": 4,
+            "BLOCK_K": 1024,
+            "num_warps": 4
+          },
+          "fused_call_ms": 0.005178083355228106,
+          "bf16_call_ms": 0.009300249939163525,
+          "ratio": 0.5567681932313562,
+          "error_vs_flinear_restored_bf16": {
+            "max_abs_err": 0.000244140625,
+            "max_rel_err_vs_max": 0.00014076576917432249,
+            "exact_fraction": 0.9998779296875,
+            "max_abs_err_fp64_fused": 0.007641968040843494,
+            "max_abs_err_fp64_flinear": 0.007641968040843494,
+            "passed": true
+          },
+          "inventory_bf16_call_ms": 0.00929216668009758,
+          "bf16_consistency_rel_diff": 0.0008699003520091786
+        }
+      ],
+      "shape_inventory": [
+        {
+          "shape": [
+            6144,
+            1024
+          ],
+          "out_features": 6144,
+          "in_features": 1024,
+          "modules": {
+            "linear_attn.in_proj_qkv": 18
+          },
+          "calls_per_step": 18,
+          "bf16_call_ms": 0.016269979452846025,
+          "bf16_timing": {
+            "calls_per_replay": 198,
+            "warmup_replays": 90,
+            "warmup_min_ms": 300.0,
+            "batches": 10,
+            "batch_ms_raw": [
+              3.230720043182373,
+              3.7138240337371826,
+              3.21014404296875,
+              3.213184118270874,
+              3.2081921100616455,
+              3.221407890319824,
+              3.4549760818481445,
+              3.210911989212036,
+              3.251199960708618,
+              3.221503973007202
+            ],
+            "per_call_ms_raw": [
+              0.01631676789486047,
+              0.01875668703907668,
+              0.016212848701862372,
+              0.016228202617529667,
+              0.016202990454856795,
+              0.01626973681979709,
+              0.017449374150748206,
+              0.016216727218242608,
+              0.016420201821760697,
+              0.01627022208589496
+            ],
+            "per_call_ms_median": 0.016269979452846025,
+            "rounds": 11,
+            "weights_cycled": 18
+          }
+        },
+        {
+          "shape": [
+            2048,
+            1024
+          ],
+          "out_features": 2048,
+          "in_features": 1024,
+          "modules": {
+            "linear_attn.in_proj_z": 18
+          },
+          "calls_per_step": 18,
+          "bf16_call_ms": 0.006099313196509776,
+          "bf16_timing": {
+            "calls_per_replay": 198,
+            "warmup_replays": 234,
+            "warmup_min_ms": 300.0,
+            "batches": 10,
+            "batch_ms_raw": [
+              1.2072960138320923,
+              1.2257280349731445,
+              1.206272006034851,
+              1.2089600563049316,
+              1.2072960138320923,
+              1.2072960138320923,
+              1.2142080068588257,
+              1.2072960138320923,
+              1.2080320119857788,
+              1.2124160528182983
+            ],
+            "per_call_ms_raw": [
+              0.006097454615313597,
+              0.006190545631177498,
+              0.006092282858761874,
+              0.0061058588702269274,
+              0.006097454615313597,
+              0.006097454615313597,
+              0.00613236367100417,
+              0.006097454615313597,
+              0.006101171777705953,
+              0.006123313398072214
+            ],
+            "per_call_ms_median": 0.006099313196509776,
+            "rounds": 11,
+            "weights_cycled": 18
+          }
+        },
+        {
+          "shape": [
+            16,
+            1024
+          ],
+          "out_features": 16,
+          "in_features": 1024,
+          "modules": {
+            "linear_attn.in_proj_b": 18,
+            "linear_attn.in_proj_a": 18
+          },
+          "calls_per_step": 36,
+          "bf16_call_ms": 0.0028965925728833236,
+          "bf16_timing": {
+            "calls_per_replay": 216,
+            "warmup_replays": 449,
+            "warmup_min_ms": 300.0,
+            "batches": 10,
+            "batch_ms_raw": [
+              0.6246399879455566,
+              0.6297600269317627,
+              0.6256319880485535,
+              0.6256639957427979,
+              0.6304960250854492,
+              0.6253119707107544,
+              0.6396160125732422,
+              0.6246399879455566,
+              0.6305919885635376,
+              0.6256639957427979
+            ],
+            "per_call_ms_raw": [
+              0.0028918517960442435,
+              0.002915555680239642,
+              0.0028964443891136733,
+              0.0028965925728833236,
+              0.002918963079099302,
+              0.0028949628273646035,
+              0.00296118524339464,
+              0.0028918517960442435,
+              0.0029194073544608224,
+              0.0028965925728833236
+            ],
+            "per_call_ms_median": 0.0028965925728833236,
+            "rounds": 6,
+            "weights_cycled": 36
+          }
+        },
+        {
+          "shape": [
+            1024,
+            2048
+          ],
+          "out_features": 1024,
+          "in_features": 2048,
+          "modules": {
+            "linear_attn.out_proj": 18,
+            "self_attn.o_proj": 6
+          },
+          "calls_per_step": 24,
+          "bf16_call_ms": 0.006095416533450285,
+          "bf16_timing": {
+            "calls_per_replay": 192,
+            "warmup_replays": 244,
+            "warmup_min_ms": 300.0,
+            "batches": 10,
+            "batch_ms_raw": [
+              1.1683839559555054,
+              1.1745280027389526,
+              1.4202879667282104,
+              1.1702079772949219,
+              1.1683839559555054,
+              1.1683839559555054,
+              1.1704319715499878,
+              1.1690239906311035,
+              1.174239993095398,
+              1.1704319715499878
+            ],
+            "per_call_ms_raw": [
+              0.006085333103934924,
+              0.006117333347598712,
+              0.007397333160042763,
+              0.006094833215077718,
+              0.006085333103934924,
+              0.006085333103934924,
+              0.006095999851822853,
+              0.006088666617870331,
+              0.006115833297371864,
+              0.006095999851822853
+            ],
+            "per_call_ms_median": 0.006095416533450285,
+            "rounds": 8,
+            "weights_cycled": 24
+          }
+        },
+        {
+          "shape": [
+            3584,
+            1024
+          ],
+          "out_features": 3584,
+          "in_features": 1024,
+          "modules": {
+            "mlp.gate_proj": 24,
+            "mlp.up_proj": 24
+          },
+          "calls_per_step": 48,
+          "bf16_call_ms": 0.009837333112955093,
+          "bf16_timing": {
+            "calls_per_replay": 192,
+            "warmup_replays": 153,
+            "warmup_min_ms": 300.0,
+            "batches": 10,
+            "batch_ms_raw": [
+              2.1678080558776855,
+              1.8903039693832397,
+              1.884160041809082,
+              1.886944055557251,
+              1.8872319459915161,
+              1.8851840496063232,
+              1.8882559537887573,
+              1.8993279933929443,
+              2.386784076690674,
+              1.8892799615859985
+            ],
+            "per_call_ms_raw": [
+              0.01129066695769628,
+              0.00984533317387104,
+              0.009813333551088968,
+              0.009827833622694016,
+              0.009829333052039146,
+              0.009818666925032934,
+              0.00983466642598311,
+              0.009892333298921585,
+              0.01243116706609726,
+              0.009839999799927076
+            ],
+            "per_call_ms_median": 0.009837333112955093,
+            "rounds": 4,
+            "weights_cycled": 48
+          }
+        },
+        {
+          "shape": [
+            1024,
+            3584
+          ],
+          "out_features": 1024,
+          "in_features": 3584,
+          "modules": {
+            "mlp.down_proj": 24
+          },
+          "calls_per_step": 24,
+          "bf16_call_ms": 0.00929216668009758,
+          "bf16_timing": {
+            "calls_per_replay": 192,
+            "warmup_replays": 161,
+            "warmup_min_ms": 300.0,
+            "batches": 10,
+            "batch_ms_raw": [
+              1.785823941230774,
+              2.0490241050720215,
+              1.780735969543457,
+              1.780735969543457,
+              1.7868800163269043,
+              1.7845439910888672,
+              1.7836480140686035,
+              1.780735969543457,
+              1.77839994430542,
+              2.0531198978424072
+            ],
+            "per_call_ms_raw": [
+              0.009301166360576948,
+              0.010672000547250112,
+              0.00927466650803884,
+              0.00927466650803884,
+              0.009306666751702627,
+              0.00929449995358785,
+              0.00928983340660731,
+              0.00927466650803884,
+              0.009262499709924063,
+              0.010693332801262537
+            ],
+            "per_call_ms_median": 0.00929216668009758,
+            "rounds": 8,
+            "weights_cycled": 24
+          }
+        },
+        {
+          "shape": [
+            4096,
+            1024
+          ],
+          "out_features": 4096,
+          "in_features": 1024,
+          "modules": {
+            "self_attn.q_proj": 6
+          },
+          "calls_per_step": 6,
+          "bf16_call_ms": 0.008639999975760777,
+          "bf16_timing": {
+            "calls_per_replay": 192,
+            "warmup_replays": 176,
+            "warmup_min_ms": 300.0,
+            "batches": 10,
+            "batch_ms_raw": [
+              1.6576639413833618,
+              1.6629760265350342,
+              1.6599040031433105,
+              1.6628799438476562,
+              1.674239993095398,
+              1.6578559875488281,
+              2.0602879524230957,
+              1.6547839641571045,
+              1.6394239664077759,
+              1.6350079774856567
+            ],
+            "per_call_ms_raw": [
+              0.008633666361371676,
+              0.008661333471536636,
+              0.008645333349704742,
+              0.008660833040873209,
+              0.00871999996403853,
+              0.008634666601816813,
+              0.01073066641887029,
+              0.008618666479984919,
+              0.008538666491707167,
+              0.008515666549404463
+            ],
+            "per_call_ms_median": 0.008639999975760777,
+            "rounds": 32,
+            "weights_cycled": 6
+          }
+        },
+        {
+          "shape": [
+            512,
+            1024
+          ],
+          "out_features": 512,
+          "in_features": 1024,
+          "modules": {
+            "self_attn.k_proj": 6,
+            "self_attn.v_proj": 6
+          },
+          "calls_per_step": 12,
+          "bf16_call_ms": 0.0026666667933265367,
+          "bf16_timing": {
+            "calls_per_replay": 192,
+            "warmup_replays": 537,
+            "warmup_min_ms": 300.0,
+            "batches": 10,
+            "batch_ms_raw": [
+              0.5120000243186951,
+              0.5120000243186951,
+              0.5130239725112915,
+              0.5120000243186951,
+              0.5117759704589844,
+              0.5127040147781372,
+              0.5109760165214539,
+              0.5109760165214539,
+              0.5127360224723816,
+              0.5109760165214539
+            ],
+            "per_call_ms_raw": [
+              0.0026666667933265367,
+              0.0026666667933265367,
+              0.0026719998568296432,
+              0.0026666667933265367,
+              0.0026654998461405435,
+              0.002670333410302798,
+              0.002661333419382572,
+              0.002661333419382572,
+              0.002670500117043654,
+              0.002661333419382572
+            ],
+            "per_call_ms_median": 0.0026666667933265367,
+            "rounds": 16,
+            "weights_cycled": 12
+          }
+        }
+      ],
+      "baseline_step_ms": 4.682670714363219,
+      "baseline_step_measurement": {
+        "prompt_id": "field-notes",
+        "input_tokens": 187,
+        "replays_per_batch": 63,
+        "warmup_batches": 2,
+        "timed_batches": 10,
+        "step_ms_raw": [
+          4.682654486762153,
+          4.677664620535714,
+          4.6802489265563,
+          4.693702818855407,
+          4.669420999193949,
+          4.68879869249132,
+          4.6940811399429565,
+          4.693007211836558,
+          4.682686941964286,
+          4.679208422464038
+        ],
+        "step_ms_median": 4.682670714363219,
+        "excluded_from_timing": [
+          "graph capture",
+          "prefill + stage_prefill",
+          "final history copy"
+        ],
+        "reported_official_tok_s": 161.8,
+        "reported_official_note": "既報の公式評価値（seed BF16 エンジン、ホールドアウト全件）。本計測とは別条件。"
+      },
+      "projected_step_ms": 4.003423217891635,
+      "projected_tok_s": 249.78623182553267,
+      "projection": {
+        "formula": "T_est = T_BF16 + sum_s n_s * b_s * (r_s - 1); tok/s = 1000 / T_est",
+        "baseline_step_ms": 4.682670714363219,
+        "baseline_tok_s": 213.55334615621945,
+        "per_shape": [
+          {
+            "shape": [
+              6144,
+              1024
+            ],
+            "modules": {
+              "linear_attn.in_proj_qkv": 18
+            },
+            "assigned_representative": "linear_attn.in_proj_qkv",
+            "manhattan_log2_distance": 0.0,
+            "extrapolated": false,
+            "n_s": 18,
+            "b_s_ms": 0.016269979452846025,
+            "r_s": 0.5197617857441532,
+            "n_s_b_s_ms": 0.29285963015122846,
+            "delta_ms": -0.1406423858114537,
+            "substitution": "18 * 0.016270 * (0.5198 - 1) = -0.140642"
+          },
+          {
+            "shape": [
+              2048,
+              1024
+            ],
+            "modules": {
+              "linear_attn.in_proj_z": 18
+            },
+            "assigned_representative": "linear_attn.in_proj_qkv",
+            "manhattan_log2_distance": 1.584962500721156,
+            "extrapolated": true,
+            "n_s": 18,
+            "b_s_ms": 0.006099313196509776,
+            "r_s": 0.5197617857441532,
+            "n_s_b_s_ms": 0.10978763753717596,
+            "delta_ms": -0.05272421899822156,
+            "substitution": "18 * 0.006099 * (0.5198 - 1) = -0.052724"
+          },
+          {
+            "shape": [
+              16,
+              1024
+            ],
+            "modules": {
+              "linear_attn.in_proj_b": 18,
+              "linear_attn.in_proj_a": 18
+            },
+            "assigned_representative": "linear_attn.in_proj_a",
+            "manhattan_log2_distance": 0.0,
+            "extrapolated": false,
+            "n_s": 36,
+            "b_s_ms": 0.0028965925728833236,
+            "r_s": 0.459605519419616,
+            "n_s_b_s_ms": 0.10427733262379965,
+            "delta_ms": -0.05635089499954614,
+            "substitution": "36 * 0.002897 * (0.4596 - 1) = -0.056351"
+          },
+          {
+            "shape": [
+              1024,
+              2048
+            ],
+            "modules": {
+              "linear_attn.out_proj": 18,
+              "self_attn.o_proj": 6
+            },
+            "assigned_representative": "mlp.down_proj",
+            "manhattan_log2_distance": 0.8073549220576037,
+            "extrapolated": true,
+            "n_s": 24,
+            "b_s_ms": 0.006095416533450285,
+            "r_s": 0.5567681932313562,
+            "n_s_b_s_ms": 0.14628999680280685,
+            "delta_ms": -0.0648403795950872,
+            "substitution": "24 * 0.006095 * (0.5568 - 1) = -0.064840"
+          },
+          {
+            "shape": [
+              3584,
+              1024
+            ],
+            "modules": {
+              "mlp.gate_proj": 24,
+              "mlp.up_proj": 24
+            },
+            "assigned_representative": "linear_attn.in_proj_qkv",
+            "manhattan_log2_distance": 0.7776075786635523,
+            "extrapolated": true,
+            "n_s": 48,
+            "b_s_ms": 0.009837333112955093,
+            "r_s": 0.5197617857441532,
+            "n_s_b_s_ms": 0.4721919894218445,
+            "delta_ms": -0.22676463778586228,
+            "substitution": "48 * 0.009837 * (0.5198 - 1) = -0.226765"
+          },
+          {
+            "shape": [
+              1024,
+              3584
+            ],
+            "modules": {
+              "mlp.down_proj": 24
+            },
+            "assigned_representative": "mlp.down_proj",
+            "manhattan_log2_distance": 0.0,
+            "extrapolated": false,
+            "n_s": 24,
+            "b_s_ms": 0.00929216668009758,
+            "r_s": 0.5567681932313562,
+            "n_s_b_s_ms": 0.22301200032234192,
+            "delta_ms": -0.09884601183396098,
+            "substitution": "24 * 0.009292 * (0.5568 - 1) = -0.098846"
+          },
+          {
+            "shape": [
+              4096,
+              1024
+            ],
+            "modules": {
+              "self_attn.q_proj": 6
+            },
+            "assigned_representative": "linear_attn.in_proj_qkv",
+            "manhattan_log2_distance": 0.5849625007211561,
+            "extrapolated": true,
+            "n_s": 6,
+            "b_s_ms": 0.008639999975760777,
+            "r_s": 0.5197617857441532,
+            "n_s_b_s_ms": 0.05183999985456466,
+            "delta_ms": -0.02489554895717949,
+            "substitution": "6 * 0.008640 * (0.5198 - 1) = -0.024896"
+          },
+          {
+            "shape": [
+              512,
+              1024
+            ],
+            "modules": {
+              "self_attn.k_proj": 6,
+              "self_attn.v_proj": 6
+            },
+            "assigned_representative": "mlp.down_proj",
+            "manhattan_log2_distance": 2.8073549220576037,
+            "extrapolated": true,
+            "n_s": 12,
+            "b_s_ms": 0.0026666667933265367,
+            "r_s": 0.5567681932313562,
+            "n_s_b_s_ms": 0.03200000151991844,
+            "delta_ms": -0.0141834184902728,
+            "substitution": "12 * 0.002667 * (0.5568 - 1) = -0.014183"
+          }
+        ],
+        "sum_n_s_b_s_ms": 1.4322585882336805,
+        "sum_delta_ms": -0.6792474964715842,
+        "t_est_ms": 4.003423217891635,
+        "projected_step_ms": 4.003423217891635,
+        "projected_tok_s": 249.78623182553267,
+        "change_rate_step": -0.1450555757397416,
+        "change_rate_tok_s": 0.16966667262056379,
+        "valid": true,
+        "invalid_reasons": [],
+        "caveats": [
+          "未試作形状の r_s は log2 形状距離が最小の代表形状から外挿した値である",
+          "マイクロベンチは線形層単体を連続実行しており、実 decode では他カーネルとの間で L2 の内容が入れ替わる。小さい形状（in_proj_a/b 等）は巡回しても全重みが L2 に収まり、キャッシュの影響を受ける",
+          "融合カーネルは実エンジン（_StaticDecoder の CUDA Graph）に未統合であり、起動数・融合境界・グラフ内のスケジューリングの影響は推計に含まれない"
+        ]
+      },
+      "conditions": {
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "gpu_memory_gib": 23.98779296875,
+        "l2_cache_mib": 72.0,
+        "torch": "2.7.1+cu118",
+        "cuda": "11.8",
+        "triton": "3.3.1",
+        "transformers": "5.9.0",
+        "python": "3.12.3",
+        "model": "Qwen/Qwen3.5-0.8B",
+        "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+        "timing": "CUDA Graph に捕捉した呼び出し列の replay を CUDA イベントで計時し、呼び出し数で割る",
+        "warmup_replays_min": 3,
+        "warmup_min_ms": 300.0,
+        "timed_batches": 10,
+        "min_calls_per_graph": 192,
+        "inputs": "各層ごとに固定シードの N(0,1) 乱数を BF16 に丸めた [1, in_features] 活性化",
+        "weight_cycling": "形状（または代表モジュール）に属する全層の実重みを層順に巡回。小さい形状は合計が L2 に収まるため、キャッシュの影響を受けうる",
+        "tf32": false
+      },
+      "raw_bench_file": "/home/smorce/agent-manager-local/swarm-worktrees/01d337d3c154/quant_runs/bench_int8/bench_int8.json",
+      "speed_notes": {
+        "discarded_attempt": "最初のベンチ（固定 3 回ウォームアップのみ）では、同一形状の BF16 F.linear が棚卸し計測と代表形状計測で最大 2.4 倍食い違った（GPU クロックの立ち上がりと判断）。300 ms 以上の時間ベースのウォームアップを追加して再計測し、食い違いは 1% 未満に収まった。採用値は再計測のみ。",
+        "baseline_vs_official": "定常 decode の基準 T_BF16 は先頭ホールドアウトプロンプト prefill 後の graph replay のみの時間（4.6827 ms/token = 213.6 tok/s）。既報の公式評価値 161.8 tok/s は prefill・LM head 確定・コピー等を含む全体スループットで、条件が異なる。",
+        "projection_status": "推計は成立（T_est>0、独立計時の BF16 線形層合計 1.4323 ms < 実測ステップ 4.6827 ms）。ただし品質ゲートが両方式とも不合格のため、推奨の根拠には使わない。"
+      }
+    }
+  },
+  "recommendation": "stop",
+  "reasons": [
+    "INT8 品質：token_match_rate=0.80078（緩和 0.90／厳格 0.98 未満）、ppl_ratio=12.7524（緩和 1.03／厳格 1.01 超過）。緩和ゲート・厳格ゲートとも不合格。評価器は correct=false、error=\"Candidate token match rate is below 0.98.\"。",
+    "FP8 E4M3FN 品質（INT8 が緩和ゲート不合格のため実施）：token_match_rate=0.40625、ppl_ratio=4177.4617。緩和・厳格ゲートとも不合格。評価器は correct=false、error=\"Candidate token match rate is below 0.98.\"。",
+    "両方式とも緩和ゲートに不合格のため spike_passed=false。",
+    "INT8 速度（参考）：融合 dequant＋GEMV の BF16 F.linear 比 r は in_proj_a 0.460、in_proj_qkv 0.520、down_proj 0.557。T_BF16=4.6827 ms/token に対し T_est=4.0034 ms/token（249.8 tok/s、ステップ時間 -14.5%）。線形層単体のマイクロベンチからの推計で、未試作形状への外挿・L2 キャッシュ・実エンジン未統合の影響を含まない。",
+    "速度向上の見込みはあるが、品質ゲートに合格した方式がないため推奨は stop。"
+  ]
+}
