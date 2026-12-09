@@ -1337,7 +1337,7 @@ def _state_max_abs_diff(left, right):
     return worst
 
 
-def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
+def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id, return_logits=False):
     """MTP 深さ1の投機デコード（固定側の幅2検証）。
 
     1サイクル: 保留ペア数（1 または 2）に対応する MTP ドラフトグラフが d を固定入力 [p, d] の2列目へ書き、
@@ -1347,6 +1347,9 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
     - 拒否: 開始状態へ復元し、p だけを既存幅1 graph で消費してその argmax を訂正トークンにする。
       逐次結果が試行と食い違い、しかも d と一致した場合は d も幅1 graph で再生する（逐次救済）。
     訂正または追加トークンは次サイクルの pending になる。
+    return_logits=True でもトークン選択と状態更新は同じで、確定トークンを予測したターゲットの
+    最終 norm 後 hidden（prefill 最終位置、全受理の試行行0・行1、確定した幅1リプレイの各行）を
+    生成順に呼び出し専用リストへ複製し、確定後に全語彙の lm_head で1行ずつ射影する。
     """
     from transformers import DynamicCache
 
@@ -1387,6 +1390,9 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
     del mtp_cache
     # MTP へ未投入の確定ペア（ターゲットの最終 norm 後 hidden, 実際の入力トークン）。
     pairs = [(hidden[:, -1:].clone(), pending)]
+    # return_logits 専用: outputs と同じ順序・同じ長さで、各確定トークンを予測した hidden の複製を保持する。
+    # ID のみの経路では None のまま（追加の採取・射影・同期をしない）。
+    rows = [pairs[0][0]] if return_logits else None
     del out, hidden
     speculate = True
     injected = 0
@@ -1402,7 +1408,11 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
         stats["new_tokens"] += 1
         if eos_token_id is not None and pending == eos_token_id:
             done = True
-        return state.hidden_buf.clone()[:, None]
+        # 次の graph 再生で上書きされる前に複製する（pairs と logits 採取で同じ複製を共有する）。
+        h = state.hidden_buf.clone()[:, None]
+        if rows is not None:
+            rows.append(h)
+        return h
 
     def event():
         e = torch.cuda.Event(enable_timing=True)
@@ -1510,6 +1520,9 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
             if eos_token_id is not None and a1 == eos_token_id:
                 done = True
             pairs = [(state.hidden_row.clone()[:, None], d), (state.hidden_buf.clone()[:, None], a1)]
+            if rows is not None:
+                # d は試行の行0、a1 は行1 が予測した。幅2グラフの再生前に複製済み。
+                rows += [pairs[0][0], pairs[1][0]]
             if marks is not None:
                 profile.append(("full_accept", marks))
             continue
@@ -1567,13 +1580,23 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
     if generated < steps:
         # EOS 以降は既存 API と同じく EOS で埋める。
         result[0, generated:].fill_(eos_token_id)
-    return result
+    if rows is None:
+        return result
+    if len(rows) != generated:
+        raise RuntimeError("Collected hidden rows do not match the committed tokens.")
+    logits = torch.empty((1, steps, model.config.vocab_size), dtype=model.dtype, device=device)
+    for index, row in enumerate(rows):
+        # 既存 eager 経路と同じ [1,1024] × 全語彙重みの射影。logits から ID は選び直さない。
+        logits[:, index, :] = F.linear(row[:, 0], weight).to(model.dtype)
+    if generated < steps:
+        # EOS 埋めの位置に対応する予測行はない。
+        logits[:, generated:, :].zero_()
+    return result, logits
 
 
-def _spec_enabled(model, input_ids, return_logits):
+def _spec_enabled(model, input_ids):
     return (
         os.environ.get("QWEN_SPEC_ENABLE", "0") == "1"
-        and not return_logits
         and input_ids.ndim == 2
         and input_ids.shape[0] == 1
         and input_ids.shape[1] > 0
@@ -1590,10 +1613,13 @@ def decode_greedy(model, input_ids, max_new_tokens, eos_token_id=None, return_lo
         return _decode(model, None, input_ids, max_new_tokens, eos_token_id, return_logits)
     if input_ids.ndim == 2 and input_ids.shape[1] + max_new_tokens > _MAX_CONTEXT:
         return _decode(model, None, input_ids, max_new_tokens, eos_token_id, return_logits)
-    if _spec_enabled(model, input_ids, return_logits):
+    if _spec_enabled(model, input_ids):
         with torch.cuda.device(model.lm_head.weight.device):
             head = _head_for(model.lm_head.weight)
-            result = _decode_spec(model, _mtp_for(model), head, input_ids, max_new_tokens, eos_token_id)
+            # 両モードで同じ投機経路を使い、return_logits のときだけ確定行の logits を併せて返す。
+            result = _decode_spec(
+                model, _mtp_for(model), head, input_ids, max_new_tokens, eos_token_id, return_logits
+            )
             if result is not None:
                 return result
             return _decode(model, None, input_ids, max_new_tokens, eos_token_id, return_logits)
