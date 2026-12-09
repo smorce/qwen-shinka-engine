@@ -25,6 +25,7 @@ logger = logging.getLogger(__name__)
 
 # Failed status lookups in a row before an unbounded ``monitor`` gives up.
 MONITOR_STATUS_ERROR_LIMIT = 3
+PRECHECK_LOG_PREFIX = "precheck_log"
 
 
 # Configuration for Docker image caching
@@ -125,6 +126,12 @@ def _seed_submission_env(seed_results_dir: Optional[str]) -> Optional[Dict[str, 
     return env
 
 
+def _precheck_output_redirect(log_dir: str) -> str:
+    stdout = shlex.quote(os.path.join(log_dir, f"{PRECHECK_LOG_PREFIX}.out"))
+    stderr = shlex.quote(os.path.join(log_dir, f"{PRECHECK_LOG_PREFIX}.err"))
+    return f"exec >{stdout} 2>{stderr}"
+
+
 def submit_docker(
     log_dir: str,
     cmd: list[str],
@@ -143,6 +150,7 @@ def submit_docker(
     command_timeout: Optional[float] = None,
     job_name: Optional[str] = None,
     seed_results_dir: Optional[str] = None,
+    strict_setup: bool = False,
     **sbatch_kwargs,
 ):
     if local:
@@ -199,11 +207,15 @@ fi
     additional_sbatch_params = ""
     for k, v in sbatch_kwargs.items():
         additional_sbatch_params += f"#SBATCH --{k}={v}"
+    if strict_setup:
+        additional_sbatch_params += "\n#SBATCH --no-requeue"
 
     batch_name = job_name or f"docker-{uuid.uuid4().hex[:6]}"
     seed_setup, command, seed_finish = render_seed_evaluator(
         cmd, seed_results_dir, batch_name
     )
+    if strict_setup:
+        load_command = f"set -e\n{load_command}\n{_precheck_output_redirect(log_dir)}"
     sbatch_script = SBATCH_DOCKER_TEMPLATE.format(
         job_name=batch_name,
         log_dir=log_dir,
@@ -258,6 +270,7 @@ def submit_conda(
     command_timeout: Optional[float] = None,
     job_name: Optional[str] = None,
     seed_results_dir: Optional[str] = None,
+    strict_setup: bool = False,
     **sbatch_kwargs,
 ):
     if local:
@@ -294,11 +307,16 @@ def submit_conda(
     additional_sbatch_params = ""
     for k, v in sbatch_kwargs.items():
         additional_sbatch_params += f"#SBATCH --{k}={v}"
+    if strict_setup:
+        additional_sbatch_params += "\n#SBATCH --no-requeue"
 
     batch_name = job_name or f"conda-{uuid.uuid4().hex[:6]}"
     seed_setup, command, seed_finish = render_seed_evaluator(
         cmd, seed_results_dir, batch_name
     )
+    if strict_setup:
+        seed_setup = "set -e\n" + seed_setup
+        command = f"{_precheck_output_redirect(log_dir)}\n{command}"
     sbatch_script = SBATCH_CONDA_TEMPLATE.format(
         job_name=batch_name,
         log_dir=log_dir,

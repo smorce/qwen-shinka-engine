@@ -333,6 +333,10 @@ def _validate_evo_config_model_env_access(evo_config: EvolutionConfig) -> None:
     )
 
 
+class PrecheckRejected(RuntimeError):
+    """The task's precheck prevented full evaluation."""
+
+
 class ShinkaEvolveRunner:
     """Fully async evolution runner with concurrent proposal generation."""
 
@@ -340,6 +344,7 @@ class ShinkaEvolveRunner:
     # that stopped the run once there were too many.
     _consecutive_endpoint_failures = 0
     _endpoint_stop: Optional[Dict[str, Any]] = None
+    _precheck_path: Optional[Path] = None
 
     def __init__(
         self,
@@ -354,6 +359,7 @@ class ShinkaEvolveRunner:
         debug: bool = False,
         init_program_str: Optional[str] = None,
         evaluate_str: Optional[str] = None,
+        evaluation_source_path: Optional[Path] = None,
     ):
         """Initialize async evolution runner.
 
@@ -372,6 +378,8 @@ class ShinkaEvolveRunner:
                 (will be saved to results dir and path updated in evo_config)
             evaluate_str: Optional string content for evaluate script
                 (will be saved to results dir and path updated in job_config)
+            evaluation_source_path: Original evaluation script, if supplied separately
+                from the job configuration
         """
         pricing_snapshot = (
             load_run_pricing_snapshot(Path(evo_config.results_dir))
@@ -444,6 +452,15 @@ class ShinkaEvolveRunner:
             self.evo_config.init_program_path = str(init_program_path)
             if self.verbose:
                 logger.info(f"Saved init_program_str to {init_program_path}")
+
+        source_path = evaluation_source_path or self.job_config.eval_program_path
+        self.evaluation_source_path = (
+            Path(source_path).absolute() if source_path else None
+        )
+        if self.evaluation_source_path is not None:
+            precheck_path = self.evaluation_source_path.parent.resolve() / "precheck.py"
+            if precheck_path.is_file():
+                self._precheck_path = precheck_path
 
         # Handle evaluate_str: write to file and update config path
         if evaluate_str is not None:
@@ -2222,7 +2239,9 @@ class ShinkaEvolveRunner:
 
         evaluation_started_at = time.time()
         seed_attempt = SeedResultAttempt(results_dir)
+        precheck_failure = None
         try:
+            await self._run_candidate_precheck(0, exec_fname)
             if self.verbose:
                 logger.info(f"Starting initial program evaluation: {exec_fname}")
 
@@ -2233,6 +2252,10 @@ class ShinkaEvolveRunner:
                 logger.info(f"Initial program evaluation completed in {rtime:.2f}s")
 
             evaluation = validate_evaluation_results(results, subject="seed")
+        except PrecheckRejected as exc:
+            precheck_failure = str(exc)
+            evaluation = failed_evaluation(precheck_failure)
+            results = {}
         except Exception as exc:
             evaluation = failed_evaluation(
                 f"Initial program evaluation failed ({type(exc).__name__}): {exc}"
@@ -2280,6 +2303,9 @@ class ShinkaEvolveRunner:
         )
         if evaluation.failed:
             base_metadata["evaluation_failed"] = True
+        if precheck_failure is not None:
+            base_metadata["failure_stage"] = "precheck"
+            base_metadata["failure_reason"] = precheck_failure
 
         base_metadata = with_pipeline_timing(
             base_metadata,
@@ -3619,6 +3645,7 @@ class ShinkaEvolveRunner:
                         exec_fname=exec_fname,
                         results_dir=results_dir,
                         sampling_worker_id=sampling_worker_id,
+                        **({"generation": generation} if self._precheck_path else {}),
                     )
 
                     # Create running job
@@ -3683,9 +3710,15 @@ class ShinkaEvolveRunner:
                     return running_job
 
                 except Exception as e:
-                    logger.error(f"Error submitting job: {e}")
+                    precheck_rejected = isinstance(e, PrecheckRejected)
+                    if precheck_rejected:
+                        self._update_avg_proposal_cost(proposal_total_cost)
+                        record_failure = self._persist_failed_generation
+                    else:
+                        logger.error(f"Error submitting job: {e}")
+                        record_failure = self._record_terminal_failed_proposal
                     costs_transferred = True
-                    await self._record_terminal_failed_proposal(
+                    failure_recording = record_failure(
                         generation=generation,
                         exec_fname=exec_fname,
                         proposal_started_at=proposal_started_at,
@@ -3700,9 +3733,15 @@ class ShinkaEvolveRunner:
                         embed_cost=embed_cost,
                         novelty_cost=novelty_total_cost,
                         api_costs=api_costs,
-                        failure_stage="evaluation_submit",
+                        failure_stage=(
+                            "precheck" if precheck_rejected else "evaluation_submit"
+                        ),
                         failure_reason=str(e),
                     )
+                    if precheck_rejected:
+                        await finish_cost_recording(failure_recording)
+                    else:
+                        await failure_recording
                     return None
 
             endpoint_error = meta_patch_data.get("endpoint_error")
@@ -3928,6 +3967,8 @@ class ShinkaEvolveRunner:
             return "novelty_rejected"
         if failure_stage == "evaluation_submit":
             return "evaluation_submit_failed"
+        if failure_stage == "precheck":
+            return "precheck_rejected"
 
         reason = (failure_reason or "").lower()
         error_attempt = str((meta_patch_data or {}).get("error_attempt") or "").lower()
@@ -6421,17 +6462,48 @@ class ShinkaEvolveRunner:
         await self.evaluation_slot_pool.release(job.evaluation_worker_id)
         job.evaluation_slot_released = True
 
+    async def _run_candidate_precheck(self, generation: int, exec_fname: str) -> None:
+        if self._precheck_path is None:
+            return
+        candidate = Path(exec_fname).resolve()
+        started = time.monotonic()
+        verdict = "cancelled"
+        try:
+            try:
+                reason = await self.scheduler.run_precheck(self._precheck_path, candidate)
+            except Exception as exc:
+                reason = f"{type(exc).__name__}: {exc}"
+            if reason is not None:
+                verdict = "rejected"
+                raise PrecheckRejected(f"precheck: {reason[-300:]}")
+            verdict = "passed"
+        finally:
+            self.console.print(
+                f"Precheck gen {generation}: {candidate} {verdict} "
+                f"({time.monotonic() - started:.3f}s)",
+                markup=False,
+                soft_wrap=True,
+            )
+
     async def _submit_evaluation_job_with_slot(
         self,
         exec_fname: str,
         results_dir: str,
         sampling_worker_id: Optional[int],
+        *,
+        generation: Optional[int] = None,
     ) -> tuple[Union[str, Any], int, float, float, int]:
         """Reserve an evaluation slot before submitting the evaluation job."""
         if sampling_worker_id is not None:
             await self.sampling_slot_pool.release(sampling_worker_id)
 
         evaluation_worker_id = await self.evaluation_slot_pool.acquire()
+        try:
+            if generation is not None:
+                await self._run_candidate_precheck(generation, exec_fname)
+        except (Exception, asyncio.CancelledError):
+            await self.evaluation_slot_pool.release(evaluation_worker_id)
+            raise
         submission = asyncio.ensure_future(
             self.scheduler.submit_async_nonblocking(exec_fname, results_dir)
         )
