@@ -1,0 +1,161 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "checkpoint": "2fc06364715b967f1860aea9cf38778875588b17",
+  "vocab_size": 248320,
+  "mtp_invocation": "Manual strict load of 15 mtp.* tensors via safetensors index, using Transformers Qwen3_5DecoderLayer (full attention, SDPA), Qwen3_5RMSNorm, and the target's tied embedding and LM head.",
+  "rerun_command": "env HF_HOME=/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/hf-home /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python -B -u task/qwen_spec/spike_mtp.py",
+  "environment": {
+    "python": "3.12.3",
+    "pytorch": "2.7.1+cu118",
+    "transformers": "5.9.0",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "cuda": "11.8",
+    "dtype": "bfloat16",
+    "mode": "eval + inference_mode",
+    "batch_size": 1,
+    "tf32": false,
+    "target_attention": "sdpa"
+  },
+  "generated_tokens_per_prompt": 64,
+  "prompts": [
+    {
+      "id": "field-notes",
+      "input_tokens": 187,
+      "reference_tokens": 64,
+      "depth1": {
+        "positions": 63,
+        "matches": 52
+      },
+      "depth2": {
+        "positions": 62,
+        "first_token_matches": 51,
+        "second_token_matches": 43,
+        "prefix_matches": 42
+      }
+    },
+    {
+      "id": "warehouse-sql",
+      "input_tokens": 187,
+      "reference_tokens": 64,
+      "depth1": {
+        "positions": 63,
+        "matches": 56
+      },
+      "depth2": {
+        "positions": 62,
+        "first_token_matches": 55,
+        "second_token_matches": 51,
+        "prefix_matches": 50
+      }
+    },
+    {
+      "id": "route-reasoning",
+      "input_tokens": 197,
+      "reference_tokens": 64,
+      "depth1": {
+        "positions": 63,
+        "matches": 59
+      },
+      "depth2": {
+        "positions": 62,
+        "first_token_matches": 58,
+        "second_token_matches": 52,
+        "prefix_matches": 51
+      }
+    },
+    {
+      "id": "translation",
+      "input_tokens": 198,
+      "reference_tokens": 64,
+      "depth1": {
+        "positions": 63,
+        "matches": 48
+      },
+      "depth2": {
+        "positions": 62,
+        "first_token_matches": 47,
+        "second_token_matches": 26,
+        "prefix_matches": 23
+      }
+    }
+  ],
+  "depth1": {
+    "positions": 252,
+    "matches": 215,
+    "agreement": 0.8531746031746031
+  },
+  "depth2": {
+    "positions": 248,
+    "first_token_matches": 211,
+    "second_token_matches": 172,
+    "prefix_matches": 166,
+    "first_token_agreement": 0.8508064516129032,
+    "prefix_agreement": 0.6693548387096774
+  },
+  "checks": {
+    "nonfinite_logits_rows": 0,
+    "flat_logits_rows": 0,
+    "distinct_top1": 155,
+    "tied_target_embedding_and_head": true,
+    "mtp_weight_dtype": "bfloat16",
+    "mtp_weight_shapes": {
+      "mtp.fc.weight": [
+        1024,
+        2048
+      ],
+      "mtp.layers.0.input_layernorm.weight": [
+        1024
+      ],
+      "mtp.layers.0.mlp.down_proj.weight": [
+        1024,
+        3584
+      ],
+      "mtp.layers.0.mlp.gate_proj.weight": [
+        3584,
+        1024
+      ],
+      "mtp.layers.0.mlp.up_proj.weight": [
+        3584,
+        1024
+      ],
+      "mtp.layers.0.post_attention_layernorm.weight": [
+        1024
+      ],
+      "mtp.layers.0.self_attn.k_norm.weight": [
+        256
+      ],
+      "mtp.layers.0.self_attn.k_proj.weight": [
+        512,
+        1024
+      ],
+      "mtp.layers.0.self_attn.o_proj.weight": [
+        1024,
+        2048
+      ],
+      "mtp.layers.0.self_attn.q_norm.weight": [
+        256
+      ],
+      "mtp.layers.0.self_attn.q_proj.weight": [
+        4096,
+        1024
+      ],
+      "mtp.layers.0.self_attn.v_proj.weight": [
+        512,
+        1024
+      ],
+      "mtp.norm.weight": [
+        1024
+      ],
+      "mtp.pre_fc_norm_embedding.weight": [
+        1024
+      ],
+      "mtp.pre_fc_norm_hidden.weight": [
+        1024
+      ]
+    },
+    "evaluation_reference_matches": 256,
+    "uniform_chance_agreement": 4.027061855670103e-06,
+    "agreement_over_uniform_chance": 211860.31746031746
+  }
+}
