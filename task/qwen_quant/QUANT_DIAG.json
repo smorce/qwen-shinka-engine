@@ -1,0 +1,3700 @@
+{
+  "schema": "qwen_quant QUANT_DIAG v1",
+  "provenance": {
+    "this_run": "audit・class_results・supplementary は本タスク（2026-12-09、ブランチ swarm/6589b81d/T1）で新たに実測した値。",
+    "past_values": "past_spike の値は起点コミット f7a3d29cbb63 の task/qwen_quant/QUANT_SPIKE.json からの転記（再測定ではない）。",
+    "base_commit": "f7a3d29cbb63",
+    "model_id": "Qwen/Qwen3.5-0.8B",
+    "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "dtype": "torch.bfloat16",
+    "device": "NVIDIA GeForce RTX 4090",
+    "torch": "2.7.1+cu118",
+    "transformers": "5.9.0",
+    "triton": "3.3.1",
+    "python": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python（メイン側 venv を再利用。sys.prefix は作業コピーの task/qwen_quant/.venv、hf-home は既存キャッシュへのシンボリックリンク。いずれもコミット対象外）",
+    "hf_offline": "HF_HUB_OFFLINE=1（既存キャッシュのみを利用）",
+    "linear_attention_kernel": "transformers が fla/causal-conv1d 未導入のため torch 実装にフォールバック（スパイクと同じ環境）",
+    "evaluate_sha256": "61ca3f5199f240e8840a2f25fe8738a0150245933e2b11ddd8114fc7a9214412",
+    "base_candidate_sha256": "e4f43e06f264548d781e9664b9b76e456c497d96564f34b816611f41229ec1a6",
+    "base_candidate_sha256_matches_spike": true,
+    "candidate_sha256_this_run": "0bce4c2e4bb9e851bcaecbd41f5c792f7fc122b8c88b29909658c8c0aa700faf",
+    "candidate_change": "EVOLVE-BLOCK 内に QWEN_QUANT_CLASS（attention/ffn/deltanet/all/none、未指定は all、未知の値は ValueError）と適用テンソル名の記録を追加。_quant_dequant は無変更。"
+  },
+  "past_spike": {
+    "source": "QUANT_SPIKE.json（起点コミット）からの転記",
+    "INT8_all": {
+      "token_match_rate": 0.80078125,
+      "ppl_ratio": 12.752414255377776,
+      "cand_ppl": 17.93369611381755
+    },
+    "FP8_all": {
+      "token_match_rate": 0.40625,
+      "ppl_ratio": 4177.461741809053,
+      "cand_ppl": 5874.756568005104
+    },
+    "reproduced_this_run": "INT8 all の今回実測は token_match_rate=0.80078125、cand_ppl=17.93369611381755 でスパイクとビット単位で一致。"
+  },
+  "audit": {
+    "procedure": "task/qwen_quant/diagnose_quant.py。起点コミットの candidate_quant.py を git show で取り出し（sha256 e4f43e06…）、評価器と同じく無加工で exec した上で、その load_model_and_tokenizer で BF16 モデルを読み、全パラメータを CPU に退避してから同モジュールの _quantize_once（内部で _quant_dequant）を実行。置換後の全パラメータを退避分と torch.equal で比較して実際に変わったテンソルを特定し、変わったものについて FP64 で ||W−W復元||F/||W||F を集計した。独立した再実装による推計は使っていない。",
+    "command": "HF_HUB_OFFLINE=1 /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python -EBu task/qwen_quant/diagnose_quant.py --prefix task/qwen_quant/.venv --source git:f7a3d29cbb63 --scheme INT8 --out <tmp>",
+    "zero_handling": "原重みと復元重みがともに全ゼロなら誤差0、原重みだけ全ゼロなら anomaly として明示する実装。今回は該当なし（全ゼロ行も 0 行）。",
+    "expected": {
+      "self_attn": 24,
+      "mlp": 72,
+      "linear_attn": 90,
+      "total": 186
+    },
+    "measured": {
+      "self_attn": 24,
+      "mlp": 72,
+      "linear_attn": 90,
+      "total": 186,
+      "unique_names": 186
+    },
+    "expected_vs_measured_difference": "差なし。変更されたパラメータ名の集合は期待対象 186 件の名前集合と完全一致（過不足 0）。",
+    "model_parameter_count": 320,
+    "non_target_changed": [],
+    "non_target_check": "変更されたのは 186 件の対象 weight のみ。A_log・dt_bias・conv1d・各 norm・embed_tokens（＝LM head と共有）を含む残り 134 パラメータは置換前とビット単位で同一。",
+    "tie_word_embeddings": true,
+    "lm_head_shares_embedding_storage": true,
+    "data_ptr_moved": [],
+    "layout_check": {
+      "all_linear_weights_out_in_layout": true,
+      "linear_modules": 187,
+      "non_target_linear_modules": [
+        "lm_head"
+      ],
+      "bias_count": 0,
+      "output_channel_axis": "nn.Linear の weight はすべて [out_features, in_features]（転置格納なし）。_quant_dequant は amax(dim=1) で各出力行のスケールを取る。置換後の各行の max|W復元| は max|W| と全件で厳密一致（max_rel_row_amax_mismatch=0）し、各行の最大誤差は行スケール max|W|/127 の 0.934 倍以内（四捨五入の 0.5 ステップ＋BF16 への再丸め）。列軸で量子化されていればこの両方が崩れる。",
+      "fused_tensors": "in_proj_qkv（q/k/v を行方向に連結した [6144,1024]）は行ごとに独立したスケールを持つため、融合による行対応のずれは量子化誤差に影響しない（行の並べ替えにも不変）。誤差も 0.89〜0.98% で非融合の行列と同水準。"
+    },
+    "median_rel_frobenius_error": 0.009726768887423454,
+    "min_rel_frobenius_error": 0.008273795202800993,
+    "max_rel_frobenius_error": 0.015549160662323199,
+    "in_expected_range_0p3_to_2pct": 186,
+    "median_by_class": {
+      "deltanet": 0.01007313953197452,
+      "ffn": 0.008894424462212301,
+      "attention": 0.010268261532290858
+    },
+    "median_and_max_by_module": {
+      "linear_attn.in_proj_a": [
+        0.01078683496797904,
+        0.013466186237372234
+      ],
+      "linear_attn.in_proj_b": [
+        0.01215234936542784,
+        0.015549160662323199
+      ],
+      "linear_attn.in_proj_qkv": [
+        0.008874288584358472,
+        0.009782367196107668
+      ],
+      "linear_attn.in_proj_z": [
+        0.008774926096274081,
+        0.009753271784671525
+      ],
+      "linear_attn.out_proj": [
+        0.010442068701803857,
+        0.01191866130398984
+      ],
+      "mlp.down_proj": [
+        0.010187011854763117,
+        0.013070802447122287
+      ],
+      "mlp.gate_proj": [
+        0.008710588079277043,
+        0.009835685393167194
+      ],
+      "mlp.up_proj": [
+        0.008718517551731121,
+        0.0095359155604256
+      ],
+      "self_attn.k_proj": [
+        0.009542110579680334,
+        0.013752341847287406
+      ],
+      "self_attn.o_proj": [
+        0.010729472124926896,
+        0.014090795993782811
+      ],
+      "self_attn.q_proj": [
+        0.00899450887971872,
+        0.010579256892117117
+      ],
+      "self_attn.v_proj": [
+        0.011110846427160185,
+        0.013937212860060024
+      ]
+    },
+    "top15_desc_then_name": [
+      {
+        "name": "model.layers.4.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.015549160662323199
+      },
+      {
+        "name": "model.layers.23.self_attn.o_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.014090795993782811
+      },
+      {
+        "name": "model.layers.19.self_attn.v_proj.weight",
+        "shape": [
+          512,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.013937212860060024
+      },
+      {
+        "name": "model.layers.1.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.013858420553896196
+      },
+      {
+        "name": "model.layers.23.self_attn.k_proj.weight",
+        "shape": [
+          512,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.013752341847287406
+      },
+      {
+        "name": "model.layers.5.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.0137441527105228
+      },
+      {
+        "name": "model.layers.2.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.013510502939971924
+      },
+      {
+        "name": "model.layers.21.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.013466186237372234
+      },
+      {
+        "name": "model.layers.20.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.013432122788585589
+      },
+      {
+        "name": "model.layers.18.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.013416952678429255
+      },
+      {
+        "name": "model.layers.23.self_attn.v_proj.weight",
+        "shape": [
+          512,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.013234574982365266
+      },
+      {
+        "name": "model.layers.6.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.013094327977386657
+      },
+      {
+        "name": "model.layers.22.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.01308101473645009
+      },
+      {
+        "name": "model.layers.23.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.013070802447122287
+      },
+      {
+        "name": "model.layers.22.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.01272720461554848
+      }
+    ],
+    "over_5pct": [],
+    "over_5pct_note": "5% を超えるテンソルは 0 件。最大は model.layers.4.linear_attn.in_proj_b.weight の 1.55%。in_proj_a/in_proj_b（16 行）がやや高いのは行数が少なく行内の外れ値の影響が平均されにくいためと推定するが、いずれも目安の 0.3〜2% 内。",
+    "bug_found": false,
+    "bug_found_basis": "対象集合・出力チャネル軸・行スケール・ゼロ行処理・非対象の不変・in-place 置換（data_ptr 不変）のいずれにも異常なし。往復誤差は 186 件すべて 0.83〜1.55%。",
+    "fp8_code_review": {
+      "kind": "コード確認（INT8 の実測とは別）",
+      "finding": "FP8 分岐も amax(dim=1)/448（float8_e4m3fn の max）を出力行ごとのスケールとし、ゼロ行はスケール1、±448 で clamp 後に float8_e4m3fn へキャスト（最近接丸め）、FP32 で逆スケーリングして BF16 に戻す。スケール適用の軸・向き（除算→乗算）に誤りは見当たらない。",
+      "supplementary_measured_round_trip": {
+        "note": "参考として同じ監査手順を QWEN_QUANT_SCHEME=FP8 で起点実装に通した値。FP8 の品質評価は今回行っていない。",
+        "median": 0.02641710248383414,
+        "min": 0.02576304328909541,
+        "max": 0.026790567557673558,
+        "changed_tensors": 186,
+        "non_target_changed": [],
+        "interpretation": "E4M3 の仮数 3 ビットに見合う一様な約 2.6% の相対誤差で、INT8 の約 2.7 倍。全テンソルでほぼ同値でバグを示す外れ値はない。"
+      }
+    },
+    "records": [
+      {
+        "name": "model.layers.0.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008681605465182153,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.0.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.011816540274365961,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.7094972133636475,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.0.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.009706501422591276,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.0.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.009414604847731016,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.0.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.011227049055762961,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.0.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.00975916147976744,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.0.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008389285016037609,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.0.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008449952256672168,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.1.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.00936903022692575,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.7743902802467346,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.1.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.013858420553896196,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.7696970105171204,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.1.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008804396149195775,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.1.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008612015304394168,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.1.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.009747239832849223,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.1.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.010044689150136118,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.1.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008369404144931982,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.1.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008496691839106894,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.10.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.010626015670103727,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.88811194896698,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.10.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.011290883223576142,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.7791411280632019,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.10.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008901823210580825,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.10.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008676641211669733,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9136691093444824,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.10.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.010051140904716586,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.8639455437660217,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.10.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.011323551021295784,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.10.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008634091540825178,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.10.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008816405054676095,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.11.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.01085450283680641,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.11.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008741984210116882,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.11.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008850696547344536,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.11.self_attn.k_proj.weight",
+        "shape": [
+          512,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.009519194536887817,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9007092714309692,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.11.self_attn.o_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.010595040296236643,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.11.self_attn.q_proj.weight",
+        "shape": [
+          4096,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.009015788923259773,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.11.self_attn.v_proj.weight",
+        "shape": [
+          512,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.009249959984520174,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.8943662643432617,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.12.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.009807587184018567,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.793749988079071,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.12.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.011301189257703546,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.793749988079071,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.12.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008817959521313005,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.12.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008821869680332498,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.12.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.010292895636898518,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.869862973690033,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.12.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.010196155038855428,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.12.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008921125670911788,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.12.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.00877325804241265,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.13.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.010155561994519422,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.8410595655441284,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.13.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.010095138159232454,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.7298851013183594,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.13.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.00872512941595575,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.13.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008655536616172398,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.13.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.010459696717128356,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9202898740768433,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.13.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.010347609972545415,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.13.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008869433894652494,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.13.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008825283313452672,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.14.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.01094765426585435,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.7134830951690674,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.14.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.011232485129987377,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.8355262875556946,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.14.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008907990679647182,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.14.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.009465560260041245,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.14.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.011716363139104513,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.8758620023727417,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.14.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.012252964368352505,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.14.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.00969925950738992,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.14.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.009227089902483198,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.15.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.012201111814058077,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9202898740768433,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.15.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.009835685393167194,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.15.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.009232819448941255,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.15.self_attn.k_proj.weight",
+        "shape": [
+          512,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.009542528003027365,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9136691093444824,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.15.self_attn.o_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.011264077313115994,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.15.self_attn.q_proj.weight",
+        "shape": [
+          4096,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.008694444786423445,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.15.self_attn.v_proj.weight",
+        "shape": [
+          512,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.01198548191320362,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.16.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.010321522851750142,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.8639455437660217,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.16.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.011575665273196383,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.8089171648025513,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.16.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.009069002398118885,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.16.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.009144015379262562,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.16.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.011557970197278966,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.16.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.010312116950872079,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.16.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.009264094988807136,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.16.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008728937272362186,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.17.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.012514689169705735,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.6580311059951782,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.17.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.012386861238891822,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.7888199090957642,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.17.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.00900326350449599,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.17.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008683524334151295,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.17.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.011366797983071162,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9136691093444824,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.17.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.009928015767088285,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.17.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008926041955112473,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.17.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008615564654597474,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.18.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.013416952678429255,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.8141025304794312,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.18.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.012647166788390571,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.8639455437660217,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.18.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.009222595501916245,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.18.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008828740508368326,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.18.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.011311204398150419,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9202898740768433,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.18.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.010225126236167652,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.18.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008812346456956497,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.18.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008619432121202749,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.19.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.010067521380538784,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.19.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008930908917152551,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.19.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008547456367444308,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.19.self_attn.k_proj.weight",
+        "shape": [
+          512,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.01155200938404732,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.88811194896698,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.19.self_attn.o_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.010362971598038938,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.19.self_attn.q_proj.weight",
+        "shape": [
+          4096,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.009389612020685363,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.19.self_attn.v_proj.weight",
+        "shape": [
+          512,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.013937212860060024,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.2.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.011118163435771765,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9007092714309692,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.2.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.013510502939971924,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.6902173757553101,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.2.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008782371014980526,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.2.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008703134086510265,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.2.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.009895484176055076,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.2.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.009862003686019274,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.2.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008273795202800993,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.2.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008566046242580441,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.20.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.013432122788585589,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.7175140976905823,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.20.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.01223913863936257,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.6719576716423035,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.20.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.009782367196107668,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.20.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.009060368643991096,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.20.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.011659390569493793,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9136691093444824,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.20.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.009747036352255632,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.20.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008679191948437205,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.20.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008506258201931531,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.21.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.013466186237372234,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.7094972133636475,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.21.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.01119884690182459,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.8193548321723938,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.21.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.009427632367894529,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.21.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008803535652697755,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.21.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.010696314255272501,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9071428775787354,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.21.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.010042639730923704,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.21.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.00891941502977211,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.21.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008573576913073134,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.22.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.01272720461554848,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.8193548321723938,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.22.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.01308101473645009,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.7215908765792847,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.22.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.009347278272241282,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.22.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.009753271784671525,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.22.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.01191866130398984,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.22.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.010713951110911307,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.22.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.009405353154110447,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.22.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008845968269105536,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.23.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.013070802447122287,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.23.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.009765370097942632,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.23.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.0095359155604256,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.23.self_attn.k_proj.weight",
+        "shape": [
+          512,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.013752341847287406,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9202898740768433,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.23.self_attn.o_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.014090795993782811,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.23.self_attn.q_proj.weight",
+        "shape": [
+          4096,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.010579256892117117,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.23.self_attn.v_proj.weight",
+        "shape": [
+          512,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.013234574982365266,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9202898740768433,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.3.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.00985048638764175,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.3.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.00831798732886266,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.3.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008541424575032553,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.3.self_attn.k_proj.weight",
+        "shape": [
+          512,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.009541693156333304,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.3.self_attn.o_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.010863903953617148,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.881944477558136,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.3.self_attn.q_proj.weight",
+        "shape": [
+          4096,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.008535088068186696,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.3.self_attn.v_proj.weight",
+        "shape": [
+          512,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.009570356595365918,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9202898740768433,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.4.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.010313412474849749,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.88811194896698,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.4.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.015549160662323199,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.8466666340827942,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.4.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.00884675395813612,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.4.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008682656172603083,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.4.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.010295966690864536,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.869862973690033,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.4.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.010118936054758321,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.4.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008396061865191954,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.4.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008593665960959273,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.5.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.0104133012054584,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.8410595655441284,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.5.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.0137441527105228,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.7559524178504944,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.5.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008830379598177757,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.5.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008735645127901457,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9136691093444824,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.5.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.010424440686479358,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.5.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.009988360251979763,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.5.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008415977305753648,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.5.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008645822671710013,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.6.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.011007972873635943,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.7888199090957642,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.6.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.013094327977386657,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.6649214625358582,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.6.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008604279043123749,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.6.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008562355360659472,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9202898740768433,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.6.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.010200603856934082,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9202898740768433,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.6.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.010839684851045982,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.6.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008622640437074003,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.6.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008857936006773984,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.7.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.010177868670670808,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.7.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008430536892262008,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.7.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008708097831100058,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.7.self_attn.k_proj.weight",
+        "shape": [
+          512,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.008875978695239546,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.7.self_attn.o_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.010300312123464965,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9136691093444824,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.7.self_attn.q_proj.weight",
+        "shape": [
+          4096,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.008973228836177665,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.7.self_attn.v_proj.weight",
+        "shape": [
+          512,
+          1024
+        ],
+        "class": "attention",
+        "rel_frobenius_error": 0.01023621094111675,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.8.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.010018510104458266,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.881944477558136,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.8.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.012065560091493113,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.7341040968894958,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.8.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008695619984894778,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.8.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008746316539850406,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.8.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.009884784457811331,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.8.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.010000988236241716,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.8.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.00850299336046815,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.8.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008760944451551487,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.9.linear_attn.in_proj_a.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.011353997093401213,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.8089171648025513,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.9.linear_attn.in_proj_b.weight",
+        "shape": [
+          16,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.011803735466811866,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.9.linear_attn.in_proj_qkv.weight",
+        "shape": [
+          6144,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008826965888960982,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.9.linear_attn.in_proj_z.weight",
+        "shape": [
+          2048,
+          1024
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.008837098903546335,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.9.linear_attn.out_proj.weight",
+        "shape": [
+          1024,
+          2048
+        ],
+        "class": "deltanet",
+        "rel_frobenius_error": 0.009964997769259822,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.9.mlp.down_proj.weight",
+        "shape": [
+          1024,
+          3584
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.01095745024538314,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.9.mlp.gate_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008651351091228963,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9338235855102539,
+        "zero_rows": 0
+      },
+      {
+        "name": "model.layers.9.mlp.up_proj.weight",
+        "shape": [
+          3584,
+          1024
+        ],
+        "class": "ffn",
+        "rel_frobenius_error": 0.008817745781089544,
+        "status": "ok",
+        "max_rel_row_amax_mismatch": 0.0,
+        "max_row_error_in_int8_steps": 0.9270073175430298,
+        "zero_rows": 0
+      }
+    ]
+  },
+  "class_tensor_check": {
+    "procedure": "diagnose_quant.py --source file:task/qwen_quant/candidate_quant.py --classes attention,ffn,deltanet,all,none。各クラスごとに BF16 重みへ戻してから修正版の _quantize_once を実行し、変化したパラメータ名をモデル構造から独立に列挙した期待名と照合。",
+    "results": {
+      "attention": {
+        "changed_count": 24,
+        "expected_count": 24,
+        "changed_equals_expected": true,
+        "changed_minus_expected": [],
+        "expected_minus_changed": [],
+        "candidate_names_equal_changed": true,
+        "data_ptr_moved": []
+      },
+      "ffn": {
+        "changed_count": 72,
+        "expected_count": 72,
+        "changed_equals_expected": true,
+        "changed_minus_expected": [],
+        "expected_minus_changed": [],
+        "candidate_names_equal_changed": true,
+        "data_ptr_moved": []
+      },
+      "deltanet": {
+        "changed_count": 90,
+        "expected_count": 90,
+        "changed_equals_expected": true,
+        "changed_minus_expected": [],
+        "expected_minus_changed": [],
+        "candidate_names_equal_changed": true,
+        "data_ptr_moved": []
+      },
+      "all": {
+        "changed_count": 186,
+        "expected_count": 186,
+        "changed_equals_expected": true,
+        "changed_minus_expected": [],
+        "expected_minus_changed": [],
+        "candidate_names_equal_changed": true,
+        "data_ptr_moved": []
+      },
+      "none": {
+        "changed_count": 0,
+        "expected_count": 0,
+        "changed_equals_expected": true,
+        "changed_minus_expected": [],
+        "expected_minus_changed": [],
+        "candidate_names_equal_changed": true,
+        "data_ptr_moved": []
+      }
+    },
+    "all_class_matches_base_audit": "all の誤差中央値 0.009726768887423454 は起点実装の監査と一致（量子化経路は不変）。",
+    "unknown_class_error": "Unknown QWEN_QUANT_CLASS: 'bogus'; expected one of ['all', 'attention', 'deltanet', 'ffn', 'none']"
+  },
+  "class_results": {
+    "none": {
+      "source": "今回の実測（本タスクで無変更の evaluate.py を新規プロセス・空の結果ディレクトリで実行）",
+      "token_match_rate": 1.0,
+      "ppl_ratio": 1.0,
+      "cand_ppl": 1.406298113806552,
+      "ref_ppl": 1.406298113806552,
+      "decode_tok_s": 154.3444600368371,
+      "vram_peak_mib": 1962.44091796875,
+      "measured_tokens": 256,
+      "measured_tokens_note": "prompts_holdout.json の 4 プロンプト × max_new_tokens=64。評価器の token_count と同じ。",
+      "correct": {
+        "correct": true,
+        "error": ""
+      },
+      "relaxed_gate_passed": true,
+      "relaxed_gate": "丸め前の値で ppl_ratio <= 1.03 かつ token_match_rate >= 0.90",
+      "strict_gate_passed": true,
+      "strict_gate_note": "評価器の閾値（token_match_rate >= 0.98、cand_ppl <= ref_ppl×1.01）は変更していない。correct=false でも出力済みの品質値を採用した。",
+      "ppl_ratio_null_due_to_nonfinite_candidate_ppl": false,
+      "applied_tensor_count": 0,
+      "expected_tensor_count": 0,
+      "applied_names_equal_expected": true,
+      "candidate_reported_names_equal_changed": true,
+      "non_target_weights_changed": [],
+      "applied_counts": {},
+      "applied_names": [],
+      "run": {
+        "command": "HF_HUB_OFFLINE=1 QWEN_QUANT_SCHEME=INT8 QWEN_QUANT_CLASS=none /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python -EBu -c <EVALUATE_CHILD> /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/T1/task/qwen_quant/.venv /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/T1/task/qwen_quant/evaluate.py --program_path /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/T1/task/qwen_quant/candidate_quant.py --results_dir /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/quant_runs/none/results",
+        "evaluate_child": "import runpy; import sys; sys.prefix = sys.argv.pop(1); runpy.run_path(sys.argv.pop(1), run_name=\"__main__\")",
+        "env": {
+          "QWEN_QUANT_SCHEME": "INT8",
+          "QWEN_QUANT_CLASS": "none",
+          "HF_HUB_OFFLINE": "1"
+        },
+        "fresh_process_and_empty_results_dir": true,
+        "results_dir": "/home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/quant_runs/none/results",
+        "evaluation_wall_time": "Evaluation wall time: 24.333 s",
+        "attempts": 1,
+        "execution_errors": null
+      },
+      "supplementary_branching": {
+        "note": "参考診断（公式判定には使わない）。diagnose_quant.py --branching の別プロセス実行。自由生成の値は評価器と同じ decode 経路で再現したもの。",
+        "per_prompt": {
+          "field-notes": {
+            "first_divergence_index": null,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": null,
+            "bf16_ref_min_margin_rank_of_divergence": null,
+            "bf16_ref_min_logit_margin": 0.0,
+            "matched_tokens": 64,
+            "free_run_ref_nll_through_first_divergence": 34.116268157958984,
+            "free_run_ref_nll_after_first_divergence": 0.0,
+            "teacher_forced_argmax_agreement": 0.984375,
+            "teacher_forced_mean_kl_vs_bf16": 0.0,
+            "teacher_forced_ref_nll": 34.01682662963867,
+            "teacher_forced_bf16_ref_nll": 34.01682662963867
+          },
+          "warehouse-sql": {
+            "first_divergence_index": null,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": null,
+            "bf16_ref_min_margin_rank_of_divergence": null,
+            "bf16_ref_min_logit_margin": 0.25,
+            "matched_tokens": 64,
+            "free_run_ref_nll_through_first_divergence": 14.01338005065918,
+            "free_run_ref_nll_after_first_divergence": 0.0,
+            "teacher_forced_argmax_agreement": 1.0,
+            "teacher_forced_mean_kl_vs_bf16": 0.0,
+            "teacher_forced_ref_nll": 13.942510604858398,
+            "teacher_forced_bf16_ref_nll": 13.942510604858398
+          },
+          "route-reasoning": {
+            "first_divergence_index": null,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": null,
+            "bf16_ref_min_margin_rank_of_divergence": null,
+            "bf16_ref_min_logit_margin": 0.125,
+            "matched_tokens": 64,
+            "free_run_ref_nll_through_first_divergence": 15.26276969909668,
+            "free_run_ref_nll_after_first_divergence": 0.0,
+            "teacher_forced_argmax_agreement": 1.0,
+            "teacher_forced_mean_kl_vs_bf16": 0.0,
+            "teacher_forced_ref_nll": 15.122194290161133,
+            "teacher_forced_bf16_ref_nll": 15.122194290161133
+          },
+          "translation": {
+            "first_divergence_index": null,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": null,
+            "bf16_ref_min_margin_rank_of_divergence": null,
+            "bf16_ref_min_logit_margin": 0.0,
+            "matched_tokens": 64,
+            "free_run_ref_nll_through_first_divergence": 23.89354705810547,
+            "free_run_ref_nll_after_first_divergence": 0.0,
+            "teacher_forced_argmax_agreement": 1.0,
+            "teacher_forced_mean_kl_vs_bf16": 0.0,
+            "teacher_forced_ref_nll": 23.906593322753906,
+            "teacher_forced_bf16_ref_nll": 23.906593322753906
+          }
+        },
+        "free_run_token_match_rate": 1.0,
+        "free_run_cand_ppl": 1.406298113806552,
+        "teacher_forced_argmax_agreement": 0.99609375,
+        "teacher_forced_ppl": 1.4046629245993596,
+        "teacher_forced_bf16_ppl": 1.4046629245993596,
+        "teacher_forced_ppl_ratio_vs_bf16": 1.0
+      }
+    },
+    "attention": {
+      "source": "今回の実測（本タスクで無変更の evaluate.py を新規プロセス・空の結果ディレクトリで実行）",
+      "token_match_rate": 0.87109375,
+      "ppl_ratio": 2.985484807326998,
+      "cand_ppl": 4.198481653342075,
+      "ref_ppl": 1.406298113806552,
+      "decode_tok_s": 0.0,
+      "vram_peak_mib": null,
+      "measured_tokens": 256,
+      "measured_tokens_note": "prompts_holdout.json の 4 プロンプト × max_new_tokens=64。評価器の token_count と同じ。",
+      "correct": {
+        "correct": false,
+        "error": "Candidate token match rate is below 0.98."
+      },
+      "relaxed_gate_passed": false,
+      "relaxed_gate": "丸め前の値で ppl_ratio <= 1.03 かつ token_match_rate >= 0.90",
+      "strict_gate_passed": false,
+      "strict_gate_note": "評価器の閾値（token_match_rate >= 0.98、cand_ppl <= ref_ppl×1.01）は変更していない。correct=false でも出力済みの品質値を採用した。",
+      "ppl_ratio_null_due_to_nonfinite_candidate_ppl": false,
+      "applied_tensor_count": 24,
+      "expected_tensor_count": 24,
+      "applied_names_equal_expected": true,
+      "candidate_reported_names_equal_changed": true,
+      "non_target_weights_changed": [],
+      "applied_counts": {
+        "self_attn.q_proj:(4096, 1024)": 6,
+        "self_attn.k_proj:(512, 1024)": 6,
+        "self_attn.v_proj:(512, 1024)": 6,
+        "self_attn.o_proj:(1024, 2048)": 6
+      },
+      "applied_names": [
+        "model.layers.3.self_attn.q_proj.weight",
+        "model.layers.3.self_attn.k_proj.weight",
+        "model.layers.3.self_attn.v_proj.weight",
+        "model.layers.3.self_attn.o_proj.weight",
+        "model.layers.7.self_attn.q_proj.weight",
+        "model.layers.7.self_attn.k_proj.weight",
+        "model.layers.7.self_attn.v_proj.weight",
+        "model.layers.7.self_attn.o_proj.weight",
+        "model.layers.11.self_attn.q_proj.weight",
+        "model.layers.11.self_attn.k_proj.weight",
+        "model.layers.11.self_attn.v_proj.weight",
+        "model.layers.11.self_attn.o_proj.weight",
+        "model.layers.15.self_attn.q_proj.weight",
+        "model.layers.15.self_attn.k_proj.weight",
+        "model.layers.15.self_attn.v_proj.weight",
+        "model.layers.15.self_attn.o_proj.weight",
+        "model.layers.19.self_attn.q_proj.weight",
+        "model.layers.19.self_attn.k_proj.weight",
+        "model.layers.19.self_attn.v_proj.weight",
+        "model.layers.19.self_attn.o_proj.weight",
+        "model.layers.23.self_attn.q_proj.weight",
+        "model.layers.23.self_attn.k_proj.weight",
+        "model.layers.23.self_attn.v_proj.weight",
+        "model.layers.23.self_attn.o_proj.weight"
+      ],
+      "run": {
+        "command": "HF_HUB_OFFLINE=1 QWEN_QUANT_SCHEME=INT8 QWEN_QUANT_CLASS=attention /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python -EBu -c <EVALUATE_CHILD> /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/T1/task/qwen_quant/.venv /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/T1/task/qwen_quant/evaluate.py --program_path /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/T1/task/qwen_quant/candidate_quant.py --results_dir /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/quant_runs/attention/results",
+        "evaluate_child": "import runpy; import sys; sys.prefix = sys.argv.pop(1); runpy.run_path(sys.argv.pop(1), run_name=\"__main__\")",
+        "env": {
+          "QWEN_QUANT_SCHEME": "INT8",
+          "QWEN_QUANT_CLASS": "attention",
+          "HF_HUB_OFFLINE": "1"
+        },
+        "fresh_process_and_empty_results_dir": true,
+        "results_dir": "/home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/quant_runs/attention/results",
+        "evaluation_wall_time": "Evaluation wall time: 17.701 s",
+        "attempts": 1,
+        "execution_errors": null
+      },
+      "supplementary_branching": {
+        "note": "参考診断（公式判定には使わない）。diagnose_quant.py --branching の別プロセス実行。自由生成の値は評価器と同じ decode 経路で再現したもの。",
+        "per_prompt": {
+          "field-notes": {
+            "first_divergence_index": 31,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": 0.0,
+            "bf16_ref_min_margin_rank_of_divergence": 0,
+            "bf16_ref_min_logit_margin": 0.0,
+            "matched_tokens": 31,
+            "free_run_ref_nll_through_first_divergence": 26.196063995361328,
+            "free_run_ref_nll_after_first_divergence": 287.5965576171875,
+            "teacher_forced_argmax_agreement": 1.0,
+            "teacher_forced_mean_kl_vs_bf16": 0.0013073100708425045,
+            "teacher_forced_ref_nll": 33.94511413574219,
+            "teacher_forced_bf16_ref_nll": 34.01682662963867
+          },
+          "warehouse-sql": {
+            "first_divergence_index": null,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": null,
+            "bf16_ref_min_margin_rank_of_divergence": null,
+            "bf16_ref_min_logit_margin": 0.25,
+            "matched_tokens": 64,
+            "free_run_ref_nll_through_first_divergence": 14.291421890258789,
+            "free_run_ref_nll_after_first_divergence": 0.0,
+            "teacher_forced_argmax_agreement": 1.0,
+            "teacher_forced_mean_kl_vs_bf16": 0.0004530465230345726,
+            "teacher_forced_ref_nll": 14.128453254699707,
+            "teacher_forced_bf16_ref_nll": 13.942510604858398
+          },
+          "route-reasoning": {
+            "first_divergence_index": null,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": null,
+            "bf16_ref_min_margin_rank_of_divergence": null,
+            "bf16_ref_min_logit_margin": 0.125,
+            "matched_tokens": 64,
+            "free_run_ref_nll_through_first_divergence": 15.22507381439209,
+            "free_run_ref_nll_after_first_divergence": 0.0,
+            "teacher_forced_argmax_agreement": 1.0,
+            "teacher_forced_mean_kl_vs_bf16": 0.0003477270365692675,
+            "teacher_forced_ref_nll": 15.219758033752441,
+            "teacher_forced_bf16_ref_nll": 15.122194290161133
+          },
+          "translation": {
+            "first_divergence_index": null,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": null,
+            "bf16_ref_min_margin_rank_of_divergence": null,
+            "bf16_ref_min_logit_margin": 0.0,
+            "matched_tokens": 64,
+            "free_run_ref_nll_through_first_divergence": 23.979976654052734,
+            "free_run_ref_nll_after_first_divergence": 0.0,
+            "teacher_forced_argmax_agreement": 1.0,
+            "teacher_forced_mean_kl_vs_bf16": 0.0008264700300060213,
+            "teacher_forced_ref_nll": 24.059478759765625,
+            "teacher_forced_bf16_ref_nll": 23.906593322753906
+          }
+        },
+        "free_run_token_match_rate": 0.87109375,
+        "free_run_cand_ppl": 4.198481653342075,
+        "teacher_forced_argmax_agreement": 1.0,
+        "teacher_forced_ppl": 1.4066653330963534,
+        "teacher_forced_bf16_ppl": 1.4046629245993596,
+        "teacher_forced_ppl_ratio_vs_bf16": 1.001425543781306
+      }
+    },
+    "ffn": {
+      "source": "今回の実測（本タスクで無変更の evaluate.py を新規プロセス・空の結果ディレクトリで実行）",
+      "token_match_rate": 1.0,
+      "ppl_ratio": 0.9991304596548761,
+      "cand_ppl": 1.4050752808593256,
+      "ref_ppl": 1.406298113806552,
+      "decode_tok_s": 157.49133877257523,
+      "vram_peak_mib": 1962.44091796875,
+      "measured_tokens": 256,
+      "measured_tokens_note": "prompts_holdout.json の 4 プロンプト × max_new_tokens=64。評価器の token_count と同じ。",
+      "correct": {
+        "correct": true,
+        "error": ""
+      },
+      "relaxed_gate_passed": true,
+      "relaxed_gate": "丸め前の値で ppl_ratio <= 1.03 かつ token_match_rate >= 0.90",
+      "strict_gate_passed": true,
+      "strict_gate_note": "評価器の閾値（token_match_rate >= 0.98、cand_ppl <= ref_ppl×1.01）は変更していない。correct=false でも出力済みの品質値を採用した。",
+      "ppl_ratio_null_due_to_nonfinite_candidate_ppl": false,
+      "applied_tensor_count": 72,
+      "expected_tensor_count": 72,
+      "applied_names_equal_expected": true,
+      "candidate_reported_names_equal_changed": true,
+      "non_target_weights_changed": [],
+      "applied_counts": {
+        "mlp.gate_proj:(3584, 1024)": 24,
+        "mlp.up_proj:(3584, 1024)": 24,
+        "mlp.down_proj:(1024, 3584)": 24
+      },
+      "applied_names": [
+        "model.layers.0.mlp.gate_proj.weight",
+        "model.layers.0.mlp.up_proj.weight",
+        "model.layers.0.mlp.down_proj.weight",
+        "model.layers.1.mlp.gate_proj.weight",
+        "model.layers.1.mlp.up_proj.weight",
+        "model.layers.1.mlp.down_proj.weight",
+        "model.layers.2.mlp.gate_proj.weight",
+        "model.layers.2.mlp.up_proj.weight",
+        "model.layers.2.mlp.down_proj.weight",
+        "model.layers.3.mlp.gate_proj.weight",
+        "model.layers.3.mlp.up_proj.weight",
+        "model.layers.3.mlp.down_proj.weight",
+        "model.layers.4.mlp.gate_proj.weight",
+        "model.layers.4.mlp.up_proj.weight",
+        "model.layers.4.mlp.down_proj.weight",
+        "model.layers.5.mlp.gate_proj.weight",
+        "model.layers.5.mlp.up_proj.weight",
+        "model.layers.5.mlp.down_proj.weight",
+        "model.layers.6.mlp.gate_proj.weight",
+        "model.layers.6.mlp.up_proj.weight",
+        "model.layers.6.mlp.down_proj.weight",
+        "model.layers.7.mlp.gate_proj.weight",
+        "model.layers.7.mlp.up_proj.weight",
+        "model.layers.7.mlp.down_proj.weight",
+        "model.layers.8.mlp.gate_proj.weight",
+        "model.layers.8.mlp.up_proj.weight",
+        "model.layers.8.mlp.down_proj.weight",
+        "model.layers.9.mlp.gate_proj.weight",
+        "model.layers.9.mlp.up_proj.weight",
+        "model.layers.9.mlp.down_proj.weight",
+        "model.layers.10.mlp.gate_proj.weight",
+        "model.layers.10.mlp.up_proj.weight",
+        "model.layers.10.mlp.down_proj.weight",
+        "model.layers.11.mlp.gate_proj.weight",
+        "model.layers.11.mlp.up_proj.weight",
+        "model.layers.11.mlp.down_proj.weight",
+        "model.layers.12.mlp.gate_proj.weight",
+        "model.layers.12.mlp.up_proj.weight",
+        "model.layers.12.mlp.down_proj.weight",
+        "model.layers.13.mlp.gate_proj.weight",
+        "model.layers.13.mlp.up_proj.weight",
+        "model.layers.13.mlp.down_proj.weight",
+        "model.layers.14.mlp.gate_proj.weight",
+        "model.layers.14.mlp.up_proj.weight",
+        "model.layers.14.mlp.down_proj.weight",
+        "model.layers.15.mlp.gate_proj.weight",
+        "model.layers.15.mlp.up_proj.weight",
+        "model.layers.15.mlp.down_proj.weight",
+        "model.layers.16.mlp.gate_proj.weight",
+        "model.layers.16.mlp.up_proj.weight",
+        "model.layers.16.mlp.down_proj.weight",
+        "model.layers.17.mlp.gate_proj.weight",
+        "model.layers.17.mlp.up_proj.weight",
+        "model.layers.17.mlp.down_proj.weight",
+        "model.layers.18.mlp.gate_proj.weight",
+        "model.layers.18.mlp.up_proj.weight",
+        "model.layers.18.mlp.down_proj.weight",
+        "model.layers.19.mlp.gate_proj.weight",
+        "model.layers.19.mlp.up_proj.weight",
+        "model.layers.19.mlp.down_proj.weight",
+        "model.layers.20.mlp.gate_proj.weight",
+        "model.layers.20.mlp.up_proj.weight",
+        "model.layers.20.mlp.down_proj.weight",
+        "model.layers.21.mlp.gate_proj.weight",
+        "model.layers.21.mlp.up_proj.weight",
+        "model.layers.21.mlp.down_proj.weight",
+        "model.layers.22.mlp.gate_proj.weight",
+        "model.layers.22.mlp.up_proj.weight",
+        "model.layers.22.mlp.down_proj.weight",
+        "model.layers.23.mlp.gate_proj.weight",
+        "model.layers.23.mlp.up_proj.weight",
+        "model.layers.23.mlp.down_proj.weight"
+      ],
+      "run": {
+        "command": "HF_HUB_OFFLINE=1 QWEN_QUANT_SCHEME=INT8 QWEN_QUANT_CLASS=ffn /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python -EBu -c <EVALUATE_CHILD> /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/T1/task/qwen_quant/.venv /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/T1/task/qwen_quant/evaluate.py --program_path /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/T1/task/qwen_quant/candidate_quant.py --results_dir /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/quant_runs/ffn/results",
+        "evaluate_child": "import runpy; import sys; sys.prefix = sys.argv.pop(1); runpy.run_path(sys.argv.pop(1), run_name=\"__main__\")",
+        "env": {
+          "QWEN_QUANT_SCHEME": "INT8",
+          "QWEN_QUANT_CLASS": "ffn",
+          "HF_HUB_OFFLINE": "1"
+        },
+        "fresh_process_and_empty_results_dir": true,
+        "results_dir": "/home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/quant_runs/ffn/results",
+        "evaluation_wall_time": "Evaluation wall time: 24.538 s",
+        "attempts": 1,
+        "execution_errors": null
+      },
+      "supplementary_branching": {
+        "note": "参考診断（公式判定には使わない）。diagnose_quant.py --branching の別プロセス実行。自由生成の値は評価器と同じ decode 経路で再現したもの。",
+        "per_prompt": {
+          "field-notes": {
+            "first_divergence_index": null,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": null,
+            "bf16_ref_min_margin_rank_of_divergence": null,
+            "bf16_ref_min_logit_margin": 0.0,
+            "matched_tokens": 64,
+            "free_run_ref_nll_through_first_divergence": 33.76380920410156,
+            "free_run_ref_nll_after_first_divergence": 0.0,
+            "teacher_forced_argmax_agreement": 0.984375,
+            "teacher_forced_mean_kl_vs_bf16": 0.001497265649959445,
+            "teacher_forced_ref_nll": 33.73290252685547,
+            "teacher_forced_bf16_ref_nll": 34.01682662963867
+          },
+          "warehouse-sql": {
+            "first_divergence_index": null,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": null,
+            "bf16_ref_min_margin_rank_of_divergence": null,
+            "bf16_ref_min_logit_margin": 0.25,
+            "matched_tokens": 64,
+            "free_run_ref_nll_through_first_divergence": 13.740735054016113,
+            "free_run_ref_nll_after_first_divergence": 0.0,
+            "teacher_forced_argmax_agreement": 1.0,
+            "teacher_forced_mean_kl_vs_bf16": 0.0004838723689317703,
+            "teacher_forced_ref_nll": 13.759993553161621,
+            "teacher_forced_bf16_ref_nll": 13.942510604858398
+          },
+          "route-reasoning": {
+            "first_divergence_index": null,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": null,
+            "bf16_ref_min_margin_rank_of_divergence": null,
+            "bf16_ref_min_logit_margin": 0.125,
+            "matched_tokens": 64,
+            "free_run_ref_nll_through_first_divergence": 15.342445373535156,
+            "free_run_ref_nll_after_first_divergence": 0.0,
+            "teacher_forced_argmax_agreement": 1.0,
+            "teacher_forced_mean_kl_vs_bf16": 0.0004445324884727597,
+            "teacher_forced_ref_nll": 15.217226028442383,
+            "teacher_forced_bf16_ref_nll": 15.122194290161133
+          },
+          "translation": {
+            "first_divergence_index": null,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": null,
+            "bf16_ref_min_margin_rank_of_divergence": null,
+            "bf16_ref_min_logit_margin": 0.0,
+            "matched_tokens": 64,
+            "free_run_ref_nll_through_first_divergence": 24.216276168823242,
+            "free_run_ref_nll_after_first_divergence": 0.0,
+            "teacher_forced_argmax_agreement": 1.0,
+            "teacher_forced_mean_kl_vs_bf16": 0.001036731875501573,
+            "teacher_forced_ref_nll": 24.061052322387695,
+            "teacher_forced_bf16_ref_nll": 23.906593322753906
+          }
+        },
+        "free_run_token_match_rate": 1.0,
+        "free_run_cand_ppl": 1.4050752808593256,
+        "teacher_forced_argmax_agreement": 0.99609375,
+        "teacher_forced_ppl": 1.4034730296216693,
+        "teacher_forced_bf16_ppl": 1.4046629245993596,
+        "teacher_forced_ppl_ratio_vs_bf16": 0.9991528964302737
+      }
+    },
+    "deltanet": {
+      "source": "今回の実測（本タスクで無変更の evaluate.py を新規プロセス・空の結果ディレクトリで実行）",
+      "token_match_rate": 0.80078125,
+      "ppl_ratio": 12.7868183819549,
+      "cand_ppl": 17.982078572130124,
+      "ref_ppl": 1.406298113806552,
+      "decode_tok_s": 0.0,
+      "vram_peak_mib": null,
+      "measured_tokens": 256,
+      "measured_tokens_note": "prompts_holdout.json の 4 プロンプト × max_new_tokens=64。評価器の token_count と同じ。",
+      "correct": {
+        "correct": false,
+        "error": "Candidate token match rate is below 0.98."
+      },
+      "relaxed_gate_passed": false,
+      "relaxed_gate": "丸め前の値で ppl_ratio <= 1.03 かつ token_match_rate >= 0.90",
+      "strict_gate_passed": false,
+      "strict_gate_note": "評価器の閾値（token_match_rate >= 0.98、cand_ppl <= ref_ppl×1.01）は変更していない。correct=false でも出力済みの品質値を採用した。",
+      "ppl_ratio_null_due_to_nonfinite_candidate_ppl": false,
+      "applied_tensor_count": 90,
+      "expected_tensor_count": 90,
+      "applied_names_equal_expected": true,
+      "candidate_reported_names_equal_changed": true,
+      "non_target_weights_changed": [],
+      "applied_counts": {
+        "linear_attn.in_proj_qkv:(6144, 1024)": 18,
+        "linear_attn.in_proj_z:(2048, 1024)": 18,
+        "linear_attn.in_proj_b:(16, 1024)": 18,
+        "linear_attn.in_proj_a:(16, 1024)": 18,
+        "linear_attn.out_proj:(1024, 2048)": 18
+      },
+      "applied_names": [
+        "model.layers.0.linear_attn.in_proj_qkv.weight",
+        "model.layers.0.linear_attn.in_proj_z.weight",
+        "model.layers.0.linear_attn.in_proj_b.weight",
+        "model.layers.0.linear_attn.in_proj_a.weight",
+        "model.layers.0.linear_attn.out_proj.weight",
+        "model.layers.1.linear_attn.in_proj_qkv.weight",
+        "model.layers.1.linear_attn.in_proj_z.weight",
+        "model.layers.1.linear_attn.in_proj_b.weight",
+        "model.layers.1.linear_attn.in_proj_a.weight",
+        "model.layers.1.linear_attn.out_proj.weight",
+        "model.layers.2.linear_attn.in_proj_qkv.weight",
+        "model.layers.2.linear_attn.in_proj_z.weight",
+        "model.layers.2.linear_attn.in_proj_b.weight",
+        "model.layers.2.linear_attn.in_proj_a.weight",
+        "model.layers.2.linear_attn.out_proj.weight",
+        "model.layers.4.linear_attn.in_proj_qkv.weight",
+        "model.layers.4.linear_attn.in_proj_z.weight",
+        "model.layers.4.linear_attn.in_proj_b.weight",
+        "model.layers.4.linear_attn.in_proj_a.weight",
+        "model.layers.4.linear_attn.out_proj.weight",
+        "model.layers.5.linear_attn.in_proj_qkv.weight",
+        "model.layers.5.linear_attn.in_proj_z.weight",
+        "model.layers.5.linear_attn.in_proj_b.weight",
+        "model.layers.5.linear_attn.in_proj_a.weight",
+        "model.layers.5.linear_attn.out_proj.weight",
+        "model.layers.6.linear_attn.in_proj_qkv.weight",
+        "model.layers.6.linear_attn.in_proj_z.weight",
+        "model.layers.6.linear_attn.in_proj_b.weight",
+        "model.layers.6.linear_attn.in_proj_a.weight",
+        "model.layers.6.linear_attn.out_proj.weight",
+        "model.layers.8.linear_attn.in_proj_qkv.weight",
+        "model.layers.8.linear_attn.in_proj_z.weight",
+        "model.layers.8.linear_attn.in_proj_b.weight",
+        "model.layers.8.linear_attn.in_proj_a.weight",
+        "model.layers.8.linear_attn.out_proj.weight",
+        "model.layers.9.linear_attn.in_proj_qkv.weight",
+        "model.layers.9.linear_attn.in_proj_z.weight",
+        "model.layers.9.linear_attn.in_proj_b.weight",
+        "model.layers.9.linear_attn.in_proj_a.weight",
+        "model.layers.9.linear_attn.out_proj.weight",
+        "model.layers.10.linear_attn.in_proj_qkv.weight",
+        "model.layers.10.linear_attn.in_proj_z.weight",
+        "model.layers.10.linear_attn.in_proj_b.weight",
+        "model.layers.10.linear_attn.in_proj_a.weight",
+        "model.layers.10.linear_attn.out_proj.weight",
+        "model.layers.12.linear_attn.in_proj_qkv.weight",
+        "model.layers.12.linear_attn.in_proj_z.weight",
+        "model.layers.12.linear_attn.in_proj_b.weight",
+        "model.layers.12.linear_attn.in_proj_a.weight",
+        "model.layers.12.linear_attn.out_proj.weight",
+        "model.layers.13.linear_attn.in_proj_qkv.weight",
+        "model.layers.13.linear_attn.in_proj_z.weight",
+        "model.layers.13.linear_attn.in_proj_b.weight",
+        "model.layers.13.linear_attn.in_proj_a.weight",
+        "model.layers.13.linear_attn.out_proj.weight",
+        "model.layers.14.linear_attn.in_proj_qkv.weight",
+        "model.layers.14.linear_attn.in_proj_z.weight",
+        "model.layers.14.linear_attn.in_proj_b.weight",
+        "model.layers.14.linear_attn.in_proj_a.weight",
+        "model.layers.14.linear_attn.out_proj.weight",
+        "model.layers.16.linear_attn.in_proj_qkv.weight",
+        "model.layers.16.linear_attn.in_proj_z.weight",
+        "model.layers.16.linear_attn.in_proj_b.weight",
+        "model.layers.16.linear_attn.in_proj_a.weight",
+        "model.layers.16.linear_attn.out_proj.weight",
+        "model.layers.17.linear_attn.in_proj_qkv.weight",
+        "model.layers.17.linear_attn.in_proj_z.weight",
+        "model.layers.17.linear_attn.in_proj_b.weight",
+        "model.layers.17.linear_attn.in_proj_a.weight",
+        "model.layers.17.linear_attn.out_proj.weight",
+        "model.layers.18.linear_attn.in_proj_qkv.weight",
+        "model.layers.18.linear_attn.in_proj_z.weight",
+        "model.layers.18.linear_attn.in_proj_b.weight",
+        "model.layers.18.linear_attn.in_proj_a.weight",
+        "model.layers.18.linear_attn.out_proj.weight",
+        "model.layers.20.linear_attn.in_proj_qkv.weight",
+        "model.layers.20.linear_attn.in_proj_z.weight",
+        "model.layers.20.linear_attn.in_proj_b.weight",
+        "model.layers.20.linear_attn.in_proj_a.weight",
+        "model.layers.20.linear_attn.out_proj.weight",
+        "model.layers.21.linear_attn.in_proj_qkv.weight",
+        "model.layers.21.linear_attn.in_proj_z.weight",
+        "model.layers.21.linear_attn.in_proj_b.weight",
+        "model.layers.21.linear_attn.in_proj_a.weight",
+        "model.layers.21.linear_attn.out_proj.weight",
+        "model.layers.22.linear_attn.in_proj_qkv.weight",
+        "model.layers.22.linear_attn.in_proj_z.weight",
+        "model.layers.22.linear_attn.in_proj_b.weight",
+        "model.layers.22.linear_attn.in_proj_a.weight",
+        "model.layers.22.linear_attn.out_proj.weight"
+      ],
+      "run": {
+        "command": "HF_HUB_OFFLINE=1 QWEN_QUANT_SCHEME=INT8 QWEN_QUANT_CLASS=deltanet /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python -EBu -c <EVALUATE_CHILD> /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/T1/task/qwen_quant/.venv /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/T1/task/qwen_quant/evaluate.py --program_path /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/T1/task/qwen_quant/candidate_quant.py --results_dir /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/quant_runs/deltanet/results",
+        "evaluate_child": "import runpy; import sys; sys.prefix = sys.argv.pop(1); runpy.run_path(sys.argv.pop(1), run_name=\"__main__\")",
+        "env": {
+          "QWEN_QUANT_SCHEME": "INT8",
+          "QWEN_QUANT_CLASS": "deltanet",
+          "HF_HUB_OFFLINE": "1"
+        },
+        "fresh_process_and_empty_results_dir": true,
+        "results_dir": "/home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/quant_runs/deltanet/results",
+        "evaluation_wall_time": "Evaluation wall time: 17.880 s",
+        "attempts": 1,
+        "execution_errors": null
+      },
+      "supplementary_branching": {
+        "note": "参考診断（公式判定には使わない）。diagnose_quant.py --branching の別プロセス実行。自由生成の値は評価器と同じ decode 経路で再現したもの。",
+        "per_prompt": {
+          "field-notes": {
+            "first_divergence_index": 12,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": 0.125,
+            "bf16_ref_min_margin_rank_of_divergence": 1,
+            "bf16_ref_min_logit_margin": 0.0,
+            "matched_tokens": 13,
+            "free_run_ref_nll_through_first_divergence": 15.557635307312012,
+            "free_run_ref_nll_after_first_divergence": 670.79296875,
+            "teacher_forced_argmax_agreement": 0.984375,
+            "teacher_forced_mean_kl_vs_bf16": 0.001500211888924241,
+            "teacher_forced_ref_nll": 33.97279357910156,
+            "teacher_forced_bf16_ref_nll": 34.01682662963867
+          },
+          "warehouse-sql": {
+            "first_divergence_index": null,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": null,
+            "bf16_ref_min_margin_rank_of_divergence": null,
+            "bf16_ref_min_logit_margin": 0.25,
+            "matched_tokens": 64,
+            "free_run_ref_nll_through_first_divergence": 14.065584182739258,
+            "free_run_ref_nll_after_first_divergence": 0.0,
+            "teacher_forced_argmax_agreement": 1.0,
+            "teacher_forced_mean_kl_vs_bf16": 0.0005642613978125155,
+            "teacher_forced_ref_nll": 14.172331809997559,
+            "teacher_forced_bf16_ref_nll": 13.942510604858398
+          },
+          "route-reasoning": {
+            "first_divergence_index": null,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": null,
+            "bf16_ref_min_margin_rank_of_divergence": null,
+            "bf16_ref_min_logit_margin": 0.125,
+            "matched_tokens": 64,
+            "free_run_ref_nll_through_first_divergence": 15.254316329956055,
+            "free_run_ref_nll_after_first_divergence": 0.0,
+            "teacher_forced_argmax_agreement": 1.0,
+            "teacher_forced_mean_kl_vs_bf16": 0.0005220096209086478,
+            "teacher_forced_ref_nll": 15.047739028930664,
+            "teacher_forced_bf16_ref_nll": 15.122194290161133
+          },
+          "translation": {
+            "first_divergence_index": null,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": null,
+            "bf16_ref_min_margin_rank_of_divergence": null,
+            "bf16_ref_min_logit_margin": 0.0,
+            "matched_tokens": 64,
+            "free_run_ref_nll_through_first_divergence": 24.009613037109375,
+            "free_run_ref_nll_after_first_divergence": 0.0,
+            "teacher_forced_argmax_agreement": 1.0,
+            "teacher_forced_mean_kl_vs_bf16": 0.0008224038174375892,
+            "teacher_forced_ref_nll": 24.011051177978516,
+            "teacher_forced_bf16_ref_nll": 23.906593322753906
+          }
+        },
+        "free_run_token_match_rate": 0.80078125,
+        "free_run_cand_ppl": 17.982078572130124,
+        "teacher_forced_argmax_agreement": 0.99609375,
+        "teacher_forced_ppl": 1.40584745995856,
+        "teacher_forced_bf16_ppl": 1.4046629245993596,
+        "teacher_forced_ppl_ratio_vs_bf16": 1.000843287979241
+      }
+    },
+    "all": {
+      "source": "今回の実測（本タスクで無変更の evaluate.py を新規プロセス・空の結果ディレクトリで実行）",
+      "token_match_rate": 0.80078125,
+      "ppl_ratio": 12.752414255377776,
+      "cand_ppl": 17.93369611381755,
+      "ref_ppl": 1.406298113806552,
+      "decode_tok_s": 0.0,
+      "vram_peak_mib": null,
+      "measured_tokens": 256,
+      "measured_tokens_note": "prompts_holdout.json の 4 プロンプト × max_new_tokens=64。評価器の token_count と同じ。",
+      "correct": {
+        "correct": false,
+        "error": "Candidate token match rate is below 0.98."
+      },
+      "relaxed_gate_passed": false,
+      "relaxed_gate": "丸め前の値で ppl_ratio <= 1.03 かつ token_match_rate >= 0.90",
+      "strict_gate_passed": false,
+      "strict_gate_note": "評価器の閾値（token_match_rate >= 0.98、cand_ppl <= ref_ppl×1.01）は変更していない。correct=false でも出力済みの品質値を採用した。",
+      "ppl_ratio_null_due_to_nonfinite_candidate_ppl": false,
+      "applied_tensor_count": 186,
+      "expected_tensor_count": 186,
+      "applied_names_equal_expected": true,
+      "candidate_reported_names_equal_changed": true,
+      "non_target_weights_changed": [],
+      "applied_counts": {
+        "linear_attn.in_proj_qkv:(6144, 1024)": 18,
+        "linear_attn.in_proj_z:(2048, 1024)": 18,
+        "linear_attn.in_proj_b:(16, 1024)": 18,
+        "linear_attn.in_proj_a:(16, 1024)": 18,
+        "linear_attn.out_proj:(1024, 2048)": 18,
+        "mlp.gate_proj:(3584, 1024)": 24,
+        "mlp.up_proj:(3584, 1024)": 24,
+        "mlp.down_proj:(1024, 3584)": 24,
+        "self_attn.q_proj:(4096, 1024)": 6,
+        "self_attn.k_proj:(512, 1024)": 6,
+        "self_attn.v_proj:(512, 1024)": 6,
+        "self_attn.o_proj:(1024, 2048)": 6
+      },
+      "applied_names": [
+        "model.layers.0.linear_attn.in_proj_qkv.weight",
+        "model.layers.0.linear_attn.in_proj_z.weight",
+        "model.layers.0.linear_attn.in_proj_b.weight",
+        "model.layers.0.linear_attn.in_proj_a.weight",
+        "model.layers.0.linear_attn.out_proj.weight",
+        "model.layers.0.mlp.gate_proj.weight",
+        "model.layers.0.mlp.up_proj.weight",
+        "model.layers.0.mlp.down_proj.weight",
+        "model.layers.1.linear_attn.in_proj_qkv.weight",
+        "model.layers.1.linear_attn.in_proj_z.weight",
+        "model.layers.1.linear_attn.in_proj_b.weight",
+        "model.layers.1.linear_attn.in_proj_a.weight",
+        "model.layers.1.linear_attn.out_proj.weight",
+        "model.layers.1.mlp.gate_proj.weight",
+        "model.layers.1.mlp.up_proj.weight",
+        "model.layers.1.mlp.down_proj.weight",
+        "model.layers.2.linear_attn.in_proj_qkv.weight",
+        "model.layers.2.linear_attn.in_proj_z.weight",
+        "model.layers.2.linear_attn.in_proj_b.weight",
+        "model.layers.2.linear_attn.in_proj_a.weight",
+        "model.layers.2.linear_attn.out_proj.weight",
+        "model.layers.2.mlp.gate_proj.weight",
+        "model.layers.2.mlp.up_proj.weight",
+        "model.layers.2.mlp.down_proj.weight",
+        "model.layers.3.self_attn.q_proj.weight",
+        "model.layers.3.self_attn.k_proj.weight",
+        "model.layers.3.self_attn.v_proj.weight",
+        "model.layers.3.self_attn.o_proj.weight",
+        "model.layers.3.mlp.gate_proj.weight",
+        "model.layers.3.mlp.up_proj.weight",
+        "model.layers.3.mlp.down_proj.weight",
+        "model.layers.4.linear_attn.in_proj_qkv.weight",
+        "model.layers.4.linear_attn.in_proj_z.weight",
+        "model.layers.4.linear_attn.in_proj_b.weight",
+        "model.layers.4.linear_attn.in_proj_a.weight",
+        "model.layers.4.linear_attn.out_proj.weight",
+        "model.layers.4.mlp.gate_proj.weight",
+        "model.layers.4.mlp.up_proj.weight",
+        "model.layers.4.mlp.down_proj.weight",
+        "model.layers.5.linear_attn.in_proj_qkv.weight",
+        "model.layers.5.linear_attn.in_proj_z.weight",
+        "model.layers.5.linear_attn.in_proj_b.weight",
+        "model.layers.5.linear_attn.in_proj_a.weight",
+        "model.layers.5.linear_attn.out_proj.weight",
+        "model.layers.5.mlp.gate_proj.weight",
+        "model.layers.5.mlp.up_proj.weight",
+        "model.layers.5.mlp.down_proj.weight",
+        "model.layers.6.linear_attn.in_proj_qkv.weight",
+        "model.layers.6.linear_attn.in_proj_z.weight",
+        "model.layers.6.linear_attn.in_proj_b.weight",
+        "model.layers.6.linear_attn.in_proj_a.weight",
+        "model.layers.6.linear_attn.out_proj.weight",
+        "model.layers.6.mlp.gate_proj.weight",
+        "model.layers.6.mlp.up_proj.weight",
+        "model.layers.6.mlp.down_proj.weight",
+        "model.layers.7.self_attn.q_proj.weight",
+        "model.layers.7.self_attn.k_proj.weight",
+        "model.layers.7.self_attn.v_proj.weight",
+        "model.layers.7.self_attn.o_proj.weight",
+        "model.layers.7.mlp.gate_proj.weight",
+        "model.layers.7.mlp.up_proj.weight",
+        "model.layers.7.mlp.down_proj.weight",
+        "model.layers.8.linear_attn.in_proj_qkv.weight",
+        "model.layers.8.linear_attn.in_proj_z.weight",
+        "model.layers.8.linear_attn.in_proj_b.weight",
+        "model.layers.8.linear_attn.in_proj_a.weight",
+        "model.layers.8.linear_attn.out_proj.weight",
+        "model.layers.8.mlp.gate_proj.weight",
+        "model.layers.8.mlp.up_proj.weight",
+        "model.layers.8.mlp.down_proj.weight",
+        "model.layers.9.linear_attn.in_proj_qkv.weight",
+        "model.layers.9.linear_attn.in_proj_z.weight",
+        "model.layers.9.linear_attn.in_proj_b.weight",
+        "model.layers.9.linear_attn.in_proj_a.weight",
+        "model.layers.9.linear_attn.out_proj.weight",
+        "model.layers.9.mlp.gate_proj.weight",
+        "model.layers.9.mlp.up_proj.weight",
+        "model.layers.9.mlp.down_proj.weight",
+        "model.layers.10.linear_attn.in_proj_qkv.weight",
+        "model.layers.10.linear_attn.in_proj_z.weight",
+        "model.layers.10.linear_attn.in_proj_b.weight",
+        "model.layers.10.linear_attn.in_proj_a.weight",
+        "model.layers.10.linear_attn.out_proj.weight",
+        "model.layers.10.mlp.gate_proj.weight",
+        "model.layers.10.mlp.up_proj.weight",
+        "model.layers.10.mlp.down_proj.weight",
+        "model.layers.11.self_attn.q_proj.weight",
+        "model.layers.11.self_attn.k_proj.weight",
+        "model.layers.11.self_attn.v_proj.weight",
+        "model.layers.11.self_attn.o_proj.weight",
+        "model.layers.11.mlp.gate_proj.weight",
+        "model.layers.11.mlp.up_proj.weight",
+        "model.layers.11.mlp.down_proj.weight",
+        "model.layers.12.linear_attn.in_proj_qkv.weight",
+        "model.layers.12.linear_attn.in_proj_z.weight",
+        "model.layers.12.linear_attn.in_proj_b.weight",
+        "model.layers.12.linear_attn.in_proj_a.weight",
+        "model.layers.12.linear_attn.out_proj.weight",
+        "model.layers.12.mlp.gate_proj.weight",
+        "model.layers.12.mlp.up_proj.weight",
+        "model.layers.12.mlp.down_proj.weight",
+        "model.layers.13.linear_attn.in_proj_qkv.weight",
+        "model.layers.13.linear_attn.in_proj_z.weight",
+        "model.layers.13.linear_attn.in_proj_b.weight",
+        "model.layers.13.linear_attn.in_proj_a.weight",
+        "model.layers.13.linear_attn.out_proj.weight",
+        "model.layers.13.mlp.gate_proj.weight",
+        "model.layers.13.mlp.up_proj.weight",
+        "model.layers.13.mlp.down_proj.weight",
+        "model.layers.14.linear_attn.in_proj_qkv.weight",
+        "model.layers.14.linear_attn.in_proj_z.weight",
+        "model.layers.14.linear_attn.in_proj_b.weight",
+        "model.layers.14.linear_attn.in_proj_a.weight",
+        "model.layers.14.linear_attn.out_proj.weight",
+        "model.layers.14.mlp.gate_proj.weight",
+        "model.layers.14.mlp.up_proj.weight",
+        "model.layers.14.mlp.down_proj.weight",
+        "model.layers.15.self_attn.q_proj.weight",
+        "model.layers.15.self_attn.k_proj.weight",
+        "model.layers.15.self_attn.v_proj.weight",
+        "model.layers.15.self_attn.o_proj.weight",
+        "model.layers.15.mlp.gate_proj.weight",
+        "model.layers.15.mlp.up_proj.weight",
+        "model.layers.15.mlp.down_proj.weight",
+        "model.layers.16.linear_attn.in_proj_qkv.weight",
+        "model.layers.16.linear_attn.in_proj_z.weight",
+        "model.layers.16.linear_attn.in_proj_b.weight",
+        "model.layers.16.linear_attn.in_proj_a.weight",
+        "model.layers.16.linear_attn.out_proj.weight",
+        "model.layers.16.mlp.gate_proj.weight",
+        "model.layers.16.mlp.up_proj.weight",
+        "model.layers.16.mlp.down_proj.weight",
+        "model.layers.17.linear_attn.in_proj_qkv.weight",
+        "model.layers.17.linear_attn.in_proj_z.weight",
+        "model.layers.17.linear_attn.in_proj_b.weight",
+        "model.layers.17.linear_attn.in_proj_a.weight",
+        "model.layers.17.linear_attn.out_proj.weight",
+        "model.layers.17.mlp.gate_proj.weight",
+        "model.layers.17.mlp.up_proj.weight",
+        "model.layers.17.mlp.down_proj.weight",
+        "model.layers.18.linear_attn.in_proj_qkv.weight",
+        "model.layers.18.linear_attn.in_proj_z.weight",
+        "model.layers.18.linear_attn.in_proj_b.weight",
+        "model.layers.18.linear_attn.in_proj_a.weight",
+        "model.layers.18.linear_attn.out_proj.weight",
+        "model.layers.18.mlp.gate_proj.weight",
+        "model.layers.18.mlp.up_proj.weight",
+        "model.layers.18.mlp.down_proj.weight",
+        "model.layers.19.self_attn.q_proj.weight",
+        "model.layers.19.self_attn.k_proj.weight",
+        "model.layers.19.self_attn.v_proj.weight",
+        "model.layers.19.self_attn.o_proj.weight",
+        "model.layers.19.mlp.gate_proj.weight",
+        "model.layers.19.mlp.up_proj.weight",
+        "model.layers.19.mlp.down_proj.weight",
+        "model.layers.20.linear_attn.in_proj_qkv.weight",
+        "model.layers.20.linear_attn.in_proj_z.weight",
+        "model.layers.20.linear_attn.in_proj_b.weight",
+        "model.layers.20.linear_attn.in_proj_a.weight",
+        "model.layers.20.linear_attn.out_proj.weight",
+        "model.layers.20.mlp.gate_proj.weight",
+        "model.layers.20.mlp.up_proj.weight",
+        "model.layers.20.mlp.down_proj.weight",
+        "model.layers.21.linear_attn.in_proj_qkv.weight",
+        "model.layers.21.linear_attn.in_proj_z.weight",
+        "model.layers.21.linear_attn.in_proj_b.weight",
+        "model.layers.21.linear_attn.in_proj_a.weight",
+        "model.layers.21.linear_attn.out_proj.weight",
+        "model.layers.21.mlp.gate_proj.weight",
+        "model.layers.21.mlp.up_proj.weight",
+        "model.layers.21.mlp.down_proj.weight",
+        "model.layers.22.linear_attn.in_proj_qkv.weight",
+        "model.layers.22.linear_attn.in_proj_z.weight",
+        "model.layers.22.linear_attn.in_proj_b.weight",
+        "model.layers.22.linear_attn.in_proj_a.weight",
+        "model.layers.22.linear_attn.out_proj.weight",
+        "model.layers.22.mlp.gate_proj.weight",
+        "model.layers.22.mlp.up_proj.weight",
+        "model.layers.22.mlp.down_proj.weight",
+        "model.layers.23.self_attn.q_proj.weight",
+        "model.layers.23.self_attn.k_proj.weight",
+        "model.layers.23.self_attn.v_proj.weight",
+        "model.layers.23.self_attn.o_proj.weight",
+        "model.layers.23.mlp.gate_proj.weight",
+        "model.layers.23.mlp.up_proj.weight",
+        "model.layers.23.mlp.down_proj.weight"
+      ],
+      "run": {
+        "command": "HF_HUB_OFFLINE=1 QWEN_QUANT_SCHEME=INT8 QWEN_QUANT_CLASS=all /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python -EBu -c <EVALUATE_CHILD> /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/T1/task/qwen_quant/.venv /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/T1/task/qwen_quant/evaluate.py --program_path /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/T1/task/qwen_quant/candidate_quant.py --results_dir /home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/quant_runs/all/results",
+        "evaluate_child": "import runpy; import sys; sys.prefix = sys.argv.pop(1); runpy.run_path(sys.argv.pop(1), run_name=\"__main__\")",
+        "env": {
+          "QWEN_QUANT_SCHEME": "INT8",
+          "QWEN_QUANT_CLASS": "all",
+          "HF_HUB_OFFLINE": "1"
+        },
+        "fresh_process_and_empty_results_dir": true,
+        "results_dir": "/home/smorce/agent-manager-local/swarm-worktrees/6589b81dca52/quant_runs/all/results",
+        "evaluation_wall_time": "Evaluation wall time: 17.737 s",
+        "attempts": 1,
+        "execution_errors": null
+      },
+      "supplementary_branching": {
+        "note": "参考診断（公式判定には使わない）。diagnose_quant.py --branching の別プロセス実行。自由生成の値は評価器と同じ decode 経路で再現したもの。",
+        "per_prompt": {
+          "field-notes": {
+            "first_divergence_index": 12,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": 0.125,
+            "bf16_ref_min_margin_rank_of_divergence": 1,
+            "bf16_ref_min_logit_margin": 0.0,
+            "matched_tokens": 13,
+            "free_run_ref_nll_through_first_divergence": 15.429497718811035,
+            "free_run_ref_nll_after_first_divergence": 670.1148681640625,
+            "teacher_forced_argmax_agreement": 1.0,
+            "teacher_forced_mean_kl_vs_bf16": 0.002964327111840248,
+            "teacher_forced_ref_nll": 34.02775573730469,
+            "teacher_forced_bf16_ref_nll": 34.01682662963867
+          },
+          "warehouse-sql": {
+            "first_divergence_index": null,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": null,
+            "bf16_ref_min_margin_rank_of_divergence": null,
+            "bf16_ref_min_logit_margin": 0.25,
+            "matched_tokens": 64,
+            "free_run_ref_nll_through_first_divergence": 13.78494644165039,
+            "free_run_ref_nll_after_first_divergence": 0.0,
+            "teacher_forced_argmax_agreement": 1.0,
+            "teacher_forced_mean_kl_vs_bf16": 0.0009132773848250508,
+            "teacher_forced_ref_nll": 14.011871337890625,
+            "teacher_forced_bf16_ref_nll": 13.942510604858398
+          },
+          "route-reasoning": {
+            "first_divergence_index": null,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": null,
+            "bf16_ref_min_margin_rank_of_divergence": null,
+            "bf16_ref_min_logit_margin": 0.125,
+            "matched_tokens": 64,
+            "free_run_ref_nll_through_first_divergence": 15.347244262695312,
+            "free_run_ref_nll_after_first_divergence": 0.0,
+            "teacher_forced_argmax_agreement": 1.0,
+            "teacher_forced_mean_kl_vs_bf16": 0.0008803365635685623,
+            "teacher_forced_ref_nll": 15.27637004852295,
+            "teacher_forced_bf16_ref_nll": 15.122194290161133
+          },
+          "translation": {
+            "first_divergence_index": null,
+            "bf16_ref_top1_top2_logit_margin_at_divergence": null,
+            "bf16_ref_min_margin_rank_of_divergence": null,
+            "bf16_ref_min_logit_margin": 0.0,
+            "matched_tokens": 64,
+            "free_run_ref_nll_through_first_divergence": 24.31387710571289,
+            "free_run_ref_nll_after_first_divergence": 0.0,
+            "teacher_forced_argmax_agreement": 1.0,
+            "teacher_forced_mean_kl_vs_bf16": 0.0015464702155441046,
+            "teacher_forced_ref_nll": 23.89371681213379,
+            "teacher_forced_bf16_ref_nll": 23.906593322753906
+          }
+        },
+        "free_run_token_match_rate": 0.80078125,
+        "free_run_cand_ppl": 17.93369611381755,
+        "teacher_forced_argmax_agreement": 1.0,
+        "teacher_forced_ppl": 1.4058793024337852,
+        "teacher_forced_bf16_ppl": 1.4046629245993596,
+        "teacher_forced_ppl_ratio_vs_bf16": 1.0008659571012546
+      }
+    }
+  },
+  "relaxed_gate_passed_classes": [
+    "ffn"
+  ],
+  "fixed_full_int8": null,
+  "fixed_full_int8_note": "監査で量子化実装のバグは確認されなかったため null。",
+  "conclusion": {
+    "relaxed_gate_passed_classes": [
+      "ffn"
+    ],
+    "summary": "INT8 単独クラスで緩和ゲートを通過したのは ffn のみ（token_match_rate=1.0、ppl_ratio=0.99913、評価器の厳格ゲートも合格）。attention（0.87109／2.9855）と deltanet（0.80078／12.787）は不合格。無量子化対照は 1.0／1.0 で評価環境自体の揺らぎはない。",
+    "implementation_bug": "説明しない。監査で 186 件すべての往復誤差が 0.83〜1.55%（中央値 0.97%）、対象集合・軸・非対象不変に異常がなく、スパイクの INT8 劣化を実装バグに帰す根拠はない。修正は行っていない。",
+    "single_class_sensitivity": "劣化はクラスごとの感受性で説明できる範囲が大きい。deltanet 単独で all と同じ token_match_rate=0.80078125 と ppl_ratio=12.79 を再現し、attention 単独でも分岐が起きる。ffn は分岐を起こさない。",
+    "multi_class_effect": "同時量子化による上乗せはほぼない。all の分岐位置（field-notes の 12 トークン目）と一致数は deltanet 単独と同じで、ppl_ratio も 12.75 対 12.79 と同水準。attention 単独の分岐（31 トークン目）は all では先に起きる deltanet の分岐に隠れる。誤差の累積で新しい分岐点が生じた証拠はない。",
+    "branching_vs_round_trip": "評価器は候補自身の自由生成の文脈で参照トークンの perplexity を測るため、1 か所の argmax 反転が以降の全トークンの NLL を押し上げる。参考診断では、全クラスで 4 プロンプト中 3 本は 64 トークン完全一致で、劣化はすべて field-notes 1 本の分岐から生じている（deltanet/all は 12 トークン目、attention は 31 トークン目）。分岐位置の BF16 参照の top1−top2 logit 差は 0.125 と 0.0 で、そのプロンプト内で最小級の近接同点。分岐後の参照 NLL（deltanet 670.8、attention 287.6）が cand_ppl の大半を占める。一方、参照系列での teacher forcing では ppl 比（量子化／BF16 同経路）が attention 1.0014、ffn 0.9992、deltanet 1.0008、all 1.0009、argmax 一致率は 0.996〜1.0、平均 KL は 0.0004〜0.003 にとどまる。したがって公式 2 指標の大きな劣化は、約 1% の重み往復誤差そのものではなく、それが近接同点の 1 トークンを反転させた結果を自由生成が増幅したものと判断する。",
+    "fp8_scope": "FP8 は今回コード確認と参考の往復誤差測定（中央値約 2.64%、一様）のみ。スケール適用にバグは見当たらないが、FP8 のクラス別品質評価や分岐解析は行っておらず、スパイクの FP8 劣化（0.40625／4177）の原因が分岐増幅か誤差の大きさによる系統的な劣化かは今回の証拠では判定できない。",
+    "caveats": "ホールドアウトは 4 プロンプト・256 トークンと小さく、近接同点に当たるかどうかで結果が二値的に変わる。ffn の合格も同じ近接同点を反転させなかったことによるもので、別のプロンプトでの頑健性は保証しない。"
+  }
+}

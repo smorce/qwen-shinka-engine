@@ -669,6 +669,14 @@ _QUANT_TARGETS = (
     ("self_attn", ("q_proj", "k_proj", "v_proj", "o_proj")),
     ("mlp", ("gate_proj", "up_proj", "down_proj")),
 )
+# QWEN_QUANT_CLASS で量子化するクラスを選ぶ。未指定は従来どおり all、none は無量子化の対照。
+_QUANT_CLASSES = {
+    "attention": ("self_attn",),
+    "ffn": ("mlp",),
+    "deltanet": ("linear_attn",),
+    "all": ("linear_attn", "self_attn", "mlp"),
+    "none": (),
+}
 
 
 def _quant_dequant(weight, scheme):
@@ -694,9 +702,18 @@ def _quantize_once(model):
     if "_qwen_quant" in model.__dict__:
         return
     scheme = os.environ.get("QWEN_QUANT_SCHEME", "INT8").upper()
+    quant_class = os.environ.get("QWEN_QUANT_CLASS", "all").strip().lower() or "all"
+    if quant_class not in _QUANT_CLASSES:
+        raise ValueError(
+            f"Unknown QWEN_QUANT_CLASS: {quant_class!r}; expected one of {sorted(_QUANT_CLASSES)}"
+        )
+    owners = _QUANT_CLASSES[quant_class]
     counts = {}
-    for layer in model.model.layers:
+    applied = []
+    for index, layer in enumerate(model.model.layers):
         for owner, names in _QUANT_TARGETS:
+            if owner not in owners:
+                continue
             module = getattr(layer, owner, None)
             if module is None:
                 continue
@@ -709,8 +726,14 @@ def _quantize_once(model):
                 weight.data.copy_(restored)
                 key = f"{owner}.{name}:{tuple(weight.shape)}"
                 counts[key] = counts.get(key, 0) + 1
-    model.__dict__["_qwen_quant"] = {"scheme": scheme, "counts": counts}
-    print(f"[quant] scheme={scheme} targets={sum(counts.values())} {counts}", file=sys.stderr, flush=True)
+                applied.append(f"model.layers.{index}.{owner}.{name}.weight")
+    model.__dict__["_qwen_quant"] = {
+        "scheme": scheme, "class": quant_class, "counts": counts, "names": applied,
+    }
+    print(
+        f"[quant] scheme={scheme} class={quant_class} targets={len(applied)} {counts}",
+        file=sys.stderr, flush=True,
+    )
 
 
 @torch.inference_mode()
