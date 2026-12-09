@@ -1,4 +1,5 @@
 import logging
+from pathlib import Path
 import subprocess
 import threading
 import time
@@ -7,6 +8,7 @@ import shlex
 import sys
 from typing import Optional, Dict, Any, Tuple, Union, List
 from concurrent.futures import ThreadPoolExecutor
+from tempfile import TemporaryDirectory
 from uuid import uuid4
 from .local import submit as submit_local, monitor as monitor_local
 from .local import monitor_evaluation as monitor_local_evaluation
@@ -20,9 +22,15 @@ from .job_config import (
     SlurmEnvJobConfig,
     _has_value,
 )
-from .slurm_evaluation import monitor_evaluation as monitor_slurm_evaluation
-from .slurm_evaluation import CONTROL_COMMAND_TIMEOUT_SECONDS
+from .slurm_evaluation import (
+    CONTROL_COMMAND_TIMEOUT_SECONDS,
+    FAILED_STATES,
+    _read_accounting,
+    _read_controller,
+    monitor_evaluation as monitor_slurm_evaluation,
+)
 from .slurm import (
+    PRECHECK_LOG_PREFIX,
     submit_docker as submit_slurm_docker,
     submit_conda as submit_slurm_conda,
     monitor as monitor_slurm,
@@ -32,6 +40,7 @@ from .evaluation_runtimes import LongestRuntimes, reports_correct
 from shinka.utils import parse_time_to_seconds
 
 logger = logging.getLogger(__name__)
+PRECHECK_TIMEOUT_SECONDS = 120
 SLURM_CANCEL_TIMEOUT_SECONDS = 30
 SLURM_JOB_TYPES = ("slurm_docker", "slurm_conda")
 # A job whose results are being collected has left the queue or was just
@@ -103,16 +112,6 @@ class JobScheduler:
             )
 
     def _build_command(self, exec_fname_t: str, results_dir_t: str) -> List[str]:
-        python_executable = "python"
-        if self.job_type == "local" and isinstance(self.config, LocalJobConfig):
-            if not (
-                _has_value(self.config.conda_env)
-                or _has_value(self.config.activate_script)
-            ):
-                python_executable = (
-                    self.config.python_executable or sys.executable or "python"
-                )
-
         if self.job_type == "slurm_docker":
             assert isinstance(self.config, SlurmDockerJobConfig)
             python_cmd = [
@@ -125,7 +124,7 @@ class JobScheduler:
             ]
         else:
             python_cmd = [
-                python_executable,
+                "python",
                 f"{self.config.eval_program_path}",
                 "--program_path",
                 f"{exec_fname_t}",
@@ -136,15 +135,18 @@ class JobScheduler:
             for k, v in self.config.extra_cmd_args.items():
                 python_cmd.extend([f"--{k}", str(v)])
 
+        return self._with_local_python(python_cmd)
+
+    def _with_local_python(
+        self, python_cmd: List[str], *, stream_output: bool = False
+    ) -> List[str]:
         if self.job_type == "local" and isinstance(self.config, LocalJobConfig):
             if _has_value(self.config.conda_env):
-                return [
-                    "conda",
-                    "run",
-                    "-n",
-                    self.config.conda_env.strip(),
-                    *python_cmd,
-                ]
+                conda = ["conda", "run", "-n", self.config.conda_env.strip()]
+                if stream_output:
+                    # タイムアウト時にも conda が子プロセスの出力を保持しないようにする。
+                    conda.append("--no-capture-output")
+                return [*conda, *python_cmd]
             if _has_value(self.config.activate_script):
                 activate_script = self.config.activate_script.strip().replace('"', '\\"')
                 return [
@@ -153,6 +155,10 @@ class JobScheduler:
                     f'set -e; source "{activate_script}"; exec {shlex.join(python_cmd)}',
                 ]
 
+            return [
+                self.config.python_executable or sys.executable or "python",
+                *python_cmd[1:],
+            ]
         return python_cmd
 
     def _build_eval_env(self) -> Dict[str, str]:
@@ -302,12 +308,17 @@ class JobScheduler:
                 verbose=self.verbose,
                 env_overrides=self._build_local_env_overrides(),
             )
-        elif self.job_type == "slurm_docker":
+        return self._submit_slurm_command(cmd, results_dir_t, self.config.time)
+
+    def _submit_slurm_command(
+        self, cmd: List[str], results_dir: str, time_limit: str, **submission_options
+    ) -> str:
+        if self.job_type == "slurm_docker":
             assert isinstance(self.config, SlurmDockerJobConfig)
             return submit_slurm_docker(
-                results_dir_t,
+                results_dir,
                 cmd,
-                self.config.time,
+                time_limit,
                 self.config.partition,
                 self.config.cpus,
                 self.config.gpus,
@@ -317,13 +328,14 @@ class JobScheduler:
                 image_tar_path=self.config.image_tar_path,
                 verbose=self.verbose,
                 eval_env=self._build_eval_env(),
+                **submission_options,
             )
-        elif self.job_type == "slurm_conda":
+        if self.job_type == "slurm_conda":
             assert isinstance(self.config, SlurmCondaJobConfig)
             return submit_slurm_conda(
-                results_dir_t,
+                results_dir,
                 cmd,
-                self.config.time,
+                time_limit,
                 self.config.partition,
                 self.config.cpus,
                 self.config.gpus,
@@ -333,8 +345,179 @@ class JobScheduler:
                 self.config.modules,
                 verbose=self.verbose,
                 eval_env=self._build_eval_env(),
+                **submission_options,
             )
         raise ValueError(f"Unknown job type: {self.job_type}")
+
+    def _precheck_command(self, hook: Path, candidate: Path) -> List[str]:
+        if self.job_type == "slurm_docker":
+            # フル評価と同じ作業ディレクトリのマウントを使う。
+            try:
+                hook, candidate = (
+                    Path("/workspace") / path.relative_to(Path.cwd())
+                    for path in (hook, candidate)
+                )
+            except ValueError as exc:
+                raise RuntimeError(
+                    "Cannot run precheck in the Slurm Docker workspace: "
+                    "the hook and candidate must be inside the working directory."
+                ) from exc
+        return self._with_local_python(
+            ["python", str(hook), str(candidate)], stream_output=True
+        )
+
+    @staticmethod
+    def _precheck_diagnostic(log_dir: Path, fallback: str) -> str:
+        prefix = PRECHECK_LOG_PREFIX
+        if not (log_dir / f"{prefix}.out").exists():
+            # 起動前に失敗した場合は、環境設定のログから理由を取得する。
+            prefix = "job_log"
+        for suffix in ("err", "out"):
+            tail = whitespace = ""
+            try:
+                path = log_dir / f"{prefix}.{suffix}"
+                with path.open(encoding="utf-8", errors="replace") as stream:
+                    for chunk in iter(lambda: stream.read(8192), ""):
+                        # 出力全体を保持せず、途中の空白は末尾300文字に残す。
+                        text = chunk.rstrip()
+                        if text:
+                            if not tail:
+                                text = text.lstrip()
+                            tail = (tail + whitespace + text)[-300:]
+                            whitespace = chunk[len(text):][-300:]
+                        elif tail:
+                            whitespace = (whitespace + chunk)[-300:]
+            except OSError:
+                continue
+            if tail:
+                return tail
+        return fallback[-300:]
+
+    async def run_precheck(self, hook: Path, candidate: Path) -> Optional[str]:
+        """Return a diagnostic if the hook cannot complete successfully."""
+        if self._closed:
+            raise RuntimeError("JobScheduler is shut down and runs no more prechecks")
+        cmd = self._precheck_command(hook, candidate)
+        loop = asyncio.get_running_loop()
+        with TemporaryDirectory(prefix=".precheck-", dir=candidate.parent) as directory:
+            if self.job_type == "local":
+                kill_evaluators_on_fatal_signals()
+                job_name = None
+                submission = loop.run_in_executor(
+                    self.executor,
+                    lambda: submit_local(
+                        directory,
+                        cmd,
+                        verbose=self.verbose,
+                        env_overrides=self._build_local_env_overrides(),
+                    ),
+                )
+            else:
+                job_name = f"shinka-precheck-{uuid4().hex}"
+                submission = loop.run_in_executor(
+                    self.executor,
+                    lambda: self._submit_slurm_command(
+                        cmd,
+                        directory,
+                        "00:02:00",
+                        command_timeout=CONTROL_COMMAND_TIMEOUT_SECONDS,
+                        job_name=job_name,
+                        strict_setup=True,
+                    ),
+                )
+
+            job_id = None
+            finished = False
+
+            async def run_until_exit() -> Optional[str]:
+                nonlocal job_id, finished
+                job_id = await asyncio.shield(submission)
+                result = await self._wait_for_precheck(job_id, job_name)
+                finished = True
+                return result
+
+            execution = asyncio.create_task(run_until_exit())
+            try:
+                done, _ = await asyncio.wait(
+                    {execution}, timeout=PRECHECK_TIMEOUT_SECONDS
+                )
+                if done:
+                    failure = execution.result()
+                else:
+                    failure = f"Timed out after {PRECHECK_TIMEOUT_SECONDS:g} seconds"
+            finally:
+                if not finished:
+                    cleanup = asyncio.create_task(
+                        self._cancel_precheck_submission(execution, submission, job_name)
+                    )
+                    interrupted = False
+                    # 停止処理が再度キャンセルしても、投入済みジョブは回収する。
+                    while not cleanup.done():
+                        try:
+                            await asyncio.shield(cleanup)
+                        except asyncio.CancelledError:
+                            interrupted = True
+                    cleanup.result()
+                    if interrupted:
+                        raise asyncio.CancelledError
+                elif isinstance(job_id, ProcessWithLogging):
+                    await loop.run_in_executor(self.executor, job_id.cleanup_logging)
+
+            if failure is not None:
+                return await asyncio.to_thread(
+                    self._precheck_diagnostic, Path(directory), failure
+                )
+            return None
+
+    async def _cancel_precheck_submission(
+        self,
+        execution: asyncio.Task,
+        submission: asyncio.Future,
+        job_name: Optional[str],
+    ) -> None:
+        execution.cancel()
+        await asyncio.gather(execution, return_exceptions=True)
+        try:
+            job_id = await submission
+        except subprocess.TimeoutExpired:
+            if job_name is not None:
+                # sbatch がジョブ ID を返す前に止まった場合は一意の名前で取り消す。
+                await self.cancel_job_async(f"--name={job_name}")
+        except Exception:
+            logger.debug("Precheck submission failed", exc_info=True)
+        else:
+            if not await self.cancel_job_async(job_id):
+                logger.warning("Could not cancel precheck job %s", job_id)
+
+    async def _wait_for_precheck(
+        self, job_id: Union[str, ProcessWithLogging], job_name: Optional[str]
+    ) -> Optional[str]:
+        if isinstance(job_id, ProcessWithLogging):
+            while not job_id.has_exited():
+                await asyncio.sleep(0.05)
+            code = job_id.returncode
+            return f"Exited with code {code}" if code else None
+
+        assert job_name is not None
+        while True:
+            # キューから消えただけでは、事前検査の正常終了とみなさない。
+            for reader in (_read_controller, _read_accounting):
+                try:
+                    record = await asyncio.to_thread(reader, job_id, job_name)
+                except subprocess.CalledProcessError as exc:
+                    if not is_unknown_job_error(exc.stderr or ""):
+                        raise
+                    continue
+                if record is None:
+                    continue
+                state, exit_code, _ = record
+                if state == "COMPLETED" and exit_code == "0:0":
+                    return None
+                if state == "COMPLETED" or state.split()[0] in FAILED_STATES:
+                    return f"Slurm precheck ended with state {state}, exit code {exit_code}"
+                # 実行中なら、過去の実行の会計情報は参照しない。
+                break
+            await asyncio.sleep(0.5)
 
     def _check_slurm_jobs(self, jobs: List) -> List[bool]:
         """Whether each job is still queued or running, from one queue query."""
