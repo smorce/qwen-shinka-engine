@@ -1,0 +1,27 @@
+{
+  "programs": [
+    {
+      "id": "e069a4ee-639c-4a5b-ba85-9131654db0d9",
+      "generation": 0,
+      "model": null,
+      "correct": true,
+      "combined_score": 41.916545445842466
+    },
+    {
+      "id": "79b737c8-8d45-4d05-a414-b87b2784d70c",
+      "generation": 1,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": true,
+      "combined_score": 42.05880153981934
+    }
+  ],
+  "best_correct_mutations": {
+    "headless/codex@gpt-6.2-sol": {
+      "id": "79b737c8-8d45-4d05-a414-b87b2784d70c",
+      "generation": 1,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": true,
+      "combined_score": 42.05880153981934
+    }
+  }
+}

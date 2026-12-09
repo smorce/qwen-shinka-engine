@@ -205,3 +205,16 @@
 - 補助検査：field-notes 起点の注入不一致・EOS・反復呼び出し・注入失敗は上記の分岐のため不合格。同じ検査を warehouse-sql で行うと全て合格で、復元・逐次再確認・EOS・上限・overflow の仕組み自体は動いている。
 - 残存ボトルネック（速度）：verify（GDN の再帰・conv・正規化などの小カーネルが層ごとに残り、幅1の 1.19 倍）、draft（全語彙 BF16 LM head GEMV 約0.58 ms＋ステージ時のホスト起動待ち）、拒否時の幅1再生。
 - 次の判断材料（方式変更は本タスクでは行っていない）：投機 ON を公式の門に通すには、幅2の結果を幅1とビット一致させる（幅1側も同じ自作2行対応 GEMV に揃える等）か、全受理でも幅1の状態で確定する設計が必要。後者は Phase 2 と同じく速度で負ける見込み。
+
+## Speculative decoding CLOSED (2026-12-09, user decision)
+- Phases 3-6 (fast width-2 commit line) all failed the accuracy requirements: P3 strict
+  bitwise (mode divergence), P4 project gate (match 0.871, ppl 2.97), P5 sequential
+  recurrent updates (identical output - recurrent form exonerated), P6 near-tie guard
+  (worse: 205/256, first divergence moved earlier; committed-state drift cannot be
+  undone by local exact redo). Records: SPEC_IMPL3/4/5/6.json.
+- Phase 2 (exact, width-1 commit) remains the correct speculative implementation of
+  record at 116.65 tok/s - slower than the non-speculative path, so QWEN_SPEC_ENABLE
+  stays OFF by default. Engine of record: task/qwen_backbone at 161.8 tok/s.
+- Structural conclusion: at ~5 ms/step of weight-streaming-bound GPU work, a width-2
+  verify pass cannot pay for itself exactly, and inexact commits diverge chaotically
+  on natural text. Do not reopen without a new structural idea.

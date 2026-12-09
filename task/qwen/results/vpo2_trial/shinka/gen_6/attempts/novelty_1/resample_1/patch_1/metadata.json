@@ -1,0 +1,16 @@
+{
+  "generation": 6,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "skip_logits_slice_when_single",
+  "patch_description": "Specialisation: speed\nWith logits_to_keep=1 the logits tensor already has sequence length 1. Instead of the generic `[:, -1, :]` indexing view creation, select via `squeeze(1)` is equivalent; more importantly, set `current_ids` as a view via `unsqueeze(1)` to avoid Python advanced indexing overhead (`[:, None]` goes through the slower indexing path). Both are view ops with identical semantics, so tokens, logits and shapes are unchanged while per-step Python/dispatcher overhead is slightly reduced.",
+  "error_msg": null,
+  "timestamp": "2026-12-09T14:15:58.088241",
+  "specialisation": "speed",
+  "llm_cost": 0.0580638,
+  "llm_model": "headless/claude@claude-opus-5-5",
+  "headless_prompt_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/results/vpo2_trial/shinka/gen_6/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

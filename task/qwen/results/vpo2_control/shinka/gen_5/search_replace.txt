@@ -1,0 +1,13 @@
+<NAME>
+skip_finished_compare_when_no_eos
+</NAME>
+<DESCRIPTION>
+Small local change: avoid allocating a fresh `finished` boolean tensor each step by doing the EOS comparison in place into the preallocated `finished` buffer via torch.eq(out=...). This removes one allocation per decode step from the Python/launch-bound hot loop, while keeping identical token outputs, logits and EOS behavior.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+            finished = next_ids == eos_token_id
+=======
+            torch.eq(next_ids, eos_token_id, out=finished)
+>>>>>>> REPLACE
+</DIFF>

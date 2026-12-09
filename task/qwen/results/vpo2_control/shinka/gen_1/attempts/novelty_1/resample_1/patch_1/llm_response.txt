@@ -1,0 +1,23 @@
+<NAME>
+argmax_into_output
+</NAME>
+<DESCRIPTION>
+出力バッファが int64 の場合は、argmax の結果を生成トークン列へ直接書き込み、EOS マスクもその場で適用します。各ステップの一時割り当てを減らし、後続の代入は同じ領域へのコピーになるため転送を省けます。ほかの dtype では従来の処理を使います。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        next_ids = logits.argmax(dim=-1)
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+=======
+        if generated_ids.dtype == torch.long:
+            next_ids = generated_ids[:, step]
+            torch.argmax(logits, dim=-1, out=next_ids)
+        else:
+            next_ids = logits.argmax(dim=-1)
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids.masked_fill_(finished, eos_token_id)
+>>>>>>> REPLACE
+</DIFF>

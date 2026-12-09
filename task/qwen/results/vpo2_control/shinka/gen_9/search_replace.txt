@@ -1,0 +1,22 @@
+<NAME>
+return_tuple_outputs
+</NAME>
+<DESCRIPTION>
+Pass return_dict=False (plus explicit output_attentions/output_hidden_states=False) so the model returns a plain tuple instead of constructing a ModelOutput dataclass each step, reducing Python overhead in the per-token decode loop. Prior program with this change scored 36.17 vs 32.14. Outputs, logits and cache are unchanged.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+            logits_to_keep=1,
+        )
+        past_key_values = outputs.past_key_values
+        logits = outputs.logits[:, -1, :]
+=======
+            logits_to_keep=1,
+            output_attentions=False,
+            output_hidden_states=False,
+            return_dict=False,
+        )
+        model_logits, past_key_values = outputs
+        logits = model_logits[:, -1, :]
+>>>>>>> REPLACE
+</DIFF>

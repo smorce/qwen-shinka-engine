@@ -1,0 +1,15 @@
+{
+  "generation": 4,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "fused_layer_pipeline",
+  "patch_description": "\u5404\u5c64\u306e\u5b9f\u884c\u624b\u9806\u3092\u30ad\u30e3\u30d7\u30c1\u30e3\u524d\u306b\u7d44\u307f\u7acb\u3066\u3001\u6b8b\u5dee\u52a0\u7b97\u3068 RMSNorm\u3001SiLU \u3068\u30b2\u30fc\u30c8\u7a4d\u3092\u305d\u308c\u305e\u308c\u878d\u5408\u3057\u307e\u3059\u3002EOS \u306f GPU \u4e0a\u3067\u8a18\u9332\u3057\u3001\u6700\u592716\u30c8\u30fc\u30af\u30f3\u3054\u3068\u306b\u505c\u6b62\u72b6\u614b\u3092\u8aad\u307f\u53d6\u308a\u307e\u3059\u3002INT8 \u30b9\u30af\u30ea\u30fc\u30cb\u30f3\u30b0\u306e\u5883\u754c\u3001\u5019\u88dc\u306e BF16 \u518d\u63a1\u70b9\u3001\u9759\u7684\u30ad\u30e3\u30c3\u30b7\u30e5\u3078\u306e prefill \u8ee2\u9001\u3001eager \u30d5\u30a9\u30fc\u30eb\u30d0\u30c3\u30af\u3092\u7dad\u6301\u3057\u307e\u3059\u3002CUDA \u4e0a\u3067\u306e\u901f\u5ea6\u3068\u7cbe\u5ea6\u306f\u672a\u8a08\u6e2c\u3067\u3059\u3002",
+  "error_msg": null,
+  "timestamp": "2026-12-08T20:18:06.119087",
+  "llm_cost": 0.132622,
+  "llm_model": "headless/codex@gpt-6.2-sol",
+  "headless_prompt_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_backbone/results/backbone/shinka/gen_4/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

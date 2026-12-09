@@ -1,0 +1,1 @@
+Cannot produce a valid `SEARCH/REPLACE` diff because the current program source is missing from the prompt (`Previous Messages` is `[]` and the `User Request` only states `The previous attempt failed. Try again.`). Because tool use and file reading are prohibited by the instructions, the exact `EVOLVE-BLOCK` contents required for verbatim `SEARCH` matching are unavailable.

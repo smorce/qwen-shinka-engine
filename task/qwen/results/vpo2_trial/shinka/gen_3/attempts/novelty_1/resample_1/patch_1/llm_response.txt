@@ -1,0 +1,16 @@
+<NAME>
+select_logits_direct_argmax
+</NAME>
+<DESCRIPTION>
+Specialisation: speed
+語彙方向の `argmax` で次元を保持せず、次トークン ID を直接 `(batch_size,)` で取得します。最終位置のロジットも `select` で取り出し、バッチ軸の全範囲スライスと `squeeze_` の呼び出しを省きます。ロジットの値、同値時のトークン選択、KV キャッシュ、EOS 処理は従来どおりです。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        logits = outputs.logits[:, -1, :]
+        next_ids = logits.argmax(dim=-1, keepdim=True).squeeze_(1)
+=======
+        logits = outputs.logits.select(1, -1)
+        next_ids = logits.argmax(dim=-1)
+>>>>>>> REPLACE
+</DIFF>

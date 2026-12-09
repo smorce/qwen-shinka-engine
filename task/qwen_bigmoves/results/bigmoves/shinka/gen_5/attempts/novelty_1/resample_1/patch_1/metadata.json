@@ -1,0 +1,15 @@
+{
+  "generation": 5,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "fused_kernels_tight_loop",
+  "patch_description": "Two kernel fusions reduce CUDA graph replay overhead:\n1. _prepare_hidden is fused into _intervals_fused \u2014 each tile redundantly computes the hidden norm (cheap for K=1024)\n2. _threshold is fused into _pack_fused \u2014 each block redundantly reads lower_max to compute threshold\nThis eliminates 2 kernel launches per decode step. The decode loop is also tightened by caching more locals.",
+  "error_msg": null,
+  "timestamp": "2026-12-08T17:39:42.152991",
+  "llm_cost": 0.45977,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_5/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

@@ -1,0 +1,129 @@
+<NAME>
+batched_eos_shared_static
+</NAME>
+<DESCRIPTION>
+EOS を生成した後は、候補選択カーネルが履歴と次の入力に EOS を書き続けます。logits が不要な場合は最大16ステップごとに EOS を確認し、CPU と GPU の同期回数を減らします。logits が必要な場合も同じ静的グラフでトークンを生成し、各ステップの隠れ状態から全語彙の logits を計算します。INT8 の境界、マージン、候補の BF16 再採点は元の設定を維持します。前回一致しなかった関数末尾は検索範囲から外しました。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+def _pick(scores, indices, count, overflow, output, history, cursor,
+          V: tl.constexpr, CAP: tl.constexpr, RECORD: tl.constexpr,
+          HISTORY_CAP: tl.constexpr):
+=======
+def _pick(scores, indices, count, overflow, output, history, cursor, eos,
+          V: tl.constexpr, CAP: tl.constexpr, RECORD: tl.constexpr,
+          HISTORY_CAP: tl.constexpr, CHECK_EOS: tl.constexpr):
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    token = tl.where(winner < V, winner, 0)
+    tl.store(output, token)
+    if RECORD:
+        # 次の入力と生成履歴を同じカーネルから更新する。
+        step = tl.load(cursor)
+        tl.store(history + step, token, mask=step < HISTORY_CAP)
+        tl.store(cursor, step + 1)
+    tl.store(overflow, tl.maximum(tl.load(overflow), tl.where(n == 0, CAP + 1, n)))
+=======
+    token = tl.where(winner < V, winner, 0)
+    overflow_count = tl.where(n == 0, CAP + 1, n)
+    if RECORD:
+        step = tl.load(cursor)
+        if CHECK_EOS:
+            eos_token = tl.load(eos)
+            previous = tl.load(history + step - 1, mask=step > 0, other=-1)
+            finished = (step > 0) & (eos_token >= 0) & (previous == eos_token)
+            token = tl.where(finished, eos_token, token)
+            # EOS 確定後は候補数にかかわらず EOS を返す。
+            overflow_count = tl.where(finished, 0, overflow_count)
+        tl.store(history + step, token, mask=step < HISTORY_CAP)
+        tl.store(cursor, step + 1)
+    tl.store(output, token)
+    tl.store(overflow, tl.maximum(tl.load(overflow), overflow_count))
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    def launch(self, h, history=None):
+=======
+    def launch(self, h, history=None, eos=None):
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+            self.output if history is None else history, self.cursor,
+            _VOCAB, _CAP, history is not None, 0 if history is None else history.numel(),
+=======
+            self.output if history is None else history, self.cursor,
+            self.output if eos is None else eos,
+            _VOCAB, _CAP, history is not None, 0 if history is None else history.numel(),
+            eos is not None,
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        self.pos_buf = torch.zeros(1, device=self.device, dtype=torch.long)
+=======
+        self.pos_buf = torch.zeros(1, device=self.device, dtype=torch.long)
+        self.eos_buf = torch.full_like(self.pos_buf, -1)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        self.head.launch(self.hidden_buf, self.history)
+        self.pos_buf.add_(1)
+=======
+        self.head.launch(self.hidden_buf, self.history, self.eos_buf)
+        self.pos_buf.add_(1)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        self.hidden_buf.copy_(out.last_hidden_state[:, -1, :])
+        self.head.launch(self.hidden_buf, self.history)
+=======
+        self.hidden_buf.copy_(out.last_hidden_state[:, -1, :])
+        self.head.launch(self.hidden_buf, self.history, self.eos_buf)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+def _decode_static(state, input_ids, steps, eos_token_id):
+    state.ensure_capacity(steps)
+=======
+def _decode_static(state, input_ids, steps, eos_token_id, return_logits):
+    state.ensure_capacity(steps)
+    weight = state.head.weight
+    valid_eos = eos_token_id is not None and 0 <= eos_token_id < weight.shape[0]
+    state.eos_buf.fill_(eos_token_id if valid_eos else -1)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    replay = state.graph.replay
+    if eos_token_id is None:
+=======
+    replay = state.graph.replay
+    if return_logits:
+        logits = weight.new_empty((1, steps, weight.shape[0]))
+        logits[:, 0, :].copy_(F.linear(state.hidden_buf, weight))
+        for step in range(1, steps):
+            replay()
+            logits[:, step, :].copy_(F.linear(state.hidden_buf, weight))
+        if state.head.overflow.item() > _CAP:
+            return None
+        result = input_ids.new_empty((1, steps))
+        result[0].copy_(state.history[:steps])
+        return result, logits
+    if not valid_eos:
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        for generated in range(1, steps + 1):
+            if state.head.output.item() == eos_token_id or generated == steps:
+                break
+            replay()
+=======
+        generated = 1
+        while generated < steps:
+            if state.head.output.item() == eos_token_id:
+                break
+            end = min(generated + 16, steps)
+            for _ in range(generated, end):
+                replay()
+            generated = end
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        if batch == 1 and input_ids.ndim == 2 and input_ids.shape[1] > 0 and not return_logits:
+            state = _static_for(model, head)
+            result = _decode_static(state, input_ids, max_new_tokens, eos_token_id)
+=======
+        if batch == 1 and input_ids.ndim == 2 and input_ids.shape[1] > 0:
+            state = _static_for(model, head)
+            result = _decode_static(state, input_ids, max_new_tokens, eos_token_id, return_logits)
+>>>>>>> REPLACE
+</DIFF>

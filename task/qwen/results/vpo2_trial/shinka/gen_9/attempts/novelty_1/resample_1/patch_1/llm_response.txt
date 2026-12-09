@@ -1,0 +1,17 @@
+<NAME>
+reuse_cache_drop_outputs_ref
+</NAME>
+<DESCRIPTION>
+Specialisation: memory
+Drop the reference to the full `outputs` object right after extracting the cache and logits. The `ModelOutput` holds onto the logits tensor and any auxiliary outputs. Freeing it before the argmax and bookkeeping lets the caching allocator recycle those blocks sooner. This lowers peak residency and allocator churn across steps. Decode math, tokens, logits and the cache are unchanged.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        past_key_values = outputs.past_key_values
+        logits = outputs.logits[:, -1, :]
+=======
+        past_key_values = outputs.past_key_values
+        logits = outputs.logits[:, -1, :]
+        del outputs
+>>>>>>> REPLACE
+</DIFF>

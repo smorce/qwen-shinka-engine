@@ -1,0 +1,21 @@
+<NAME>
+tuple_model_output
+</NAME>
+<DESCRIPTION>
+Specialisation: speed
+モデルの戻り値をタプルにして、デコードの各ステップで ModelOutput の生成とフィールドの登録にかかる Python 側の処理を省きます。logits と KV キャッシュは同じテンソルを参照し、greedy 選択と EOS 処理も維持します。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+            logits_to_keep=1,
+        )
+        past_key_values = outputs.past_key_values
+        logits = outputs.logits.select(1, -1)
+=======
+            logits_to_keep=1,
+            return_dict=False,
+        )
+        past_key_values = outputs[1]
+        logits = outputs[0].select(1, -1)
+>>>>>>> REPLACE
+</DIFF>

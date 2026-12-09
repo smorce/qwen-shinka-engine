@@ -1,0 +1,7 @@
+I cannot produce a valid patch because the required inputs are missing from the request:
+
+1. **Missing current program**: Although the instructions state *"The full current program is in the user message"*, no source code, `EVOLVE-BLOCK-START`/`EVOLVE-BLOCK-END` markers, `decode_greedy` signature/return contract, or existing INT8-screened LM head implementation were included (`# Previous Messages` is `[]`, followed only by `"The previous attempt failed. Try again."`).
+2. **Missing context programs**: No inspiration/context programs were provided in the prompt.
+3. **Tools disabled**: The instructions explicitly prohibit calling tools or reading/listing files (`"Do not use tools, do not read or list files"`), so the program cannot be inspected from the workspace.
+
+To proceed, please re-send the request with the full current program (including `EVOLVE-BLOCK-START` / `EVOLVE-BLOCK-END`) and any context programs included in the prompt.

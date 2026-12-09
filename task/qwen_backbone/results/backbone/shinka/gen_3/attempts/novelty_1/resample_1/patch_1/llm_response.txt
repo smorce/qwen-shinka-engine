@@ -1,0 +1,76 @@
+<NAME>
+fused_residual_rmsnorm
+</NAME>
+<DESCRIPTION>
+各デコード層の残差加算と直後の RMSNorm を Triton の単一カーネルにまとめ、CUDA グラフ内の起動数と中間テンソルへのアクセスを減らします。残差和を BF16 に丸めてから FP32 で正規化し、Qwen の RMSNorm と同じ順序で重みを適用します。最終層の正規化結果は既存の固定バッファへ直接書き込み、LM ヘッドとロジット返却の両方で同じ隠れ状態を使います。速度と数値一致率は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+class _StaticDecoder:
+    """eager prefill の状態を固定バッファに移し、1トークンずつ再生する。"""
+=======
+@triton.jit
+def _residual_rmsnorm(left, right, weight, residual, normalized,
+                      N: tl.constexpr, BLOCK: tl.constexpr,
+                      EPS: tl.constexpr, STORE_RESIDUAL: tl.constexpr):
+    cols = tl.arange(0, BLOCK)
+    valid = cols < N
+    left_f32 = tl.load(left + cols, mask=valid, other=0).to(tl.float32)
+    right_f32 = tl.load(right + cols, mask=valid, other=0).to(tl.float32)
+    # 残差加算直後のモデル dtype への丸めを維持する。
+    summed = (left_f32 + right_f32).to(left.dtype.element_ty)
+    if STORE_RESIDUAL:
+        tl.store(residual + cols, summed, mask=valid)
+    x = summed.to(tl.float32)
+    variance = tl.sum(x * x, axis=0) * (1.0 / N)
+    normed = x * tl.rsqrt(variance + EPS)
+    gain = 1.0 + tl.load(weight + cols, mask=valid, other=0).to(tl.float32)
+    tl.store(normalized + cols, normed * gain, mask=valid)
+class _StaticDecoder:
+    """eager prefill の状態を固定バッファに移し、1トークンずつ再生する。"""
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        for layer, state in zip(self.backbone.layers, self.layer_states):
+            residual = hidden
+            hidden = layer.input_layernorm(hidden)
+            if layer.layer_type == "linear_attention":
+                hidden = self._gated_delta(layer.linear_attn, hidden, *state)
+            else:
+                hidden = self._attention(layer.self_attn, hidden, *state, cos, sin, mask)
+            hidden = residual + hidden
+            residual = hidden
+            hidden = layer.post_attention_layernorm(hidden)
+            hidden = residual + layer.mlp(hidden)
+        self.hidden_buf.copy_(self.backbone.norm(hidden)[:, -1, :])
+=======
+        layers = self.backbone.layers
+        width = hidden.shape[-1]
+        block = triton.next_power_of_2(width)
+        residual = hidden
+        hidden = layers[0].input_layernorm(hidden)
+        for idx, (layer, state) in enumerate(zip(layers, self.layer_states)):
+            if layer.layer_type == "linear_attention":
+                mixed = self._gated_delta(layer.linear_attn, hidden, *state)
+            else:
+                mixed = self._attention(layer.self_attn, hidden, *state, cos, sin, mask)
+            norm = layer.post_attention_layernorm
+            post_residual = torch.empty_like(residual)
+            _residual_rmsnorm[(1,)](
+                residual, mixed, norm.weight, post_residual, hidden,
+                width, block, norm.eps, True, num_warps=4, enable_fp_fusion=False,
+            )
+            mlp_output = layer.mlp(hidden)
+            if idx + 1 < len(layers):
+                norm = layers[idx + 1].input_layernorm
+                _residual_rmsnorm[(1,)](
+                    post_residual, mlp_output, norm.weight, residual, hidden,
+                    width, block, norm.eps, True, num_warps=4, enable_fp_fusion=False,
+                )
+            else:
+                norm = self.backbone.norm
+                _residual_rmsnorm[(1,)](
+                    post_residual, mlp_output, norm.weight, residual, self.hidden_buf,
+                    width, block, norm.eps, False, num_warps=4, enable_fp_fusion=False,
+                )
+>>>>>>> REPLACE
+</DIFF>

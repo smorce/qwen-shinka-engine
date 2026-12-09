@@ -1,0 +1,15 @@
+{
+  "generation": 5,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "skip_finished_compare_when_no_eos",
+  "patch_description": "Small local change: avoid allocating a fresh `finished` boolean tensor each step by doing the EOS comparison in place into the preallocated `finished` buffer via torch.eq(out=...). This removes one allocation per decode step from the Python/launch-bound hot loop, while keeping identical token outputs, logits and EOS behavior.",
+  "error_msg": null,
+  "timestamp": "2026-12-09T14:03:26.775617",
+  "llm_cost": 0.0554318,
+  "llm_model": "headless/claude@claude-opus-5-5",
+  "headless_prompt_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/results/vpo2_control/shinka/gen_5/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

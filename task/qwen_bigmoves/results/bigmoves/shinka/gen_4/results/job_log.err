@@ -1,0 +1,56 @@
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 320/320 [00:00<00:00, 5649.92it/s]
+Traceback (most recent call last):
+  File "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/evaluate.py", line 203, in main
+    score = _evaluate(program_path, public)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/evaluate.py", line 125, in _evaluate
+    cand_ids, cand_logits = decode(
+                            ^^^^^^^
+  File "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_4/main.py", line 381, in decode_greedy
+    result = _decode(model, head, input_ids, max_new_tokens, eos_token_id, return_logits)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_4/main.py", line 357, in _decode
+    next_ids = head.one(h)
+               ^^^^^^^^^^^
+  File "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_4/main.py", line 296, in one
+    self.capture()
+  File "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_4/main.py", line 287, in capture
+    self.launch(self.hidden)
+  File "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_4/main.py", line 266, in launch
+    _intervals_fused[(self.tiles,)](
+  File "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 347, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 569, in run
+    kernel = self.compile(src, target=target, options=options.__dict__)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/lib/python3.12/site-packages/triton/compiler/compiler.py", line 278, in compile
+    module = src.make_ir(options, codegen_fns, module_map, context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/lib/python3.12/site-packages/triton/compiler/compiler.py", line 81, in make_ir
+    return ast_to_ttir(self.fn, self, context=context, options=options, codegen_fns=codegen_fns,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+triton.compiler.errors.CompilationError: at 18:8:
+    cols = tl.arange(0, TK)
+    hsq = tl.zeros((TK,), tl.float32)
+    if tile == 0:
+        tl.store(count_ptr, 0)
+    if MMA:
+        for block in tl.static_range(K // TK):
+            k = block * TK + cols
+            hidden = tl.load(h + k).to(tl.float32)
+            hsq += hidden * hidden
+        lanes = tl.arange(0, 16)
+        acc = tl.zeros((R, 16), tl.float32)
+        for block in range(K // TK):
+        ^
+AssertionError("Loop-carried variable hidden has initial type <['64'], fp32> but is re-assigned to <['64'], bf16> in loop! Please make sure that the type stays consistent.")

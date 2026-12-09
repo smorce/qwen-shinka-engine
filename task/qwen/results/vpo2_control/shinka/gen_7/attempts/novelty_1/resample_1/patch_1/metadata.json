@@ -1,0 +1,15 @@
+{
+  "generation": 7,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "unpack_tuple_output",
+  "patch_description": "\u30e2\u30c7\u30eb\u306e\u623b\u308a\u5024\u3092\u30bf\u30d7\u30eb\u5f62\u5f0f\u3067\u53d7\u3051\u53d6\u308a\u3001\u5404\u30c7\u30b3\u30fc\u30c9\u30b9\u30c6\u30c3\u30d7\u306e\u51fa\u529b\u53d6\u308a\u51fa\u3057\u3092\u7c21\u7d20\u5316\u3057\u307e\u3059\u3002\u30ad\u30e3\u30c3\u30b7\u30e5\u3092\u6709\u52b9\u306b\u3057\u3001\u30a2\u30c6\u30f3\u30b7\u30e7\u30f3\u3068\u96a0\u308c\u72b6\u614b\u306e\u51fa\u529b\u3092\u7121\u52b9\u306b\u3057\u3066\u3044\u308b\u305f\u3081\u3001\u30ed\u30b8\u30c3\u30c8\u3068KV\u30ad\u30e3\u30c3\u30b7\u30e5\u3092\u9806\u306b\u53d6\u308a\u51fa\u305b\u307e\u3059\u3002\u901f\u5ea6\u5411\u4e0a\u306f\u672a\u8a08\u6e2c\u3067\u3059\u3002",
+  "error_msg": null,
+  "timestamp": "2026-12-09T14:05:42.787746",
+  "llm_cost": 0.04513,
+  "llm_model": "headless/codex@gpt-6.2-sol",
+  "headless_prompt_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/results/vpo2_control/shinka/gen_7/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

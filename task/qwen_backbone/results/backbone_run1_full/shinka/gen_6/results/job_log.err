@@ -1,0 +1,18 @@
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 320/320 [00:00<00:00, 5825.14it/s]
+Traceback (most recent call last):
+  File "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_backbone/results/backbone/shinka/evaluate.py", line 203, in main
+    score = _evaluate(program_path, public)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_backbone/results/backbone/shinka/evaluate.py", line 119, in _evaluate
+    decode = _load_decode(program_path, source)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_backbone/results/backbone/shinka/evaluate.py", line 48, in _load_decode
+    return module.decode_greedy
+           ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'qwen_candidate' has no attribute 'decode_greedy'

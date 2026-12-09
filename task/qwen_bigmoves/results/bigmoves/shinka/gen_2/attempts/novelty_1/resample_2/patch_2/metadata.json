@@ -1,0 +1,17 @@
+{
+  "generation": 2,
+  "novelty_attempt": 1,
+  "resample_attempt": 2,
+  "patch_attempt": 2,
+  "success": false,
+  "num_applied": 0,
+  "patch_name": "none",
+  "patch_description": "none",
+  "error_msg": "Could not extract code from patch string",
+  "timestamp": "2026-12-08T17:33:54.644560",
+  "llm_cost": 0.0,
+  "llm_model": "headless/antigravity",
+  "headless_prompt_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_2/attempts/novelty_1/resample_2/patch_2/headless_prompt.md",
+  "headless_route": "acp",
+  "headless_acp_exit_code": 0
+}

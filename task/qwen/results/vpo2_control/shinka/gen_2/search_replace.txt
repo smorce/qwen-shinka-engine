@@ -1,0 +1,14 @@
+<NAME>
+skip_redundant_generated_copy
+</NAME>
+<DESCRIPTION>
+When generated_ids is long, argmax already writes directly into generated_ids[:, step] (next_ids is a view), and masked_fill_ is in-place on that view, so the subsequent `generated_ids[:, step] = next_ids` is a redundant self-copy kernel launch each step. Skip it in that case to save a kernel launch per decode step. Token outputs are unchanged.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        generated_ids[:, step] = next_ids
+=======
+        if generated_ids.dtype != torch.long:
+            generated_ids[:, step] = next_ids
+>>>>>>> REPLACE
+</DIFF>

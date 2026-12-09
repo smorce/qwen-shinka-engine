@@ -1,0 +1,20 @@
+<NAME>
+unpack_tuple_output
+</NAME>
+<DESCRIPTION>
+モデルの戻り値をタプル形式で受け取り、各デコードステップの出力取り出しを簡素化します。キャッシュを有効にし、アテンションと隠れ状態の出力を無効にしているため、ロジットとKVキャッシュを順に取り出せます。速度向上は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+            output_hidden_states=False,
+        )
+        past_key_values = outputs.past_key_values
+        logits = outputs.logits[:, -1, :]
+=======
+            output_hidden_states=False,
+            return_dict=False,
+        )
+        model_logits, past_key_values = outputs
+        logits = model_logits[:, -1, :]
+>>>>>>> REPLACE
+</DIFF>

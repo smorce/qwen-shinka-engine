@@ -1,0 +1,7 @@
+The task cannot be completed from the prompt as given because the required code inputs are missing:
+
+- The instructions state that the full current program is in the user message and reference provided context programs, but `# Previous Messages` is `[]` and `# User Request` contains only `The previous attempt failed. Try again.`
+- No program code, `EVOLVE-BLOCK-START` / `EVOLVE-BLOCK-END` markers, `decode_greedy` implementation or signature, static buffer definitions, CUDA graph skeleton, INT8 LM head implementation, or context programs were included in the message.
+- Because tool use and reading or listing files are explicitly prohibited by the instructions, the missing source program cannot be retrieved from the workspace.
+
+To proceed, include the full current program (with `EVOLVE-BLOCK-START` / `EVOLVE-BLOCK-END`) and any reference context programs in the prompt, or remove the restriction on reading files.

@@ -1,0 +1,26 @@
+model=nomic-ai/CodeRankEmbed
+port=18080
+threads=4
+CUDA_VISIBLE_DEVICES=""
+model_dir=auto (venv snapshot or Hugging Face Hub)
+HF_HOME=/home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/embedding/.venv/hf-home
+HF_HUB_DISABLE_IMPLICIT_TOKEN=1
+HF_TOKEN=<unset>
+HF_TOKEN_PATH=<unset>
+HF_HOME/token=absent
+INFO:     Started server process [1926122]
+INFO:     Waiting for application startup.
+<All keys matched successfully>
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18080 (Press CTRL+C to quit)
+INFO:     127.0.0.1:56338 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39260 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43038 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54326 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57582 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39866 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60646 - "POST /v1/embeddings HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1926122]

@@ -1,0 +1,21 @@
+Model: Qwen/Qwen3.5-0.8B; program: /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_backbone/results/backbone/shinka/gen_1/main.py
+Reference field-notes: input_tokens=187, output_tokens=64
+Reference warehouse-sql: input_tokens=187, output_tokens=64
+Reference route-reasoning: input_tokens=197, output_tokens=64
+Reference translation: input_tokens=198, output_tokens=64
+metrics.json: {
+  "combined_score": 0.0,
+  "public": {
+    "decode_tok_s": 0.0,
+    "token_match_rate": 1.0,
+    "ref_ppl": 1.406298113806552,
+    "cand_ppl": 1.406298113806552,
+    "ppl_ratio": 1.0,
+    "vram_peak_mib": null
+  }
+}
+correct.json: {
+  "correct": false,
+  "error": "Generated tokens differ between the two return_logits modes."
+}
+Evaluation wall time: 19.050 s

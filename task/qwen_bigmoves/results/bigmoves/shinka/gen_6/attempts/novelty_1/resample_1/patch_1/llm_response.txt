@@ -1,0 +1,73 @@
+<NAME>
+pack_int8_weight_tiles
+</NAME>
+<DESCRIPTION>
+INT8 の LM ヘッド重みを、Triton が読み出す語彙タイルと隠れ次元チャンクの順に初期化時に並べ替えます。内積ループの各反復で参照する重みを連続領域に配置し、語彙全体を走査する際のメモリアクセスの局所性を高めます。量子化済み重みの要素数は同じで、内積の加算順序、選別の誤差上界とマージン、cuBLASLt による再採点、同点処理は元の実装と同一です。スループットへの効果は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+    # Coarse dot product
+    if MMA:
+        lanes = tl.arange(0, 16)
+        acc = tl.zeros((R, 16), tl.float32)
+        for block in range(K // TK):
+            k = block * TK + cols
+            weights = tl.load(q + rows[:, None] * K + k[None, :],
+                              mask=valid[:, None], other=0).to(tl.bfloat16)
+            hidden = tl.load(h + k)
+            rhs = tl.where(lanes[None, :] == 0, hidden[:, None], 0).to(tl.bfloat16)
+            acc = tl.dot(weights, rhs, acc)
+        dot = tl.sum(tl.where(lanes[None, :] == 0, acc, 0.0), axis=1)
+    else:
+        acc = tl.zeros((R, TK), tl.float32)
+        for block in tl.static_range(K // TK):
+            k = block * TK + cols
+            weights = tl.load(q + rows[:, None] * K + k[None, :],
+                              mask=valid[:, None], other=0).to(tl.float32)
+            hidden = tl.load(h + k).to(tl.float32)
+            acc += weights * hidden[None, :]
+        dot = tl.sum(acc, axis=1)
+=======
+    # 各隠れ次元チャンクの重みを、語彙タイル内で連続して読み出す。
+    row_offsets = tl.arange(0, R) * TK
+    tile_weights = q + tile * (R * K) + row_offsets[:, None] + cols[None, :]
+    if MMA:
+        lanes = tl.arange(0, 16)
+        acc = tl.zeros((R, 16), tl.float32)
+        for block in range(K // TK):
+            k = block * TK + cols
+            weights = tl.load(tile_weights + block * (R * TK),
+                              mask=valid[:, None], other=0).to(tl.bfloat16)
+            hidden = tl.load(h + k)
+            rhs = tl.where(lanes[None, :] == 0, hidden[:, None], 0).to(tl.bfloat16)
+            acc = tl.dot(weights, rhs, acc)
+        dot = tl.sum(tl.where(lanes[None, :] == 0, acc, 0.0), axis=1)
+    else:
+        acc = tl.zeros((R, TK), tl.float32)
+        for block in tl.static_range(K // TK):
+            k = block * TK + cols
+            weights = tl.load(tile_weights + block * (R * TK),
+                              mask=valid[:, None], other=0).to(tl.float32)
+            hidden = tl.load(h + k).to(tl.float32)
+            acc += weights * hidden[None, :]
+        dot = tl.sum(acc, axis=1)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        self.q = empty(weight.shape, torch.int8)
+=======
+        self.q = empty(
+            (self.tiles, _HIDDEN // self.tile_k, self.rows, self.tile_k),
+            torch.int8,
+        )
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+            self.q[span] = qq.to(torch.int8)
+=======
+            # 語彙タイル、隠れ次元チャンク、タイル内の語彙行の順に格納する。
+            packed = qq.to(torch.int8).view(
+                -1, self.rows, _HIDDEN // self.tile_k, self.tile_k,
+            ).transpose(1, 2)
+            first_tile = start // self.rows
+            self.q[first_tile:first_tile + packed.shape[0]].copy_(packed)
+>>>>>>> REPLACE
+</DIFF>

@@ -1,0 +1,13 @@
+<NAME>
+source_required
+</NAME>
+<DESCRIPTION>
+現在のメッセージには、変更対象の EVOLVE-BLOCK が含まれていません。`decode_greedy` の実装、EOS 読み戻し周期 K、静的バッファの更新順序、INT8 ヘッドの境界値と再スコアリング処理を確認するには、現行コードが必要です。EVOLVE-BLOCK の全文を貼り付けてください。
+</DESCRIPTION>
+<CODE>
+```python
+# EVOLVE-BLOCK-START
+# 現行コードが未提示のため、適用可能なパッチはありません。
+# EVOLVE-BLOCK-END
+```
+</CODE>

@@ -1,0 +1,7 @@
+The task cannot be completed as given because the current program is missing from the prompt:
+
+- The instructions state `"The full current program is in the user message"` and require preserving all bytes outside `EVOLVE-BLOCK-START` / `EVOLVE-BLOCK-END`, the `decode_greedy` signature/return contract, and the existing INT8-screened LM head implementation.
+- However, `# Previous Messages` is `[]` and `# User Request` only contains `"The previous attempt failed. Try again."`, with no program source included.
+- Because the instructions also forbid using tools or reading files (`"Do not use tools, do not read or list files"`), I cannot inspect the target file and cannot safely fabricate or preserve code outside `EVOLVE-BLOCK`.
+
+Please resend the request with the full current program included in the prompt.

@@ -1,0 +1,16 @@
+{
+  "generation": 2,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "skip_cache_flag_and_direct_kwargs",
+  "patch_description": "Specialisation: speed\nThe idea is to cut the per-step `outputs.logits[:, -1, :]` slice, which creates a view on every step. With `logits_to_keep=1`, the logits are already shaped (batch, 1, vocab), so `logits[:, 0]` would be an equivalent choice.\nThe more useful lever is reducing Python and kernel-launch overhead in the hot loop. When `return_logits` is False, the per-token work is dominated by tiny ops: argmax, masked_fill, eq, index assignment, and unsqueeze. Writing `next_ids` directly as an (B,1) view through `argmax(dim=-1, keepdim=True)` makes `current_ids` available without a separate unsqueeze, which removes one view op from each step. Token outputs, logits, the cache and EOS behaviour stay identical.\nAlso, `generated_ids[:, step:step+1] = next_ids` keeps the shapes consistent.",
+  "error_msg": null,
+  "timestamp": "2026-12-09T14:11:28.344759",
+  "specialisation": "speed",
+  "llm_cost": 0.0500318,
+  "llm_model": "headless/claude@claude-opus-5-5",
+  "headless_prompt_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/results/vpo2_trial/shinka/gen_2/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

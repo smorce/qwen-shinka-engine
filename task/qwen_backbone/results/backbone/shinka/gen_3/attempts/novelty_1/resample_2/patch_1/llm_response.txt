@@ -1,0 +1,76 @@
+<NAME>
+fuse_residual_rmsnorm
+</NAME>
+<DESCRIPTION>
+静的デコードの残差加算と直後の RMSNorm を Triton の単一カーネルに融合します。残差和は正規化前に BF16 へ丸め、正規化と重みの適用は従来と同じ順序で FP32 で行います。最終層の正規化結果は LM ヘッドが参照する固定バッファへ直接書き込みます。両方の return_logits モードが同じグラフを再生します。Triton と PyTorch では総和の順序が異なり得るため、トークン一致率、パープレキシティ、速度は実機での確認が必要です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+class _StaticDecoder:
+=======
+@triton.jit
+def _residual_rmsnorm(
+    Residual, Update, Weight, Sum, Normalized,
+    EPS: tl.constexpr, WIDTH: tl.constexpr, SAVE_SUM: tl.constexpr,
+):
+    cols = tl.arange(0, WIDTH)
+    residual = tl.load(Residual + cols).to(tl.float32)
+    update = tl.load(Update + cols).to(tl.float32)
+    # 残差加算の BF16 丸めを済ませてから正規化する。
+    rounded = (residual + update).to(tl.bfloat16)
+    if SAVE_SUM:
+        tl.store(Sum + cols, rounded)
+    x = rounded.to(tl.float32)
+    variance = tl.sum(x * x, axis=0) * (1.0 / WIDTH)
+    scale = 1.0 + tl.load(Weight + cols).to(tl.float32)
+    normalized = (x * tl.rsqrt(variance + EPS)) * scale
+    tl.store(Normalized + cols, normalized)
+class _StaticDecoder:
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        for layer, state in zip(self.backbone.layers, self.layer_states):
+            residual = hidden
+            hidden = layer.input_layernorm(hidden)
+            if layer.layer_type == "linear_attention":
+                hidden = self._gated_delta(layer.linear_attn, hidden, *state)
+            else:
+                hidden = self._attention(layer.self_attn, hidden, *state, cos, sin, mask)
+            hidden = residual + hidden
+            residual = hidden
+            hidden = layer.post_attention_layernorm(hidden)
+            hidden = residual + layer.mlp(hidden)
+        self.hidden_buf.copy_(self.backbone.norm(hidden)[:, -1, :])
+=======
+        layers = self.backbone.layers
+        eps = self.backbone.config.rms_norm_eps
+        residual = hidden
+        hidden = layers[0].input_layernorm(hidden)
+        for index, (layer, state) in enumerate(zip(layers, self.layer_states)):
+            if layer.layer_type == "linear_attention":
+                update = self._gated_delta(layer.linear_attn, hidden, *state)
+            else:
+                update = self._attention(layer.self_attn, hidden, *state, cos, sin, mask)
+            attention_sum = torch.empty_like(residual)
+            normalized = torch.empty_like(residual)
+            _residual_rmsnorm[(1,)](
+                residual, update, layer.post_attention_layernorm.weight,
+                attention_sum, normalized, eps, _HIDDEN, True,
+                num_warps=4, enable_fp_fusion=False,
+            )
+            update = layer.mlp(normalized)
+            if index + 1 < len(layers):
+                residual = torch.empty_like(attention_sum)
+                hidden = torch.empty_like(attention_sum)
+                _residual_rmsnorm[(1,)](
+                    attention_sum, update, layers[index + 1].input_layernorm.weight,
+                    residual, hidden, eps, _HIDDEN, True,
+                    num_warps=4, enable_fp_fusion=False,
+                )
+            else:
+                _residual_rmsnorm[(1,)](
+                    attention_sum, update, self.backbone.norm.weight,
+                    self.hidden_buf, self.hidden_buf, eps, _HIDDEN, False,
+                    num_warps=4, enable_fp_fusion=False,
+                )
+>>>>>>> REPLACE
+</DIFF>

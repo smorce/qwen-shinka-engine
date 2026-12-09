@@ -1,0 +1,16 @@
+{
+  "generation": 9,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "reuse_cache_drop_outputs_ref",
+  "patch_description": "Specialisation: memory\nDrop the reference to the full `outputs` object right after extracting the cache and logits. The `ModelOutput` holds onto the logits tensor and any auxiliary outputs. Freeing it before the argmax and bookkeeping lets the caching allocator recycle those blocks sooner. This lowers peak residency and allocator churn across steps. Decode math, tokens, logits and the cache are unchanged.",
+  "error_msg": null,
+  "timestamp": "2026-12-09T14:19:29.773173",
+  "specialisation": "memory",
+  "llm_cost": 0.0578278,
+  "llm_model": "headless/claude@claude-opus-5-5",
+  "headless_prompt_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/results/vpo2_trial/shinka/gen_9/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

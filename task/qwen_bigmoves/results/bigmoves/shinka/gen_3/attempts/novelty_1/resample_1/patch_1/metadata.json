@@ -1,0 +1,15 @@
+{
+  "generation": 3,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "fused_screen_pipeline",
+  "patch_description": "Inspired by the prior programs' screening approach, this version fuses multiple small Triton kernels to reduce launch overhead in the CUDA-graphed screening path. Key changes: (1) Fuse _prepare_hidden norm computation into the first tile of _intervals, eliminating a kernel launch. (2) Fuse threshold computation into _pack_survivors so each block computes the global threshold locally, eliminating another launch. (3) Use a wider _gather kernel (one program handles multiple rows) to reduce launch count. (4) Tighten the decode loop with fully local variable caching to minimize Python attribute lookups per step. (5) Use a dedicated _intervals kernel variant with wider tiles for better memory throughput on the coarse scoring pass.",
+  "error_msg": null,
+  "timestamp": "2026-12-08T17:35:52.779814",
+  "llm_cost": 0.399065,
+  "llm_model": "headless/claude",
+  "headless_prompt_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_3/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

@@ -1,0 +1,14 @@
+<NAME>
+inplace_eos_fill
+</NAME>
+<DESCRIPTION>
+Specialisation: memory
+argmax が生成したトークン ID をその場で更新し、EOS マスク適用時の一時テンソルの割り当てを省きます。終了済み系列の EOS 埋め、出力形状、ロジット、KV キャッシュは従来どおりです。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+=======
+            next_ids.masked_fill_(finished, eos_token_id)
+>>>>>>> REPLACE
+</DIFF>

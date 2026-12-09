@@ -1,0 +1,3 @@
+# EVOLVE-BLOCK-START
+# 現行コードが未提示のため、適用可能なパッチはありません。
+# EVOLVE-BLOCK-END

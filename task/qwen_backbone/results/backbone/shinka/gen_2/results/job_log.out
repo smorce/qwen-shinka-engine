@@ -1,0 +1,21 @@
+Model: Qwen/Qwen3.5-0.8B; program: /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_backbone/results/backbone/shinka/gen_2/main.py
+Reference field-notes: input_tokens=187, output_tokens=64
+Reference warehouse-sql: input_tokens=187, output_tokens=64
+Reference route-reasoning: input_tokens=197, output_tokens=64
+Reference translation: input_tokens=198, output_tokens=64
+metrics.json: {
+  "combined_score": 0.0,
+  "public": {
+    "decode_tok_s": 0.0,
+    "token_match_rate": null,
+    "ref_ppl": 1.406298113806552,
+    "cand_ppl": null,
+    "ppl_ratio": null,
+    "vram_peak_mib": null
+  }
+}
+correct.json: {
+  "correct": false,
+  "error": "'Qwen3_5RMSNorm' object has no attribute 'variance_epsilon'"
+}
+Evaluation wall time: 10.426 s

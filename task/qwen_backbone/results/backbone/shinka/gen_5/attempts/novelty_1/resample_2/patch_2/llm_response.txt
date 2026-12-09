@@ -1,0 +1,80 @@
+<NAME>
+fused_residual_rmsnorm
+</NAME>
+<DESCRIPTION>
+静的デコードで残差加算と直後の RMSNorm を融合し、カーネル起動と中間テンソルへの書き込みを減らします。残差和は元の dtype に丸めてから FP32 で正規化し、Qwen の 1 + weight を適用します。MLP 後の加算は次の層の入力正規化と融合し、最終層では既存の隠れ状態バッファへ直接書き込みます。両返却モードで同じデコードグラフを使います。SEARCH には現行コードのインデントと最終正規化の直前にある空行を含めています。速度とトークン一致率は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+    def step(self):
+        hidden = self.backbone.embed_tokens(self.head.token_input)
+        cos = self.cos.index_select(1, self.pos_buf)
+        sin = self.sin.index_select(1, self.pos_buf)
+        # 未来位置を -inf にし、同じマスクを全注意層で共有する。
+        mask = (self.arange_buf > self.pos_buf).view(1, 1, 1, _MAX_CONTEXT)
+        mask = torch.zeros_like(mask, dtype=torch.float32).masked_fill_(mask, float("-inf"))
+        for layer, state in zip(self.backbone.layers, self.layer_states):
+            residual = hidden
+            hidden = layer.input_layernorm(hidden)
+            if layer.layer_type == "linear_attention":
+                hidden = self._gated_delta(layer.linear_attn, hidden, *state)
+            else:
+                hidden = self._attention(layer.self_attn, hidden, *state, cos, sin, mask)
+            hidden = residual + hidden
+            residual = hidden
+            hidden = layer.post_attention_layernorm(hidden)
+            hidden = residual + layer.mlp(hidden)
+        self.hidden_buf.copy_(self.backbone.norm(hidden)[:, -1, :])
+=======
+    @staticmethod
+    @triton.jit
+    def _fused_residual_norm_kernel(residual, update, weight, summed, normalized,
+                                    EPS: tl.constexpr, SAVE_SUM: tl.constexpr,
+                                    B: tl.constexpr):
+        cols = tl.arange(0, B)
+        total = tl.load(residual + cols).to(tl.float32) + tl.load(update + cols).to(tl.float32)
+        # 残差加算と正規化の間で元の dtype に丸める。
+        rounded = total.to(residual.dtype.element_ty)
+        if SAVE_SUM:
+            tl.store(summed + cols, rounded)
+        x = rounded.to(tl.float32)
+        mean_square = tl.sum(x * x, axis=0) * (1.0 / B)
+        gain = 1.0 + tl.load(weight + cols).to(tl.float32)
+        tl.store(normalized + cols, (x * tl.rsqrt(mean_square + EPS)) * gain)
+    def _fused_residual_norm(self, residual, update, norm, output=None):
+        save_sum = output is None
+        summed = torch.empty_like(residual) if save_sum else output
+        normalized = torch.empty_like(residual) if save_sum else output
+        self._fused_residual_norm_kernel[(1,)](
+            residual, update, norm.weight, summed, normalized,
+            norm.eps, save_sum, _HIDDEN, num_warps=4, enable_fp_fusion=False,
+        )
+        return summed, normalized
+    def step(self):
+        residual = self.backbone.embed_tokens(self.head.token_input)
+        cos = self.cos.index_select(1, self.pos_buf)
+        sin = self.sin.index_select(1, self.pos_buf)
+        # 未来位置を -inf にし、同じマスクを全注意層で共有する。
+        mask = (self.arange_buf > self.pos_buf).view(1, 1, 1, _MAX_CONTEXT)
+        mask = torch.zeros_like(mask, dtype=torch.float32).masked_fill_(mask, float("-inf"))
+        mlp_update = None
+        for layer, state in zip(self.backbone.layers, self.layer_states):
+            if mlp_update is None:
+                hidden = layer.input_layernorm(residual)
+            else:
+                residual, hidden = self._fused_residual_norm(
+                    residual, mlp_update, layer.input_layernorm,
+                )
+            if layer.layer_type == "linear_attention":
+                attention_update = self._gated_delta(layer.linear_attn, hidden, *state)
+            else:
+                attention_update = self._attention(layer.self_attn, hidden, *state, cos, sin, mask)
+            residual, hidden = self._fused_residual_norm(
+                residual, attention_update, layer.post_attention_layernorm,
+            )
+            mlp_update = layer.mlp(hidden)
+        self._fused_residual_norm(
+            residual, mlp_update, self.backbone.norm, output=self.hidden_buf,
+        )
+>>>>>>> REPLACE
+</DIFF>

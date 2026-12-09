@@ -1,0 +1,13 @@
+<NAME>
+squeeze_single_token_logits
+</NAME>
+<DESCRIPTION>
+`logits_to_keep=1` で長さが 1 に固定されるトークン軸を `squeeze(1)` で取り除き、各ステップのインデックス処理を単一のビュー操作に置き換えます。ロジットの値、形状、dtype を保つため、argmax、KV キャッシュ、EOS の処理は従来どおりです。速度向上幅は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        logits = model_logits[:, -1, :]
+=======
+        logits = model_logits.squeeze(1)
+>>>>>>> REPLACE
+</DIFF>

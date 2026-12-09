@@ -1,0 +1,219 @@
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - Pricing catalog: source=live fetched_at=2026-12-08T08:04:57.472297+00:00 stale=False sha256=10e4d7187d3e45fc4cf8ad909948cd4ea5ed1d7c6ce364e25b0c405c766edd2f
+
+░██████╗██╗░░██╗██╗███╗░░██╗██╗░░██╗░█████╗░   ░█████╗░██╗░░░░░██╗
+██╔════╝██║░░██║██║████╗░██║██║░██╔╝██╔══██╗   ██╔══██╗██║░░░░░██║
+╚█████╗░███████║██║██╔██╗██║█████═╝░███████║   ██║░░╚═╝██║░░░░░██║
+░╚═══██╗██╔══██║██║██║╚████║██╔═██╗░██╔══██║   ██║░░██╗██║░░░░░██║
+██████╔╝██║░░██║██║██║░╚███║██║░╚██╗██║░░██║   ╚█████╔╝███████╗██║
+╚═════╝░╚═╝░░╚═╝╚═╝╚═╝░░╚══╝╚═╝░░╚═╝╚═╝░░╚═╝   ░╚════╝░╚══════╝╚═╝
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - Saved init_program_str to /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/init_program.py
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - Saved evaluate_str to /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/evaluate.py
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - 🖥️  System resources detected:
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO -    • CPU cores: 28
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO -    • Memory: 47.0 GB
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - 🔧 Concurrency settings:
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO -    • Evaluation jobs: 1
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO -    • Proposal jobs: 1
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO -    • DB workers: 1
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - Configured local numeric thread cap per eval process: 28
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - ================================================================================
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - ASYNC EVOLUTION RUN STARTED
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - ================================================================================
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - Max evaluation jobs: 1
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - Max proposal jobs: 1
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - Target generations: 2
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - Language: python
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - Results directory: /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - Log file: /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/evolution_run.log
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - ================================================================================
+2026-12-08 17:05:02 - shinka.database.async_dbase - INFO - 🔧 AsyncDB initialized with 1 workers, 1 concurrent DB ops (WAL mode)
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - Loaded existing API costs: $0.0000
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - Copying initial program from /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/init_program.py
+2026-12-08 17:05:02 - shinka.core.async_runner - INFO - Starting initial program evaluation: /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_0/main.py
+2026-12-08 17:05:02 - shinka.launch.local - INFO - Submitted local process with PID: 1774121
+2026-12-08 17:05:02 - shinka.launch.local - INFO - Launched local command: /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/evaluate.py --program_path /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_0/main.py --results_dir /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/.seed-results-attempts/attempt-55b1db7f24bc4ed49f511bf8c584b13c
+2026-12-08 17:05:53 - shinka.core.async_runner - INFO - Initial program evaluation completed in 51.02s
+2026-12-08 17:06:03 - httpx2 - INFO - HTTP Request: POST http://localhost:18080/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-08 17:06:03 - shinka.embed.embedding - WARNING - Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+2026-12-08 17:06:03 - shinka.core.async_runner - INFO - Initial program embedding computed (cost: $0.0000)
+2026-12-08 17:06:03 - shinka.core.async_runner - INFO - Initial program evaluated - correct: True, combined_score: 41.916545445842466
+2026-12-08 17:06:03 - shinka.database.dbase - INFO - Program e069a4ee-639c-4a5b-ba85-9131654db0d9 added to DB - score: 41.916545445842466.
+2026-12-08 17:06:03 - shinka.database.dbase - INFO - New best program: e069a4ee-639c-4a5b-ba85-9131654db0d9 (gen: 0, score: 41.916545445842466, island: 0)
+                                 Program Evaluation Summary - Gen 0 | Total Cost: $0.00                                 
+╭─────────────┬─────────┬───────────────┬─────────┬─────────────────────────────────┬────────┬────────┬─────────┬──────╮
+│  GenID: 0   │ Island  │    Status     │   Score │ Patch Name                      │ Type   │ Compl… │    Cost │ Time │
+├─────────────┼─────────┼───────────────┼─────────┼─────────────────────────────────┼────────┼────────┼─────────┼──────┤
+│    Best:    │   I-0   │   ✓ Correct   │  41.917 │ initial_program                 │ init   │    1.0 │  $0.000 │ 51.… │
+│   41.917    │         │               │         │                                 │        │        │         │      │
+╰─────────────┴─────────┴───────────────┴─────────┴─────────────────────────────────┴────────┴────────┴─────────┴──────╯
+2026-12-08 17:06:03 - shinka.core.async_runner - INFO - Setup initial program: e069a4ee-639c-4a5b-ba85-9131654db0d9
+2026-12-08 17:06:03 - shinka.core.async_runner - INFO - Generation 0 completed during setup
+2026-12-08 17:06:03 - shinka.core.async_runner - INFO - Verifying database is ready for sampling...
+2026-12-08 17:06:03 - shinka.core.async_runner - INFO - Database ready - 1 program(s) available for sampling
+2026-12-08 17:06:03 - shinka.core.async_runner - INFO - Database verification completed - ready for proposal generation
+2026-12-08 17:06:03 - shinka.core.async_runner - INFO - 🔄 Job monitor task started
+2026-12-08 17:06:03 - shinka.core.async_runner - INFO - Proposal target=1 (sampling_ewma=0.00s, evaluation_ewma=0.00s, timing_samples=0, active_proposals=0, running_jobs=0)
+2026-12-08 17:06:03 - shinka.core.async_runner - INFO - Starting 1 new proposals. Pipeline: 0/1 (running_jobs=0, active_proposals=0/1), Remaining completed work: 1 (completed=1/2, next_generation=1)
+2026-12-08 17:06:03 - shinka.core.async_runner - INFO - Started proposal task for generation 1 (cost: $0.0000)
+2026-12-08 17:06:03 - shinka.core.async_runner - INFO - Generating proposal for generation 1
+2026-12-08 17:06:03 - shinka.database.parents - INFO - Island 0 => Probabilities: [1.0]
+2026-12-08 17:06:03 - shinka.database.parents - INFO - Island 0 => Scores: [41.916545445842466]
+2026-12-08 17:06:03 - shinka.database.parents - INFO - Sampled parent e069a4ee-639c-4a5b-ba85-9131654db0d9 (Gen: 0, Score: 41.9165, Children: 0, Island: 0)
+              Parent & Context Sampling Summary - Gen 1 | Total Cost: $0.00 (Novelty: 1/1, Resample: 1/2)               
+┏━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━┳━━━━━━━━━┳━━━━━━┓
+┃ Role        ┃ Gen  ┃ Island  ┃  ✓/✗  ┃    Score ┃ Patch Name                      ┃ Type   ┃ Compl… ┃    Cost ┃ Time ┃
+┡━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━╇━━━━━━━━━╇━━━━━━┩
+│ PARENT      │  0   │   I-0   │   ✓   │   41.917 │ initial_program                 │ init   │    1.0 │  $0.000 │ 51.… │
+└─────────────┴──────┴─────────┴───────┴──────────┴─────────────────────────────────┴────────┴────────┴─────────┴──────┘
+2026-12-08 17:06:03 - shinka.core.async_runner - INFO - Generated patch type: full
+2026-12-08 17:06:03 - shinka.llm.llm - INFO - ==> SAMPLING:
+  headless/codex@gpt-6.2-sol       1.0000
+  headless/claude                  0.0000
+  headless/antigravity             0.0000
+2026-12-08 17:06:03 - shinka.llm.llm - INFO - ==> QUERYING: ['headless/codex@gpt-6.2-sol', '/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka']
+2026-12-08 17:08:03 - shinka.llm.llm - INFO - ==> QUERY: API cost: $0.1059
+2026-12-08 17:08:03 - shinka.core.async_runner - INFO - Applying patch with language: python
+2026-12-08 17:08:03 - shinka.core.async_runner - INFO - Patch type for application: full
+                          Patch Metadata - Gen 1/2 - Novelty: 1/1 - Resample: 1/2 - Patch: 1/2                          
+╭──────────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────╮
+│ Field                    │ Value                                                                                     │
+├──────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────┤
+│ patch_type               │ full                                                                                      │
+│ patch_name               │ compact_screened_decode                                                                   │
+│ patch_description        │ 粗採点の語彙タイルは32行とし、隠れ次元のタイルを256要素から128要素に変更します。各プログ  │
+│                          │ ラムのFP32累積器を小さくし、INT8重みの読み込み時のレジスタ圧力を抑えます。候補抽出は2048  │
+│                          │ 行単位で行い、生存候補があるタイルにつき1回のアトミック加算で格納先を確保します。最大候補 │
+│                          │ 数の更新は最終選択カーネルに統合します。候補上限64、誤差上界、BF16丸めの余白、cuBLASLtに  │
+│                          │ よるBF16再採点を維持します。CUDAグラフの捕捉範囲はLMヘッド内です。速度と一致率は未計測で  │
+│                          │ す。                                                                                      │
+│ num_applied              │ 1                                                                                         │
+│ api_costs                │ $0.1059                                                                                   │
+│ error_attempt            │ None                                                                                      │
+│ system_prompt_id         │ None                                                                                      │
+│ model_name               │ headless/codex@gpt-6.2-sol                                                                │
+│ headless_work_dir        │ /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmove │
+│                          │ s/shinka                                                                                  │
+│ diff_summary             │ added: 0; deleted: 30; modified: 113;                                                     │
+╰──────────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────╯
+2026-12-08 17:08:03 - shinka.core.async_runner - INFO - Getting code embedding for generation 1...
+2026-12-08 17:08:11 - httpx2 - INFO - HTTP Request: POST http://localhost:18080/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-08 17:08:11 - shinka.embed.embedding - WARNING - Embedding model 'local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1' has no pricing entry. Defaulting embedding cost to 0.
+2026-12-08 17:08:11 - shinka.core.async_runner - INFO - Code embedding completed for generation 1 (cost: $0.0000)
+2026-12-08 17:08:12 - shinka.launch.local - INFO - Submitted local process with PID: 1777038
+2026-12-08 17:08:12 - shinka.launch.local - INFO - Launched local command: /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/evaluate.py --program_path /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_1/main.py --results_dir /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_1/results
+2026-12-08 17:08:12 - shinka.core.async_runner - INFO - Proposal → Eval: gen 1 submitted for eval (cost: $0.1059, total: $0.1059). Running jobs: 1/1, Proposals: 1/1
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - ✅ Job ProcessWithLogging(PID: 1777038) completed (gen 1) after 51.4s
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - 🔄 Processing 1 completed jobs: gens [1] (cost: $0.1059)
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - 🔄 SAFE PROCESSING: Starting job ProcessWithLogging(PID: 1777038) (gen 1)
+2026-12-08 17:09:03 - shinka.launch.local - INFO - Monitoring local process with PID: 1777038...
+2026-12-08 17:09:03 - shinka.launch.local - INFO - Process 1777038 completed with return code: 0
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - 📂 RESULTS: Got results for ProcessWithLogging(PID: 1777038): True
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - 📊 RESULTS: ProcessWithLogging(PID: 1777038) correct=True, score=42.05880153981934
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - 💾 DB ADD: Adding program to database for ProcessWithLogging(PID: 1777038) (gen 1)...
+2026-12-08 17:09:03 - shinka.database.dbase - INFO - Program 79b737c8-8d45-4d05-a414-b87b2784d70c added to DB - score: 42.05880153981934.
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - ✅ DB SUCCESS: Program 79b737c8-8d45-4d05-a414-b87b2784d70c successfully added to database for ProcessWithLogging(PID: 1777038) (gen 1)
+2026-12-08 17:09:03 - shinka.database.dbase - INFO - New best program: 79b737c8-8d45-4d05-a414-b87b2784d70c (gen: 1, score: 42.05880153981934, island: 0)
+                                 Program Evaluation Summary - Gen 1 | Total Cost: $0.11                                 
+╭─────────────┬─────────┬───────────────┬─────────┬─────────────────────────────────┬────────┬────────┬─────────┬──────╮
+│  GenID: 1   │ Island  │    Status     │   Score │ Patch Name                      │ Type   │ Compl… │    Cost │ Time │
+├─────────────┼─────────┼───────────────┼─────────┼─────────────────────────────────┼────────┼────────┼─────────┼──────┤
+│    Best:    │   I-0   │   ✓ Correct   │  42.059 │ compact_screened_decode         │ full   │    1.0 │  $0.106 │ 51.… │
+│   42.059    │         │               │         │                                 │        │        │         │      │
+╰─────────────┴─────────┴───────────────┴─────────┴─────────────────────────────────┴────────┴────────┴─────────┴──────╯
+    AsymmetricUCB (c=1.000, eps=0.200, adaptive=True, asym=True, exp_base=1.000, shift_base=True, shift_parent=True,    
+                         log_sum=True, cost_k=0.000, cost_c=0.100, cost_pow=1.00, cost_pct=50)                          
+╭─────────────────────────┬─────┬────────┬─────────┬─────────┬─────────┬─────────┬──────────┬───────┬──────────┬───────╮
+│ arm                     │   n │ n_cost │ tot_co… │ mean_c… │ exploit │ explore │ score_r… │ scor… │    score │  post │
+├─────────────────────────┼─────┼────────┼─────────┼─────────┼─────────┼─────────┼──────────┼───────┼──────────┼───────┤
+│ codex@gpt-6.2-sol       │   1 │      1 │  0.1059 │  0.1059 │  1.0000 │  1.1774 │   2.1774 │ 1.00… │   2.1774 │ 0.00… │
+│ claude                  │   0 │      0 │  0.0000 │       - │  0.0000 │  1.1774 │   1.1774 │ 1.00… │   1.1774 │ 0.50… │
+│ antigravity             │   0 │      0 │  0.0000 │       - │  0.0000 │  1.1774 │   1.1774 │ 1.00… │   1.1774 │ 0.50… │
+╰─────────────────────────┴─────┴────────┴─────────┴─────────┴─────────┴─────────┴──────────┴───────┴──────────┴───────╯
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - New best program found: gen 1, id 79b737... Copied to /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/best
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - ✅ JOB COMPLETE: Finished processing ProcessWithLogging(PID: 1777038) - program 79b737c8-8d45-4d05-a414-b87b2784d70c added (gen 1)
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - ✅ Successfully processed 1/1 jobs
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - ✅ Completed generations updated: 1 -> 2 (cost: $0.1059)
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - Evolution stopping: completed_generations=2, target=2, running_jobs=0, active_proposals=0
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - 🛑 Job monitor setting should_stop signal
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - 🏁 Job monitor setting finalization_complete signal
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - Job monitor task exited
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - 🔄 Performing final embedding recomputation and meta summary...
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - Starting final PCA/embedding recomputation...
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - ⚠️  This may take a while for large datasets...
+2026-12-08 17:09:03 - shinka.database.async_dbase - INFO - Forcing final embedding and cluster recomputation...
+2026-12-08 17:09:03 - shinka.database.async_dbase - INFO - Scheduled embedding recomputation after 10 program additions
+2026-12-08 17:09:03 - shinka.database.dbase - INFO - Not enough programs with embeddings (2) to perform clustering. Need at least 4.
+2026-12-08 17:09:03 - shinka.database.async_dbase - INFO - Background embedding recomputation completed
+2026-12-08 17:09:03 - shinka.database.async_dbase - INFO - Final embedding and cluster recomputation complete.
+2026-12-08 17:09:03 - shinka.core.async_runner - INFO - Final PCA/embedding recomputation completed successfully
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - 🏁 All final operations completed, proceeding to cleanup...
+2026-12-08 17:09:04 - shinka.database.async_dbase - INFO - 🔧 Closing async database with monitoring...
+2026-12-08 17:09:04 - shinka.database.async_dbase - INFO - Async database closed
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - ================================================================================
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - ASYNC EVOLUTION COMPLETED
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - ================================================================================
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Target generations: 2
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Generations with a program: 2 of 2
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Failed generations (no program; not proposed again, also not on resume): 0
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Total proposals generated: 1
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Total API cost: $0.1059
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Total runtime: 241.57 seconds
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Average time per proposal: 241.57 seconds
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - ----------------------------------------
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - FINAL OPERATIONS STATUS:
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - PCA/Embedding recomputation: COMPLETED
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Meta summary generation: SKIPPED (no meta summarizer)
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - ----------------------------------------
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - ----------------------------------------
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - TIMING BOTTLENECK SUMMARY:
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Programs analyzed: 1 (generation > 0 with persisted metadata)
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Sampling: mean=128.37s median=128.37s p90=128.37s max=128.37s (n=1)
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Evaluation: mean=51.43s median=51.43s p90=51.43s max=51.43s (n=1)
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Eval->Postprocess Wait: mean=0.00s median=0.00s p90=0.00s max=0.00s (n=1)
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Postprocess Hot Path: mean=0.02s median=0.02s p90=0.02s max=0.02s (n=1)
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Postprocess->Apply Wait: mean=0.00s median=0.00s p90=0.00s max=0.00s (n=1)
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Side-Effect Apply: mean=0.01s median=0.01s p90=0.01s max=0.01s (n=1)
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Pipeline Unaccounted: mean=0.00s median=0.00s p90=0.00s max=0.00s (n=1)
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - End-to-End w/ Side Effects: mean=179.83s median=179.83s p90=179.83s max=179.83s (n=1)
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Top Eval->Postprocess Waits: gen 1=0.0s
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Top Postprocess->Apply Waits: gen 1=0.0s
+2026-12-08 17:09:04 - shinka.core.async_runner - INFO - Top Side-Effect Apply Durations: gen 1=0.0s
+        Program Database Summary                       Best Program              
+╭──────────────────────┬───────────────╮ ╭────────────────┬─────────────────────╮
+│ Metric               │ Value         │ │ Attribute      │ Value               │
+├──────────────────────┼───────────────┤ ├────────────────┼─────────────────────┤
+│ Overall Best Score   │ 42.06         │ │ ID             │ 79b737c8...         │
+│ Total DB Rows        │ 2             │ │ Generation     │ 1                   │
+│ Stored Generations   │ 2 / 2         │ │ Complexity     │ 1.00                │
+│ Failed Generations   │ 0             │ │ Embedding[0]   │ -0.06               │
+│ Seed Programs        │ 1             │ │ Metric: Score  │ 42.06               │
+│ Island Copies        │ 0             │ │ Timestamp      │ 2026-12-08 17:09:03 │
+│ Evolved Programs     │ 1             │ ╰────────────────┴─────────────────────╯
+│ Correct Evolved      │ 1 / 1         │                                         
+│ Correct DB Rows      │ 2 / 2 (100%)  │                                         
+│ Archived Programs    │ 2 / 64 (3%)   │                                         
+│ Island Populations   │ I0: 2         │                                         
+│ Migration Policy     │ 10G, 0%(E)    │                                         
+╰──────────────────────┴───────────────╯                                         
+          Cost & Stats Summary                                                   
+╭──────────────────────────┬───────────╮                                         
+│ Metric                   │ Value     │                                         
+├──────────────────────────┼───────────┤                                         
+│ Total Proposal Cost      │ $0.1059   │                                         
+│ Total Embedding Cost     │ $0.0000   │                                         
+│ Total Novelty Cost       │ $0.0000   │                                         
+│ Total Meta Cost          │ $0.0000   │                                         
+│ Failed/Interrupted Cost  │ $0.0000   │                                         
+│ Total Combined Cost      │ $0.1059   │                                         
+│ Total Compute            │ 0h 1m 42s │                                         
+╰──────────────────────────┴───────────╯                                         
+                                            Top 10 Best Performing Programs                                             
+╭──────┬──────┬────┬────────┬──────────┬────────────────────────────────┬────────┬────────┬────────┬───────────────────╮
+│ Rank │ Gen  │ ✓… │  Score │ Complex… │ Patch Name                     │ Type   │ Island │ Child… │ Timestamp         │
+├──────┼──────┼────┼────────┼──────────┼────────────────────────────────┼────────┼────────┼────────┼───────────────────┤
+│  #1  │  1   │ ✓  │ 42.059 │      1.0 │ compact_screened_decode        │ full   │   I0   │      0 │ 2026-12-08        │
+│      │      │    │        │          │                                │        │        │        │ 17:09:03          │
+├──────┼──────┼────┼────────┼──────────┼────────────────────────────────┼────────┼────────┼────────┼───────────────────┤
+│  #2  │  0   │ ✓  │ 41.917 │      1.0 │ initial_program                │ init   │   I0   │      1 │ 2026-12-08        │
+│      │      │    │        │          │                                │        │        │        │ 17:06:03          │
+╰──────┴──────┴────┴────────┴──────────┴────────────────────────────────┴────────┴────────┴────────┴───────────────────╯

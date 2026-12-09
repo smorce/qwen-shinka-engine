@@ -1,0 +1,44 @@
+<NAME>
+fuse_post_attention_rmsnorm
+</NAME>
+<DESCRIPTION>
+注意層の残差加算と直後の RMSNorm を各層で１回の Triton カーネル起動にまとめます。残差加算の結果を BF16 に丸めてから FP32 で正規化し、正規化結果は注意層の出力バッファに上書きします。両返却モードが使う静的デコードに適用します。検索範囲を短くし、ループの先頭や末尾の空行に依存しないようにしました。速度とトークン一致率は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+    def step(self):
+        hidden = self.backbone.embed_tokens(self.head.token_input)
+=======
+    @staticmethod
+    @triton.jit
+    def _post_attention_rmsnorm(
+        residual, attention, weight, summed, N: tl.constexpr, EPS: tl.constexpr,
+    ):
+        cols = tl.arange(0, N)
+        lhs = tl.load(residual + cols).to(tl.float32)
+        rhs = tl.load(attention + cols).to(tl.float32)
+        # 残差加算の BF16 丸めを正規化の前に行う。
+        rounded = (lhs + rhs).to(tl.bfloat16)
+        tl.store(summed + cols, rounded)
+        x = rounded.to(tl.float32)
+        variance = tl.sum(x * x, axis=0) * (1.0 / N)
+        gain = 1.0 + tl.load(weight + cols).to(tl.float32)
+        tl.store(attention + cols, (x * tl.rsqrt(variance + EPS)) * gain)
+    def step(self):
+        hidden = self.backbone.embed_tokens(self.head.token_input)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+            hidden = residual + hidden
+            residual = hidden
+            hidden = layer.post_attention_layernorm(hidden)
+            hidden = residual + layer.mlp(hidden)
+=======
+            summed = torch.empty_like(residual)
+            self._post_attention_rmsnorm[(1,)](
+                residual, hidden, layer.post_attention_layernorm.weight, summed,
+                _HIDDEN, self.backbone.config.rms_norm_eps,
+                num_warps=4, enable_fp_fusion=False,
+            )
+            hidden = summed + layer.mlp(hidden)
+>>>>>>> REPLACE
+</DIFF>

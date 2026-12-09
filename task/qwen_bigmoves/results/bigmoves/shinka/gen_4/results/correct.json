@@ -1,0 +1,4 @@
+{
+  "correct": false,
+  "error": "at 18:8:\n    cols = tl.arange(0, TK)\n    hsq = tl.zeros((TK,), tl.float32)\n    if tile == 0:\n        tl.store(count_ptr, 0)\n    if MMA:\n        for block in tl.static_range(K // TK):\n            k = block * TK + cols\n            hidden = tl.load(h + k).to(tl.float32)\n            hsq += hidden * hidden\n        lanes = tl.arange(0, 16)\n        acc = tl.zeros((R, 16), tl.float32)\n        for block in range(K // TK):\n        ^\nAssertionError(\"Loop-carried variable hidden has initial type <['64'], fp32> but is re-assigned to <['64'], bf16> in loop! Please make sure that the type stays consistent.\")"
+}

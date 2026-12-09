@@ -1,0 +1,7 @@
+I cannot produce the requested `<NAME>` / `<DESCRIPTION>` / `<CODE>` patch because the required source context is missing from the prompt and tool access is disallowed:
+
+- **Missing current program:** The system instructions state *"The full current program is in the user message"*, and require preserving the `decode_greedy` signature and return contract, static buffer addresses/shapes, capture/replay lifecycle, prefill-to-static handoff, eager fallback, INT8 head bounds/margins/rescoring, and the `EVOLVE-BLOCK-START` / `EVOLVE-BLOCK-END` contents. However, `# Previous Messages` is `[]` and `# User Request` contains only `"The previous attempt failed. Try again."`, with no program code provided.
+- **Missing context programs:** The prompt asks for a novel algorithm inspired by *"the provided context programs"* and *"the examples"*, none of which were included in the message.
+- **Tool restriction:** The prompt explicitly states *"Do not use tools, do not read or list files, and do not ask questions"*, so I cannot read the workspace files to obtain the current implementation or signature.
+
+To proceed, please include the full current program (including the `EVOLVE-BLOCK-START` / `EVOLVE-BLOCK-END` section) and any reference context programs in the prompt, or permit reading the target file from the workspace.

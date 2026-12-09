@@ -1,0 +1,110 @@
+<NAME>
+fuse_simt_hidden_loads
+</NAME>
+<DESCRIPTION>
+Tensor Core を使わない経路で、粗採点と隠れ状態のノルム計算に同じロード結果を使います。各タイルで隠れ状態を走査するループを一つにまとめ、全語彙の INT8 スクリーニングでロード命令とアドレス計算の削減を狙います。各累積の演算順序、ノルムの安全係数、選別マージン、cuBLASLt による候補の再採点は維持します。ノルムは各タイルがローカルで使うため、参照されていなかったグローバルバッファも削除します。速度差は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+# Fused: compute norm in tile 0 and store to global, all tiles read it after a spin-wait.
+# This eliminates the separate _prepare_hidden kernel.
+@triton.jit
+def _intervals_fused(q, scale, b, h, norm_ptr, count_ptr, upper, lower_max,
+                     V: tl.constexpr, K: tl.constexpr, R: tl.constexpr,
+                     TK: tl.constexpr, HN_UP: tl.constexpr, MMA: tl.constexpr):
+    tile = tl.program_id(0)
+    rows = tile * R + tl.arange(0, R)
+    valid = rows < V
+    # Every tile computes the norm (redundant but avoids sync).
+    # With K=1024 and TK=256, this is just 4 loads of 256 floats.
+    cols = tl.arange(0, TK)
+    hsq = tl.zeros((TK,), tl.float32)
+    for block in tl.static_range(K // TK):
+        k = block * TK + cols
+        hv = tl.load(h + k).to(tl.float32)
+        hsq += hv * hv
+    hn = tl.sqrt_rn(tl.sum(hsq, axis=0)) * HN_UP
+    if tile == 0:
+        tl.store(norm_ptr, hn)
+        tl.store(count_ptr, 0)
+    # Coarse dot product
+    if MMA:
+        lanes = tl.arange(0, 16)
+        acc = tl.zeros((R, 16), tl.float32)
+        for block in range(K // TK):
+            k = block * TK + cols
+            weights = tl.load(q + rows[:, None] * K + k[None, :],
+                              mask=valid[:, None], other=0).to(tl.bfloat16)
+            hidden = tl.load(h + k)
+            rhs = tl.where(lanes[None, :] == 0, hidden[:, None], 0).to(tl.bfloat16)
+            acc = tl.dot(weights, rhs, acc)
+        dot = tl.sum(tl.where(lanes[None, :] == 0, acc, 0.0), axis=1)
+    else:
+        acc = tl.zeros((R, TK), tl.float32)
+        for block in tl.static_range(K // TK):
+            k = block * TK + cols
+            weights = tl.load(q + rows[:, None] * K + k[None, :],
+                              mask=valid[:, None], other=0).to(tl.float32)
+            hidden = tl.load(h + k).to(tl.float32)
+            acc += weights * hidden[None, :]
+        dot = tl.sum(acc, axis=1)
+    c = dot * tl.load(scale + rows, mask=valid, other=1.0)
+=======
+@triton.jit
+def _intervals_fused(q, scale, b, h, count_ptr, upper, lower_max,
+                     V: tl.constexpr, K: tl.constexpr, R: tl.constexpr,
+                     TK: tl.constexpr, HN_UP: tl.constexpr, MMA: tl.constexpr):
+    tile = tl.program_id(0)
+    rows = tile * R + tl.arange(0, R)
+    valid = rows < V
+    cols = tl.arange(0, TK)
+    hsq = tl.zeros((TK,), tl.float32)
+    if tile == 0:
+        tl.store(count_ptr, 0)
+    if MMA:
+        for block in tl.static_range(K // TK):
+            k = block * TK + cols
+            hidden = tl.load(h + k).to(tl.float32)
+            hsq += hidden * hidden
+        lanes = tl.arange(0, 16)
+        acc = tl.zeros((R, 16), tl.float32)
+        for block in range(K // TK):
+            k = block * TK + cols
+            weights = tl.load(q + rows[:, None] * K + k[None, :],
+                              mask=valid[:, None], other=0).to(tl.bfloat16)
+            hidden = tl.load(h + k)
+            rhs = tl.where(lanes[None, :] == 0, hidden[:, None], 0).to(tl.bfloat16)
+            acc = tl.dot(weights, rhs, acc)
+        dot = tl.sum(tl.where(lanes[None, :] == 0, acc, 0.0), axis=1)
+    else:
+        # 同じ隠れ状態を内積とノルムの累積に使う。
+        acc = tl.zeros((R, TK), tl.float32)
+        for block in tl.static_range(K // TK):
+            k = block * TK + cols
+            weights = tl.load(q + rows[:, None] * K + k[None, :],
+                              mask=valid[:, None], other=0).to(tl.float32)
+            hidden = tl.load(h + k).to(tl.float32)
+            hsq += hidden * hidden
+            acc += weights * hidden[None, :]
+        dot = tl.sum(acc, axis=1)
+    hn = tl.sqrt_rn(tl.sum(hsq, axis=0)) * HN_UP
+    c = dot * tl.load(scale + rows, mask=valid, other=1.0)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        self.hidden = empty((1, _HIDDEN), torch.bfloat16)
+        self.norm = empty((1,))
+        self.upper = empty((_VOCAB,))
+=======
+        self.hidden = empty((1, _HIDDEN), torch.bfloat16)
+        self.upper = empty((_VOCAB,))
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        _intervals_fused[(self.tiles,)](
+            self.q, self.scale, self.b, h, self.norm, self.count,
+            self.upper, self.lower_max,
+=======
+        _intervals_fused[(self.tiles,)](
+            self.q, self.scale, self.b, h, self.count,
+            self.upper, self.lower_max,
+>>>>>>> REPLACE
+</DIFF>

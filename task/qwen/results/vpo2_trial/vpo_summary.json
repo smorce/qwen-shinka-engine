@@ -1,0 +1,102 @@
+{
+  "programs": [
+    {
+      "id": "6677911e-309e-40b5-b831-087d007551db",
+      "generation": 0,
+      "model": null,
+      "correct": true,
+      "diversity_rejected": false,
+      "combined_score": 40.33703252689042
+    },
+    {
+      "id": "899f60e3-9687-411c-9699-678aeab3865a",
+      "generation": 1,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": true,
+      "diversity_rejected": false,
+      "combined_score": 35.09627651702955
+    },
+    {
+      "id": "e4d37373-0d5c-4ce8-89b4-ab5cb53406c8",
+      "generation": 2,
+      "model": "headless/claude@claude-opus-5-5",
+      "correct": true,
+      "diversity_rejected": false,
+      "combined_score": 37.15917693455392
+    },
+    {
+      "id": "a4ab3820-1b61-491a-98c1-a00136eebf65",
+      "generation": 3,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": true,
+      "diversity_rejected": true,
+      "combined_score": 0.0
+    },
+    {
+      "id": "6a6a8b0a-bcb8-4c46-81cb-52d4855202fc",
+      "generation": 4,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": true,
+      "diversity_rejected": true,
+      "combined_score": 0.0
+    },
+    {
+      "id": "88a80b40-42c4-47c3-b85b-ed320369075a",
+      "generation": 5,
+      "model": "headless/claude@claude-opus-5-5",
+      "correct": true,
+      "diversity_rejected": true,
+      "combined_score": 0.0
+    },
+    {
+      "id": "852c62be-10c6-496f-a9c4-4eeca9920fad",
+      "generation": 6,
+      "model": "headless/claude@claude-opus-5-5",
+      "correct": true,
+      "diversity_rejected": false,
+      "combined_score": 30.817471743137315
+    },
+    {
+      "id": "21075be0-5964-4d16-b8e4-9746389b01dd",
+      "generation": 7,
+      "model": "headless/claude@claude-opus-5-5",
+      "correct": true,
+      "diversity_rejected": false,
+      "combined_score": 29.897644925595635
+    },
+    {
+      "id": "0f2cf392-c098-4db7-8b72-7cd3c5dfa159",
+      "generation": 8,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": true,
+      "diversity_rejected": true,
+      "combined_score": 0.0
+    },
+    {
+      "id": "bd6a524f-33aa-48f0-bd46-bdaf70653ac7",
+      "generation": 9,
+      "model": "headless/claude@claude-opus-5-5",
+      "correct": true,
+      "diversity_rejected": false,
+      "combined_score": 38.1964479851205
+    }
+  ],
+  "best_correct_mutations": {
+    "headless/codex@gpt-6.2-sol": {
+      "id": "899f60e3-9687-411c-9699-678aeab3865a",
+      "generation": 1,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": true,
+      "diversity_rejected": false,
+      "combined_score": 35.09627651702955
+    },
+    "headless/claude@claude-opus-5-5": {
+      "id": "bd6a524f-33aa-48f0-bd46-bdaf70653ac7",
+      "generation": 9,
+      "model": "headless/claude@claude-opus-5-5",
+      "correct": true,
+      "diversity_rejected": false,
+      "combined_score": 38.1964479851205
+    }
+  }
+}

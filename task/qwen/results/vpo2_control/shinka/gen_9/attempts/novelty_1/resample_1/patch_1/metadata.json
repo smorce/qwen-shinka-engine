@@ -1,0 +1,15 @@
+{
+  "generation": 9,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "return_tuple_outputs",
+  "patch_description": "Pass return_dict=False (plus explicit output_attentions/output_hidden_states=False) so the model returns a plain tuple instead of constructing a ModelOutput dataclass each step, reducing Python overhead in the per-token decode loop. Prior program with this change scored 36.17 vs 32.14. Outputs, logits and cache are unchanged.",
+  "error_msg": null,
+  "timestamp": "2026-12-09T14:07:56.470677",
+  "llm_cost": 0.057991799999999996,
+  "llm_model": "headless/claude@claude-opus-5-5",
+  "headless_prompt_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/results/vpo2_control/shinka/gen_9/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

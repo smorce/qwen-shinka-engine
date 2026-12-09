@@ -1,0 +1,44 @@
+{
+  "checked_at": "2026-12-09T04:56:54.035779+00:00",
+  "providers": {
+    "codex": {
+      "auth": "chatgpt",
+      "plan": "plus",
+      "quota_plan": "plus",
+      "ordinary_usage_allowed": true,
+      "credits": {
+        "hasCredits": false,
+        "unlimited": false,
+        "balance": "0E-10"
+      },
+      "windows": {
+        "primary": {
+          "usedPercent": 1,
+          "windowDurationMins": 300,
+          "resetsAt": 1796810153
+        },
+        "secondary": {
+          "usedPercent": 16,
+          "windowDurationMins": 10080,
+          "resetsAt": 1797378505
+        }
+      },
+      "ok": true
+    },
+    "claude": {
+      "loggedIn": true,
+      "authMethod": "claude.ai",
+      "apiProvider": "firstParty",
+      "subscriptionType": "pro",
+      "usage_screen": [
+        "0% used",
+        "█▌ 3% used",
+        "Estimated cost: $0.0000",
+        "Total duration (API): 0s",
+        "Usage credits are off · /usage-credits to turn them on"
+      ],
+      "ok": true
+    }
+  },
+  "ok": true
+}

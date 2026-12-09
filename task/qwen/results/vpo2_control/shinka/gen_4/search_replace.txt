@@ -1,0 +1,17 @@
+<NAME>
+select_decode_views
+</NAME>
+<DESCRIPTION>
+各デコードステップで、最終位置のロジットと生成先の列を select で直接参照し、全範囲スライスの処理を省きます。ビューの形状とストライドが同じなので、argmax の書き込み先、返却ロジット、KV キャッシュ、EOS 処理は維持されます。提示された現行プログラムの編集範囲内で、検索部分が一度だけ現れることを確認しました。速度は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        logits = outputs.logits[:, -1, :]
+        if generated_ids.dtype == torch.long:
+            next_ids = generated_ids[:, step]
+=======
+        logits = outputs.logits.select(1, -1)
+        if generated_ids.dtype == torch.long:
+            next_ids = generated_ids.select(1, step)
+>>>>>>> REPLACE
+</DIFF>

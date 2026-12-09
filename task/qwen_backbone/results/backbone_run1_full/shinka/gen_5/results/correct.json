@@ -1,0 +1,4 @@
+{
+  "correct": false,
+  "error": "Generated tokens differ between the two return_logits modes."
+}

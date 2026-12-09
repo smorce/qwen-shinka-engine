@@ -1,0 +1,16 @@
+{
+  "generation": 7,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "skip_lm_logits_slice_copy",
+  "patch_description": "Specialisation: speed\nAvoid allocating a fresh `finished` tensor each step and the separate slicing of logits: index logits with an integer squeeze via `select` (a view, no extra indexing overhead), reducing Python/dispatcher overhead per decode step. Outputs, logits and EOS behavior are unchanged since argmax over the same view gives identical tokens.",
+  "error_msg": null,
+  "timestamp": "2026-12-09T14:17:06.748723",
+  "specialisation": "speed",
+  "llm_cost": 0.0081986,
+  "llm_model": "headless/claude@claude-opus-5-5",
+  "headless_prompt_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/results/vpo2_trial/shinka/gen_7/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

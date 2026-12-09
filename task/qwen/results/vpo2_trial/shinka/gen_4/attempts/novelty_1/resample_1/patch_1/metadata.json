@@ -1,0 +1,16 @@
+{
+  "generation": 4,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "inplace_eos_fill",
+  "patch_description": "Specialisation: memory\nargmax \u304c\u751f\u6210\u3057\u305f\u30c8\u30fc\u30af\u30f3 ID \u3092\u305d\u306e\u5834\u3067\u66f4\u65b0\u3057\u3001EOS \u30de\u30b9\u30af\u9069\u7528\u6642\u306e\u4e00\u6642\u30c6\u30f3\u30bd\u30eb\u306e\u5272\u308a\u5f53\u3066\u3092\u7701\u304d\u307e\u3059\u3002\u7d42\u4e86\u6e08\u307f\u7cfb\u5217\u306e EOS \u57cb\u3081\u3001\u51fa\u529b\u5f62\u72b6\u3001\u30ed\u30b8\u30c3\u30c8\u3001KV \u30ad\u30e3\u30c3\u30b7\u30e5\u306f\u5f93\u6765\u3069\u304a\u308a\u3067\u3059\u3002",
+  "error_msg": null,
+  "timestamp": "2026-12-09T14:13:47.221459",
+  "specialisation": "memory",
+  "llm_cost": 0.043428,
+  "llm_model": "headless/codex@gpt-6.2-sol",
+  "headless_prompt_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/results/vpo2_trial/shinka/gen_4/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

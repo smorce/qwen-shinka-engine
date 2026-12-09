@@ -1,0 +1,16 @@
+{
+  "generation": 3,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "select_logits_direct_argmax",
+  "patch_description": "Specialisation: speed\n\u8a9e\u5f59\u65b9\u5411\u306e `argmax` \u3067\u6b21\u5143\u3092\u4fdd\u6301\u305b\u305a\u3001\u6b21\u30c8\u30fc\u30af\u30f3 ID \u3092\u76f4\u63a5 `(batch_size,)` \u3067\u53d6\u5f97\u3057\u307e\u3059\u3002\u6700\u7d42\u4f4d\u7f6e\u306e\u30ed\u30b8\u30c3\u30c8\u3082 `select` \u3067\u53d6\u308a\u51fa\u3057\u3001\u30d0\u30c3\u30c1\u8ef8\u306e\u5168\u7bc4\u56f2\u30b9\u30e9\u30a4\u30b9\u3068 `squeeze_` \u306e\u547c\u3073\u51fa\u3057\u3092\u7701\u304d\u307e\u3059\u3002\u30ed\u30b8\u30c3\u30c8\u306e\u5024\u3001\u540c\u5024\u6642\u306e\u30c8\u30fc\u30af\u30f3\u9078\u629e\u3001KV \u30ad\u30e3\u30c3\u30b7\u30e5\u3001EOS \u51e6\u7406\u306f\u5f93\u6765\u3069\u304a\u308a\u3067\u3059\u3002",
+  "error_msg": null,
+  "timestamp": "2026-12-09T14:12:38.807565",
+  "specialisation": "speed",
+  "llm_cost": 0.044032,
+  "llm_model": "headless/codex@gpt-6.2-sol",
+  "headless_prompt_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/results/vpo2_trial/shinka/gen_3/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

@@ -1,0 +1,16 @@
+<NAME>
+skip_redundant_token_copy
+</NAME>
+<DESCRIPTION>
+出力バッファが torch.long の場合、argmax と EOS のマスク処理は出力列に直接書き込むため、同じ列への再代入を省いてステップごとのコピー処理を減らします。他の dtype では従来どおり代入し、トークン、logits、KV キャッシュ、出力形状、EOS の挙動を維持します。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        generated_ids[:, step] = next_ids
+        if step_logits is not None:
+=======
+        if generated_ids.dtype != torch.long:
+            generated_ids[:, step] = next_ids
+        if step_logits is not None:
+>>>>>>> REPLACE
+</DIFF>

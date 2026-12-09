@@ -1,0 +1,20 @@
+<NAME>
+reuse_eos_buffers
+</NAME>
+<DESCRIPTION>
+Specialisation: speed
+EOS 処理で argmax の出力と終了フラグをその場で更新し、デコードステップごとに発生する一時テンソルの割り当てを２つ省きます。終了済みの系列を EOS で埋めてから終了フラグを更新する順序を維持します。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+            finished = next_ids == eos_token_id
+=======
+        if finished is not None:
+            # 終了済みの系列を EOS で埋め、固定長の出力を保つ。
+            next_ids.masked_fill_(finished, eos_token_id)
+            torch.eq(next_ids, eos_token_id, out=finished)
+>>>>>>> REPLACE
+</DIFF>

@@ -1,0 +1,76 @@
+{
+  "programs": [
+    {
+      "id": "5351b357-1ab2-404c-94c5-53467e11ce48",
+      "generation": 0,
+      "model": null,
+      "correct": true,
+      "combined_score": 41.4793431650205
+    },
+    {
+      "id": "5665ae61-4746-48e7-9196-3e030e8a7e91",
+      "generation": 1,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": true,
+      "combined_score": 42.059161480739874
+    },
+    {
+      "id": "5b9d9c44-ea3c-4fd3-9405-08a62079e995",
+      "generation": 3,
+      "model": "headless/claude",
+      "correct": true,
+      "combined_score": 41.586093724827116
+    },
+    {
+      "id": "98816917-f7a9-41c0-9eca-b0f8d22996ce",
+      "generation": 4,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": false,
+      "combined_score": 0.0
+    },
+    {
+      "id": "f6d7334f-ea16-4c43-adaa-9a2bd5c3dddb",
+      "generation": 5,
+      "model": "headless/claude",
+      "correct": true,
+      "combined_score": 41.53603659543446
+    },
+    {
+      "id": "a0252504-380d-4c10-8c34-90f465f12605",
+      "generation": 6,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": true,
+      "combined_score": 41.500205452520696
+    },
+    {
+      "id": "0c8b77e3-e7e3-4adb-a25b-0e7692662c46",
+      "generation": 7,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": true,
+      "combined_score": 42.62163062760742
+    },
+    {
+      "id": "67cf9f34-3deb-4960-abdc-c8197d890f78",
+      "generation": 8,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": false,
+      "combined_score": 0.0
+    }
+  ],
+  "best_correct_mutations": {
+    "headless/codex@gpt-6.2-sol": {
+      "id": "0c8b77e3-e7e3-4adb-a25b-0e7692662c46",
+      "generation": 7,
+      "model": "headless/codex@gpt-6.2-sol",
+      "correct": true,
+      "combined_score": 42.62163062760742
+    },
+    "headless/claude": {
+      "id": "5b9d9c44-ea3c-4fd3-9405-08a62079e995",
+      "generation": 3,
+      "model": "headless/claude",
+      "correct": true,
+      "combined_score": 41.586093724827116
+    }
+  }
+}

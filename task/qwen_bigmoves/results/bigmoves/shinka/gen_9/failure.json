@@ -1,0 +1,49 @@
+{
+  "active_proposals_at_start": 1,
+  "api_costs": 0.0,
+  "archive_inspiration_ids": [
+    "5b9d9c44-ea3c-4fd3-9405-08a62079e995"
+  ],
+  "artifacts": {
+    "attempt_dir": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_9/attempts/novelty_1/resample_2/patch_2",
+    "attempt_metadata_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_9/attempts/novelty_1/resample_2/patch_2/metadata.json",
+    "generated_code_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_9/main.py",
+    "generation_dir": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_9",
+    "llm_response_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_9/attempts/novelty_1/resample_2/patch_2/llm_response.txt",
+    "results_dir": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_9/results"
+  },
+  "attempts": {
+    "novelty_attempt": 1,
+    "patch_attempt": 2,
+    "resample_attempt": 2
+  },
+  "code_embedding_available": false,
+  "downstream_eval_submitted": false,
+  "embed_cost": 0.0,
+  "endpoint_error": null,
+  "error_attempt": "Max attempts reached without successful patch",
+  "failure_class": "llm_output_invalid",
+  "failure_json_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_9/failure.json",
+  "failure_reason": "Could not extract code from patch string",
+  "failure_stage": "proposal",
+  "generated_code_available": false,
+  "generation": 9,
+  "language": "python",
+  "last_error_msg": "Could not extract code from patch string",
+  "max_similarity": null,
+  "node_kind": "failed_proposal",
+  "novelty_checks_performed": 0,
+  "novelty_cost": 0.0,
+  "novelty_explanation": "",
+  "parent_id": "0c8b77e3-e7e3-4adb-a25b-0e7692662c46",
+  "patch_description": "none",
+  "patch_name": "none",
+  "patch_type": "full",
+  "proposal_started_at": 1796719670.8873549,
+  "sampling_worker_id": null,
+  "system_prompt_id": null,
+  "timestamp": "2026-12-08T18:08:22.414934",
+  "top_k_inspiration_ids": [
+    "5665ae61-4746-48e7-9196-3e030e8a7e91"
+  ]
+}

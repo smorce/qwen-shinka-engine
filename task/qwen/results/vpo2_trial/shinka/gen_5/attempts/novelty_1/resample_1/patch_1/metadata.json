@@ -1,0 +1,16 @@
+{
+  "generation": 5,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "skip_logits_slice_view",
+  "patch_description": "Specialisation: simplicity\nWith logits_to_keep=1 the output logits already have sequence length 1, so the argmax can be taken over the last dimension directly. The change reverts the in-place EOS bookkeeping to the simpler out-of-place form, which the faster prior program uses (40.34 vs 35.10 tok/s). It removes the `out=` aliasing on `finished` and makes the code easier to read. Token outputs and EOS behaviour are unchanged.",
+  "error_msg": null,
+  "timestamp": "2026-12-09T14:14:50.505475",
+  "specialisation": "simplicity",
+  "llm_cost": 0.0576238,
+  "llm_model": "headless/claude@claude-opus-5-5",
+  "headless_prompt_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/results/vpo2_trial/shinka/gen_5/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

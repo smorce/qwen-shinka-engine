@@ -1,0 +1,63 @@
+<NAME>
+fused_residual_rmsnorm
+</NAME>
+<DESCRIPTION>
+CUDA グラフ内の残差加算と RMSNorm を Triton カーネルに融合し、注意ブロックの直後と各層の境界で複数の小さなカーネル起動を省きます。加算結果を BF16 に丸めてから FP32 で二乗平均と重みの適用を計算し、後続の残差接続にも同じ BF16 の加算結果を渡します。両方のログ返却モードが使う共通のデコードステップだけを変更します。静的状態、prefill の引き継ぎ、INT8 の選別境界と候補の再採点は維持します。速度と評価指標は未測定です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+class _StaticDecoder:
+=======
+@triton.jit
+def _residual_rmsnorm(residual, update, weight, summed, normalized,
+                      EPS: tl.constexpr, WIDTH: tl.constexpr):
+    cols = tl.arange(0, WIDTH)
+    left = tl.load(residual + cols).to(tl.float32)
+    right = tl.load(update + cols).to(tl.float32)
+    # 残差加算の丸めを RMSNorm の FP32 計算より先に行う。
+    added = (left + right).to(summed.dtype.element_ty)
+    x = added.to(tl.float32)
+    mean_square = tl.sum(x * x, axis=0) / WIDTH
+    scale = 1.0 + tl.load(weight + cols).to(tl.float32)
+    tl.store(summed + cols, added)
+    tl.store(normalized + cols, (x * tl.rsqrt(mean_square + EPS)) * scale)
+def _add_and_norm(residual, update, norm):
+    summed = torch.empty_like(residual)
+    normalized = torch.empty_like(residual)
+    _residual_rmsnorm[(1,)](
+        residual, update, norm.weight, summed, normalized, norm.variance_epsilon,
+        residual.shape[-1], num_warps=4, enable_fp_fusion=False,
+    )
+    return summed, normalized
+class _StaticDecoder:
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        for layer, state in zip(self.backbone.layers, self.layer_states):
+            residual = hidden
+            hidden = layer.input_layernorm(hidden)
+            if layer.layer_type == "linear_attention":
+                hidden = self._gated_delta(layer.linear_attn, hidden, *state)
+            else:
+                hidden = self._attention(layer.self_attn, hidden, *state, cos, sin, mask)
+            hidden = residual + hidden
+            residual = hidden
+            hidden = layer.post_attention_layernorm(hidden)
+            hidden = residual + layer.mlp(hidden)
+        self.hidden_buf.copy_(self.backbone.norm(hidden)[:, -1, :])
+=======
+        residual = hidden
+        for index, (layer, state) in enumerate(zip(self.backbone.layers, self.layer_states)):
+            if index == 0:
+                hidden = layer.input_layernorm(residual)
+            else:
+                residual, hidden = _add_and_norm(residual, hidden, layer.input_layernorm)
+            if layer.layer_type == "linear_attention":
+                hidden = self._gated_delta(layer.linear_attn, hidden, *state)
+            else:
+                hidden = self._attention(layer.self_attn, hidden, *state, cos, sin, mask)
+            residual, hidden = _add_and_norm(residual, hidden, layer.post_attention_layernorm)
+            hidden = layer.mlp(hidden)
+        _, hidden = _add_and_norm(residual, hidden, self.backbone.norm)
+        self.hidden_buf.copy_(hidden[:, -1, :])
+>>>>>>> REPLACE
+</DIFF>

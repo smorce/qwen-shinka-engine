@@ -1,0 +1,8 @@
+61ca3f5199f240e8840a2f25fe8738a0150245933e2b11ddd8114fc7a9214412  /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/evaluate.py
+c5679dc63f2039dd0964dbd0dd17f86c5bef6531e9ce30d2798e3d175b0a1e96  /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/initial.py
+b497d980e003b1bcd147d69f27dbd740590bbc21b3ce2099e3ea4a0aba866100  /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/prompts_evolve.json
+2fc728ad28f7ae1c9039decebddfb70bab89bb5d8b9550ee0cdfae660525e23a  /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/prompts_holdout.json
+1e76e819685aa9e593ec1a9a8ae248d25981eaf11261eeb719a18bb1974cc18b  /home/smorce/agent-manager-projects/qwen-shinka-engine/task/embedding/dedup.py
+6a680b4397392da5f73f21af2a6c3031a7295803bbbb37c240f5d3c23842e02d  /home/smorce/agent-manager-local/swarm-worktrees/3d058adee98b/T2/task/embedding/run_server.sh
+e69ec892c97f18dd1be3f5fccd3c426c1badbf1316c61ba9e749edb40101a9da  /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/run_bigmoves.sh
+e6c7743b7d4a775795623b6b212eed140d3b9a950b4ade5f0d07eacd9c27f927  /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/results/check_billing.py

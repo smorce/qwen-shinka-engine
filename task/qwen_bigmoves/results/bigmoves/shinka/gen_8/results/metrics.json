@@ -1,0 +1,11 @@
+{
+  "combined_score": 0.0,
+  "public": {
+    "decode_tok_s": 0.0,
+    "token_match_rate": 0.75390625,
+    "ref_ppl": 1.406298113806552,
+    "cand_ppl": 42.737458440880296,
+    "ppl_ratio": 30.390041785094215,
+    "vram_peak_mib": null
+  }
+}

@@ -1,0 +1,16 @@
+<NAME>
+skip_logits_slice_view
+</NAME>
+<DESCRIPTION>
+Specialisation: simplicity
+With logits_to_keep=1 the output logits already have sequence length 1, so the argmax can be taken over the last dimension directly. The change reverts the in-place EOS bookkeeping to the simpler out-of-place form, which the faster prior program uses (40.34 vs 35.10 tok/s). It removes the `out=` aliasing on `finished` and makes the code easier to read. Token outputs and EOS behaviour are unchanged.
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+            next_ids.masked_fill_(finished, eos_token_id)
+            torch.eq(next_ids, eos_token_id, out=finished)
+=======
+            next_ids = next_ids.masked_fill(finished, eos_token_id)
+            finished = next_ids == eos_token_id
+>>>>>>> REPLACE
+</DIFF>

@@ -1,0 +1,135 @@
+<NAME>
+fused_residual_norm_and_batched_eos
+</NAME>
+<DESCRIPTION>
+残差加算と RMSNorm を 1 カーネルにまとめ、グラフ内の起動回数と中間テンソルの読み書きを減らします。残差和を BF16 に丸めてから FP32 で正規化し、元の演算の丸め位置を維持します。EOS は生成履歴を最大 8 トークンずつ読み戻して検出し、最初の EOS 以降を従来どおり EOS で埋めます。ログイットの有無にかかわらず同じ静的経路でトークンを決定し、必要な場合だけ、そのトークン列を使って eager 経路でログイットを計算します。性能と一致率は未計測です。
+</DESCRIPTION>
+<DIFF>
+<<<<<<< SEARCH
+def _decode(model, head, input_ids, steps, eos_token_id, return_logits):
+=======
+def _decode(model, head, input_ids, steps, eos_token_id, return_logits, forced_ids=None):
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        if head is None:
+            # フォールバックでも、各バッチ行を参照 GEMV で採点する。
+=======
+        if forced_ids is not None:
+            next_ids = forced_ids[:, step]
+        elif head is None:
+            # フォールバックでも、各バッチ行を参照 GEMV で採点する。
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+class _StaticDecoder:
+=======
+@triton.jit
+def _add_rms_norm(x, residual, weight, summed, normalized,
+                  WIDTH: tl.constexpr, EPS: tl.constexpr,
+                  KEEP_SUM: tl.constexpr, BLOCK: tl.constexpr):
+    cols = tl.arange(0, BLOCK)
+    valid = cols < WIDTH
+    lhs = tl.load(x + cols, mask=valid, other=0).to(tl.float32)
+    rhs = tl.load(residual + cols, mask=valid, other=0).to(tl.float32)
+    # 残差加算の出力 dtype に丸めてから RMS を計算する。
+    total = (lhs + rhs).to(x.dtype.element_ty)
+    if KEEP_SUM:
+        tl.store(summed + cols, total, mask=valid)
+    total_f32 = total.to(tl.float32)
+    variance = tl.sum(total_f32 * total_f32, axis=0) / WIDTH
+    gain = 1.0 + tl.load(weight + cols, mask=valid, other=0).to(tl.float32)
+    result = (total_f32 * tl.rsqrt(variance + EPS)) * gain
+    tl.store(normalized + cols, result, mask=valid)
+class _StaticDecoder:
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    def step(self):
+=======
+    @staticmethod
+    def _residual_norm(hidden, residual, norm, summed, normalized, keep_sum):
+        width = hidden.shape[-1]
+        _add_rms_norm[(1,)](
+            hidden, residual, norm.weight, summed, normalized,
+            width, norm.variance_epsilon, keep_sum, triton.next_power_of_2(width),
+            num_warps=4, enable_fp_fusion=False,
+        )
+    def step(self):
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        for layer, state in zip(self.backbone.layers, self.layer_states):
+            residual = hidden
+            hidden = layer.input_layernorm(hidden)
+            if layer.layer_type == "linear_attention":
+                hidden = self._gated_delta(layer.linear_attn, hidden, *state)
+            else:
+                hidden = self._attention(layer.self_attn, hidden, *state, cos, sin, mask)
+            hidden = residual + hidden
+            residual = hidden
+            hidden = layer.post_attention_layernorm(hidden)
+            hidden = residual + layer.mlp(hidden)
+        self.hidden_buf.copy_(self.backbone.norm(hidden)[:, -1, :])
+=======
+        layers = self.backbone.layers
+        residual = hidden
+        normalized = layers[0].input_layernorm(hidden)
+        attention_residual = torch.empty_like(hidden)
+        attention_normalized = torch.empty_like(hidden)
+        for idx, (layer, state) in enumerate(zip(layers, self.layer_states)):
+            if layer.layer_type == "linear_attention":
+                hidden = self._gated_delta(layer.linear_attn, normalized, *state)
+            else:
+                hidden = self._attention(layer.self_attn, normalized, *state, cos, sin, mask)
+            self._residual_norm(
+                hidden, residual, layer.post_attention_layernorm,
+                attention_residual, attention_normalized, True,
+            )
+            hidden = layer.mlp(attention_normalized)
+            if idx + 1 < len(layers):
+                self._residual_norm(
+                    hidden, attention_residual, layers[idx + 1].input_layernorm,
+                    residual, normalized, True,
+                )
+            else:
+                self._residual_norm(
+                    hidden, attention_residual, self.backbone.norm,
+                    residual, self.hidden_buf, False,
+                )
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        for generated in range(1, steps + 1):
+            if state.head.output.item() == eos_token_id or generated == steps:
+                break
+            replay()
+=======
+        generated = steps
+        queued = 1
+        for start in range(0, steps, 8):
+            end = min(start + 8, steps)
+            for _ in range(queued, end):
+                replay()
+            queued = end
+            tokens = state.history[start:end].tolist()
+            if eos_token_id in tokens:
+                generated = start + tokens.index(eos_token_id) + 1
+                break
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        if batch == 1 and input_ids.ndim == 2 and input_ids.shape[1] > 0 and not return_logits:
+            state = _static_for(model, head)
+            result = _decode_static(state, input_ids, max_new_tokens, eos_token_id)
+            if result is not None:
+                return result
+            return _decode(model, None, input_ids, max_new_tokens, eos_token_id, return_logits)
+=======
+        if batch == 1 and input_ids.ndim == 2 and input_ids.shape[1] > 0:
+            state = _static_for(model, head)
+            result = _decode_static(state, input_ids, max_new_tokens, eos_token_id)
+            if result is None:
+                return _decode(model, None, input_ids, max_new_tokens, eos_token_id, return_logits)
+            if return_logits:
+                return _decode(
+                    model, None, input_ids, max_new_tokens, eos_token_id, True,
+                    forced_ids=result,
+                )
+            return result
+>>>>>>> REPLACE
+</DIFF>

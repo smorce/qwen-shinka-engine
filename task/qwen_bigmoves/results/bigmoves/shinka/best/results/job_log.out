@@ -1,0 +1,24 @@
+Model: Qwen/Qwen3.5-0.8B; program: /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen_bigmoves/results/bigmoves/shinka/gen_7/main.py
+Reference field-notes: input_tokens=187, output_tokens=64
+Reference warehouse-sql: input_tokens=187, output_tokens=64
+Reference route-reasoning: input_tokens=197, output_tokens=64
+Reference translation: input_tokens=198, output_tokens=64
+Timed run 1: 6.006 s, 42.622 tok/s
+Timed run 2: 5.977 s, 42.829 tok/s
+Timed run 3: 6.022 s, 42.512 tok/s
+metrics.json: {
+  "combined_score": 42.62163062760742,
+  "public": {
+    "decode_tok_s": 42.62163062760742,
+    "token_match_rate": 1.0,
+    "ref_ppl": 1.406298113806552,
+    "cand_ppl": 1.406298113806552,
+    "ppl_ratio": 1.0,
+    "vram_peak_mib": 1750.39892578125
+  }
+}
+correct.json: {
+  "correct": true,
+  "error": ""
+}
+Evaluation wall time: 49.997 s

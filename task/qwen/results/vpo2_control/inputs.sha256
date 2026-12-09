@@ -1,0 +1,11 @@
+61ca3f5199f240e8840a2f25fe8738a0150245933e2b11ddd8114fc7a9214412  /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/evaluate.py
+066901c854fffbb92d53aaac1f7141065cd603a1a416d3fcdcdc17274fd4c6a3  /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/initial.py
+b497d980e003b1bcd147d69f27dbd740590bbc21b3ce2099e3ea4a0aba866100  /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/prompts_evolve.json
+2fc728ad28f7ae1c9039decebddfb70bab89bb5d8b9550ee0cdfae660525e23a  /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/prompts_holdout.json
+7ea2d29ad1719e2225aba14a92e08a145c1a757e781e8cbfabdeddbdd2416e4f  /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/run_vpo.sh
+e6c7743b7d4a775795623b6b212eed140d3b9a950b4ade5f0d07eacd9c27f927  /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/results/check_billing.py
+4aa88719244bbb82fde6d51e4229e1281f18fffce811844484c288b6c79ca235  /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/vpo_calibration2.json
+1462159aa09b5b32919dff0f39fa55a45f4be5a4d518ed9e84f546b871c5e6dc  /home/smorce/agent-manager-projects/qwen-shinka-engine/shinka/shinka/cli/run.py
+fa7b6a04e6dbe0d12bfc0dad4b09327ce089f35d57379fe7a595e1d49557c41e  /home/smorce/agent-manager-projects/qwen-shinka-engine/shinka/shinka/core/async_runner.py
+ff6e583165fbb440d2c381fe703c8409be7bbef79610707037de79852df4ede1  /home/smorce/agent-manager-projects/qwen-shinka-engine/shinka/shinka/core/diversity_metric.py
+361b0f98141e0c270113cea44522d355e2c0c1ccc53dcd60fc2c8a99edb7c6ac  /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/results/vpo2_control/config.yaml

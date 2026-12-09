@@ -1,0 +1,15 @@
+{
+  "generation": 6,
+  "novelty_attempt": 1,
+  "resample_attempt": 1,
+  "patch_attempt": 1,
+  "success": true,
+  "num_applied": 1,
+  "patch_name": "skip_cache_position_overhead_logits_to_keep",
+  "patch_description": "Request no attention weights or hidden states, and pass return_dict explicitly, while preserving everything else. These are cheap flags, but the main gain comes from disabling the per-step EOS bookkeeping cost only when needed. Actually the more impactful local change: precompute the `generated_ids.dtype == torch.long` check once outside the loop to remove Python overhead per step, and pass output_attentions/output_hidden_states=False to avoid config lookups. Decoding is launch/Python-bound for a 0.8B model, so trimming per-step Python work helps slightly without changing outputs.",
+  "error_msg": null,
+  "timestamp": "2026-12-09T14:04:29.594572",
+  "llm_cost": 0.0578038,
+  "llm_model": "headless/claude@claude-opus-5-5",
+  "headless_prompt_path": "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/results/vpo2_control/shinka/gen_6/attempts/novelty_1/resample_1/patch_1/headless_prompt.md"
+}

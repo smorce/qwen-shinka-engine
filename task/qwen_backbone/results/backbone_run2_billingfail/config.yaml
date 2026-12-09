@@ -1,0 +1,48 @@
+max_evaluation_jobs: 1
+max_proposal_jobs: 1
+max_db_workers: 1
+evo:
+  num_generations: 10
+  llm_models: ["headless/codex@gpt-6.2-sol", "headless/antigravity"]
+  llm_dynamic_selection: ucb
+  llm_dynamic_selection_kwargs:
+    seed: 12
+  task_sys_msg: >-
+    Optimize Qwen3.5-0.8B greedy decoding throughput in CUDA BF16.
+    The program decodes with ONE CUDA graph per step over static
+    buffers (static KV / DeltaNet state, GPU position counter) plus an
+    exact INT8-screened LM head inside the same graph. You may rewrite
+    the ENTIRE EVOLVE-BLOCK (patch type full) or return one
+    SEARCH/REPLACE block (patch type diff); follow the format the user
+    message requests. Open areas: fusing kernels inside the graph
+    (DeltaNet state update / gate / conv shift, FFN projections and
+    SwiGLU, attention RoPE + static KV write, Add+RMSNorm), the EOS
+    readback period K (batching token readbacks), in-place workspace
+    reuse. Hard constraints: keep the decode_greedy signature and
+    return contract; the evaluator requires at least 98% token
+    agreement and at most 1.01x reference perplexity, then scores
+    median decode tokens per second. Do NOT break the graph skeleton:
+    static buffer addresses and shapes, the capture/replay lifecycle,
+    the prefill-to-static handoff, or the eager fallback for over-long
+    inputs. Do NOT weaken the INT8 head bounds, margins or final
+    full-precision rescoring. Generated tokens must be identical between the return_logits=False and return_logits=True modes (the evaluator checks this); keep both modes on the same code path. Prefer small, local diff changes over full rewrites of this large program: every full rewrite in the previous run failed correctness. No torch.compile (known dead end on this
+    hybrid DeltaNet model). Do not use tools, do not read or list
+    files, and do not ask questions. The full current program is in
+    the user message. Reply with the patch as plain text only.
+  patch_types: [full, diff]
+  patch_type_probs: [0.25, 0.75]
+  max_patch_resamples: 2
+  max_patch_attempts: 2
+  max_novelty_attempts: 1
+  embedding_model: "local/nomic-ai/CodeRankEmbed@http://localhost:18080/v1"
+  novelty_llm_models: null
+  code_embed_sim_threshold: 1.0
+  meta_rec_interval: null
+db:
+  num_islands: 1
+  archive_size: 64
+  num_archive_inspirations: 1
+  num_top_k_inspirations: 1
+job:
+  python_executable: "/home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python"
+  time: "00:03:00"
