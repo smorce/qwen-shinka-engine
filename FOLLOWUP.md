@@ -172,3 +172,8 @@
 - Results: both EXIT=0. Control: 9/9 mutations accepted, best 40.22 tok/s (gen 9, claude). VPO: 5 accepted / 4 diversity-rejected (similarities 0.50-1.00, incl. one exact repeat at 1.00); accepted pairwise Jaccard all < 0.3857 (max 0.200, mean 0.086) vs control mean 0.174 with 4/36 pairs >= threshold (max 1.00). All accepted passed the accuracy gate (token match 1.0, ppl ratio 1.0). Best VPO accepted 38.20 (gen 9, claude); seed 40.34. No new speed record.
 - Verification: recorded diversity_max_similarity / nearest / prior_count match an independent recomputation from gen_N/edit.diff exactly (accepted gen 2/6/7/9; rejected gen 3/4/5/8). Frozen conditions (i)-(iii) all PASS. Control seed measured 21.49 once; re-measurement of the same program gave 40.55 — transient outlier, mutations unaffected (all measured on a warm GPU).
 - Concurrency: a second resume mechanism dispatched runs-only swarm thread 52 at ~13:55; this job held the run_vpo.sh lock, so no duplicate ran; thread 52 finished with T1 failed. Results: task/qwen/results/vpo2_control, vpo2_trial.
+
+## 投機的デコード Phase 0 開始と MTP 実測
+
+- 固定リビジョンの Qwen3.5-0.8B を CUDA BF16 で測定した。ホールドアウト4件・各64生成トークンで、深さ1は 215/252（85.32%）、深さ2は第2単独 172/248、連続受理 166/248（66.94%）。深さ1の非有限行・一定行は各0、異なる top-1 は155。 [実測結果](task/qwen_spec/SPEC_SPIKE.json)
+- 初回は深さ1の MTP と eager 検証を採用する。幅2の BF16 forward には逐次 greedy と異なる argmax が実測されたため、確定には逐次照合を使う。固定アドレスでの検証、受理長に応じた状態の復元と再生は後続の CUDA Graph 統合で扱う。 [設計と復元手順](task/qwen_spec/SPEC_DESIGN.md)
