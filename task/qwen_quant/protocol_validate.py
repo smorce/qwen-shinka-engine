@@ -1,6 +1,8 @@
 """QUANT_PROTOCOL.json の検証（標準ライブラリのみ、モデルは実行しない）。
 
-使い方: python3 -B task/qwen_quant/protocol_validate.py t1
+使い方: python3 -B task/qwen_quant/protocol_validate.py {t1,final}
+  t1    : T1 の記録を検査する。
+  final : T1 の検査を再適用し、T1 取り込みコミットの記録が保持されていることと T2 の記録を検査する。
 問題があれば英語のメッセージを列挙して終了コード 1、なければ 0。
 """
 
@@ -8,6 +10,7 @@ import hashlib
 import json
 import math
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -330,8 +333,9 @@ class Validator:
                         "all must be the union of the deltanet, attention and FFN sets")
 
 
-def validate_t1():
-    v = Validator()
+def validate_t1(v=None, quiet=False):
+    own = v is None
+    v = v or Validator()
     if not PROTOCOL.exists():
         print(f"{PROTOCOL} does not exist", file=sys.stderr)
         return 1
@@ -369,6 +373,8 @@ def validate_t1():
         else:
             v.err(tid, f"unknown T1 record kind {kind!r}")
     v.quality(quality, holdout_sha)
+    if not own:
+        return data
     if v.errors:
         for e in v.errors:
             print(f"FAIL {e}")
@@ -381,7 +387,483 @@ def validate_t1():
     return 0
 
 
-COMMANDS = {"t1": validate_t1}
+# ================================================================ T2
+T1_MERGE_COMMIT = "3eee50b1728ce48634cd6ad2586a557fac46f601"
+LENGTHS = (1, 16, 64, 128, 256, 512, 1024, 2048)
+FP8_CLASSES = {"ffn": ("ffn",), "attention": ("attention",), "deltanet": ("deltanet",),
+               "all": ("attention", "ffn", "deltanet")}
+CLASS_COUNTS = {"ffn": 72, "attention": 24, "deltanet": 54, "all": 150}
+RECURRENCE_FORCED = (
+    "beta_sigmoid_output", "softplus_output", "A_exp_output", "decay_g", "recurrence_beta_input",
+    "recurrence_g_input", "recurrence_internal_state", "recurrence_output",
+    "recurrent_state_cached", "gate_norm_input", "gate_norm_scaled", "gate_silu_output",
+    "gate_product",
+)
+EXCL_TIE_ORDER = ("all", "attention", "deltanet")
+HYPOTHESIS_STATUS = {"supported", "refuted", "undetermined"}
+
+
+def resolve(rec, path):
+    """'measurements.reinput[1].x' 形式のパスで記録の値を取り出す。"""
+    cur = rec
+    for part in path.split("."):
+        m = re.fullmatch(r"([^\[]+)((?:\[\d+\])*)", part)
+        if not m:
+            raise KeyError(path)
+        cur = cur[m.group(1)]
+        for idx in re.findall(r"\[(\d+)\]", m.group(2)):
+            cur = cur[int(idx)]
+    return cur
+
+
+def t1_merge_records():
+    out = subprocess.run(
+        ["git", "show", f"{T1_MERGE_COMMIT}:task/qwen_quant/QUANT_PROTOCOL.json"],
+        cwd=TASK_DIR, capture_output=True, text=True, check=False)
+    if out.returncode != 0:
+        return None, out.stderr.strip()
+    return json.loads(out.stdout), None
+
+
+class T2Validator:
+    def __init__(self, v, data):
+        self.v = v
+        self.t1 = {r["test_id"]: r for r in data if r.get("task") == "T1"}
+        self.t2 = {r["test_id"]: r for r in data if r.get("task") == "T2"}
+        self.holdout_sha = hashlib.sha256(HOLDOUT.read_bytes()).hexdigest()
+        cm = self.t1["control/bf16"]["measurements"]
+        self.ref_hash = cm["reference_ids_sha256"]
+        self.in_hash = cm["input_ids_sha256"]
+        self.ctrl_ce = cm["ce"]
+        self.n_prompts = len(cm["reference"]["reference_ids"])
+
+    def err(self, tid, msg):
+        self.v.err(tid, msg)
+
+    def expect(self, cond, tid, msg):
+        return self.v.expect(cond, tid, msg)
+
+    # ------------------------------------------------------------ 選定
+    def best(self):
+        ces = {c: self.t1[f"int8/excl/{c}"]["measurements"]["ce"] for c in EXCL_TIE_ORDER}
+        low = min(ces.values())
+        return next(c for c in EXCL_TIE_ORDER if ces[c] == low)
+
+    def worst(self):
+        cands = {t: r["ce_increase"] for t, r in self.t1.items()
+                 if r["measurements"].get("kind") == "quality" and not t.startswith("control/")}
+        return max(cands, key=lambda k: cands[k])
+
+    def library_target(self):
+        fails = {t: r["ce_increase"] for t, r in self.t1.items()
+                 if r["measurements"].get("kind") == "quality" and not t.startswith("control/")
+                 and r["verdict"] == "fail"}
+        return max(fails, key=lambda k: fails[k]) if fails else "int8/excl/all"
+
+    def required(self):
+        ids = [f"fp8/excl/{c}" for c in FP8_CLASSES]
+        ids += [f"recurrence/{p}/{q}" for p in ("bf16", "fp32") for q in ("unquantized", "int8")]
+        ids += [f"length/int8/{L}" for L in LENGTHS]
+        ids += ["layers/int8/best", "library/torchao/int8", "library/bitsandbytes/int8",
+                "synthesis/hypotheses"]
+        if self.worst() != f"int8/excl/{self.best()}":
+            ids.append("layers/int8/worst")
+        return ids
+
+    # ------------------------------------------------------------ 共通
+    def gate(self, tid, rec, ce, control_ce):
+        inc = ce - control_ce
+        self.expect(close(rec.get("ce_increase"), inc), tid, "ce_increase != CE - control CE")
+        self.expect(close(rec.get("degradation_ratio"), math.exp(inc)), tid,
+                    "degradation_ratio != exp(CE increase)")
+        self.expect(close(rec.get("teacher_forced_ppl"), math.exp(ce)), tid, "PPL != exp(CE)")
+        return math.exp(inc) <= 1.03
+
+    def speed(self, tid, rec):
+        sp, mem = rec.get("speed"), rec.get("memory")
+        if not self.expect(isinstance(sp, dict) and isinstance(mem, dict), tid,
+                           "speed/memory must be measured"):
+            return
+        tps = sp.get("tokens_per_s_runs", [])
+        wall = sp.get("wall_s", [])
+        ok = len(tps) == 3 and len(wall) == 3 and all(w > 0 for w in wall)
+        if self.expect(ok, tid, "speed needs 3 timed runs"):
+            self.expect(all(close(t, sp["scored_tokens"] / w) for t, w in zip(tps, wall)), tid,
+                        "tokens/s != scored tokens / wall time")
+            self.expect(close(sp.get("median_scored_tokens_per_s"), sorted(tps)[1]), tid,
+                        "median tokens/s mismatch")
+        self.expect("synchronize" in sp.get("method", "") and "warm-up" in sp.get("method", ""),
+                    tid, "speed method must record CUDA sync and warm-up")
+        self.expect(isinstance(mem.get("peak_allocated_mib"), (int, float))
+                    and mem["peak_allocated_mib"] > 0, tid, "missing GPU peak allocated MiB")
+
+    def quality(self, tid, rec, control_ce, n_tokens=None):
+        m = rec["measurements"]
+        n_tokens = n_tokens or TOKENS_PER_PROMPT * self.n_prompts
+        for key in ("ce", "control_ce", "nll_sum", "token_count", "per_prompt",
+                    "reference_ids_sha256", "holdout_file_sha256", "environment"):
+            if not self.expect(key in m, tid, f"measurements missing {key}"):
+                return False
+        self.expect(m["token_count"] == n_tokens, tid, f"token_count must be {n_tokens}")
+        self.expect(close(m["ce"], m["nll_sum"] / m["token_count"]), tid, "CE != NLL sum / count")
+        self.expect(close(m["control_ce"], control_ce), tid, "control CE mismatch")
+        self.expect(m["reference_ids_sha256"] == self.ref_hash, tid, "reference hash differs from T1")
+        self.expect(m["holdout_file_sha256"] == self.holdout_sha, tid, "holdout hash differs")
+        self.expect(len(m["per_prompt"]) == self.n_prompts and all(
+            p["scored_tokens"] == TOKENS_PER_PROMPT for p in m["per_prompt"]), tid,
+            "every prompt must score 64 tokens")
+        env = m["environment"]
+        self.expect(env.get("model_id") == "Qwen/Qwen3.5-0.8B" and env.get("model_revision"), tid,
+                    "environment lacks model id/revision")
+        return self.gate(tid, rec, m["ce"], control_ce)
+
+    def applied(self, tid, rec, classes, count):
+        m = rec["measurements"]
+        names = m.get("applied_names", [])
+        self.expect(len(names) == len(set(names)) == count == m.get("applied_count"), tid,
+                    f"applied set must have {count} unique names")
+        self.expect(all(any(CLASS_PATTERNS[c].match(n) for c in classes) for n in names), tid,
+                    "applied name outside the class definition")
+        self.expect(m.get("expected_names_match") is True, tid, "applied set differs from expected")
+        ex = m.get("exclusion_check", {})
+        self.expect(ex.get("unchanged_parameters_identical") is True, tid,
+                    "parameters outside the applied set changed")
+        groups = ex.get("groups")
+        if groups is not None:
+            for g in REQUIRED_EXCLUSION_GROUPS:
+                info = groups.get(g)
+                self.expect(isinstance(info, dict) and info.get("identical") == info.get("count"),
+                            tid, f"exclusion {g} not verified identical")
+        excl = " ".join(rec.get("exclusions") or [])
+        for word in ("A_log", "dt_bias", "conv1d", "in_proj_a", "in_proj_b", "norm",
+                     "embed_tokens", "lm_head", "bias"):
+            self.expect(word in excl, tid, f"exclusions list lacks {word}")
+        return set(names)
+
+    # ------------------------------------------------------------ (d)
+    def fp8(self):
+        sets = {}
+        for c, classes in FP8_CLASSES.items():
+            tid = f"fp8/excl/{c}"
+            rec = self.t2.get(tid)
+            if rec is None:
+                continue
+            m = rec["measurements"]
+            ok = self.quality(tid, rec, self.ctrl_ce)
+            self.expect(m.get("input_ids_sha256") == self.in_hash, tid, "input hash differs from T1")
+            sets[c] = self.applied(tid, rec, classes, CLASS_COUNTS[c])
+            self.expect(m.get("dequantized_then_bf16_compute") is True and "BF16" in (
+                rec.get("compute_precision") or "") and "dequantized" in rec["compute_precision"],
+                tid, "must record dequantize-then-BF16 compute")
+            self.expect("E4M3FN" in rec.get("scheme", "") and "448" in rec.get("scaling_method", ""),
+                        tid, "scheme must be FP8 E4M3FN with max 448")
+            self.expect(m.get("control_rerun", {}).get("t2_control_equals_t1") is True, tid,
+                        "T2 BF16 control rerun must reproduce T1")
+            self.expect(rec["verdict"] == ("pass" if ok else "fail"), tid, "verdict inconsistent")
+            self.speed(tid, rec)
+        if len(sets) == 4:
+            self.expect(sets["all"] == sets["ffn"] | sets["attention"] | sets["deltanet"],
+                        "fp8/excl/all", "all must be the union of the class sets")
+
+    # ------------------------------------------------------------ (e)
+    def recurrence(self):
+        recs = {(p, q): self.t2.get(f"recurrence/{p}/{q}")
+                for p in ("bf16", "fp32") for q in ("unquantized", "int8")}
+        if not all(recs.values()):
+            return
+        ce = {k: r["measurements"]["ce"] for k, r in recs.items()}
+        ctrl = ce[("bf16", "unquantized")]
+        t1_deltanet = set(self.t1["int8/excl/deltanet"]["measurements"]["applied_names"])
+        want = {
+            "precision_diff_unquantized": ce[("fp32", "unquantized")] - ce[("bf16", "unquantized")],
+            "precision_diff_int8": ce[("fp32", "int8")] - ce[("bf16", "int8")],
+            "quant_diff_bf16": ce[("bf16", "int8")] - ce[("bf16", "unquantized")],
+            "quant_diff_fp32": ce[("fp32", "int8")] - ce[("fp32", "unquantized")],
+        }
+        want["interaction_quant_diff_fp32_minus_bf16"] = (
+            want["quant_diff_fp32"] - want["quant_diff_bf16"])
+        for (p, q), rec in recs.items():
+            tid = f"recurrence/{p}/{q}"
+            m = rec["measurements"]
+            ok = self.quality(tid, rec, ctrl)
+            self.expect(m.get("control_test_id") == "T2:recurrence/bf16/unquantized", tid,
+                        "control must be the same-path BF16 unquantized run")
+            self.expect(m.get("input_ids_sha256") == self.in_hash, tid, "input hash differs from T1")
+            self.expect(m.get("precision_mode") == p and m.get("quantization") == q, tid,
+                        "mode labels mismatch")
+            if q == "int8":
+                names = self.applied(tid, rec, ("deltanet",), 54)
+                self.expect(names == t1_deltanet, tid, "INT8 set differs from T1 int8/excl/deltanet")
+            else:
+                self.expect(not m.get("applied_names"), tid, "unquantized must apply nothing")
+            obs = m.get("observed_dtypes", {})
+            self.expect(set(obs) >= set(RECURRENCE_FORCED) | {"l2norm_qk_output", "out_proj_input",
+                                                             "softplus_input", "beta_sigmoid_input"},
+                        tid, "observed dtypes incomplete")
+            if p == "fp32":
+                bad = [k for k in RECURRENCE_FORCED if obs.get(k) != "torch.float32"]
+                self.expect(not bad, tid, f"FP32 mode left points not in FP32: {bad}")
+                self.expect(obs.get("l2norm_qk_output") == "torch.bfloat16"
+                            and obs.get("out_proj_input") == "torch.bfloat16", tid,
+                            "FP32 mode must not convert the whole model (l2norm/out_proj stay BF16)")
+            else:
+                self.expect(obs.get("beta_sigmoid_output") == "torch.bfloat16", tid,
+                            "BF16 control must observe the native BF16 beta sigmoid")
+            chunk = m.get("chunk_rule_internal_op_dtypes", {})
+            self.expect(chunk.get("exp") == ["torch.float32"] and chunk.get("cumsum") ==
+                        ["torch.float32"], tid, "chunk rule internal exp/cumsum dtype not observed")
+            be = m.get("backend", {})
+            self.expect(be.get("chunk_rule") and "fla_available" in be, tid, "backend not recorded")
+            bd = m.get("backend_difference", {})
+            self.expect("logits_bitwise_equal" in bd and close(
+                bd.get("ce_alternate_minus_native", math.nan),
+                bd.get("alternate_bf16_ce", math.nan) - bd.get("native_ce", math.nan)), tid,
+                "alternate vs native backend difference missing or inconsistent")
+            self.expect(close(bd.get("alternate_bf16_ce"), ctrl), tid,
+                        "alternate BF16 CE differs from recurrence/bf16/unquantized")
+            c = m.get("contrasts", {})
+            for k, val in want.items():
+                self.expect(close(c.get(k), val), tid, f"contrast {k} inconsistent with CEs")
+            pc_ = m.get("pair_comparison", {})
+            pair = ce[(p, "unquantized")]
+            self.expect(close(pc_.get("pair_control_ce"), pair)
+                        and close(pc_.get("pair_ce_increase"), m["ce"] - pair)
+                        and close(pc_.get("pair_degradation_ratio"), math.exp(m["ce"] - pair)),
+                        tid, "pair comparison inconsistent")
+            self.expect(rec["verdict"] == ("pass" if ok else "fail"), tid, "verdict inconsistent")
+            self.speed(tid, rec)
+
+    # ------------------------------------------------------------ (f)
+    def lengths(self):
+        best = self.best()
+        for L in LENGTHS:
+            tid = f"length/int8/{L}"
+            rec = self.t2.get(tid)
+            if rec is None:
+                continue
+            m = rec["measurements"]
+            self.expect(m.get("selected_condition") == f"int8/excl/{best}", tid,
+                        f"selected condition must be int8/excl/{best}")
+            self.expect(m.get("context_length") == L, tid, "context_length mismatch")
+            per = m.get("per_prompt", [])
+            self.expect(len(per) == self.n_prompts and all(
+                p["tokens_before_first_scored_token"] == L and p["first_scored_position"] == L - 1
+                and p["last_scored_position"] == L + TOKENS_PER_PROMPT - 2
+                and p["scored_tokens"] == TOKENS_PER_PROMPT
+                and p["input_sha256_bf16"] == p["input_sha256_int8"] for p in per), tid,
+                "per-prompt context length/positions/inputs inconsistent")
+            self.expect(m.get("inputs_identical_bf16_int8") is True, tid, "BF16/INT8 inputs differ")
+            self.expect(m.get("reference_ids_sha256") == self.ref_hash, tid, "reference hash differs")
+            n = TOKENS_PER_PROMPT * self.n_prompts
+            self.expect(m.get("token_count") == n, tid, f"token_count must be {n}")
+            self.expect(close(sum(p["int8_nll_sum"] for p in per), m.get("nll_sum"))
+                        and close(sum(p["bf16_nll_sum"] for p in per), m.get("bf16_nll_sum")), tid,
+                        "NLL sums are not the sum over prompts")
+            self.expect(close(m["ce"], m["nll_sum"] / n)
+                        and close(m["control_ce"], m["bf16_nll_sum"] / n), tid, "CE arithmetic")
+            ok = self.gate(tid, rec, m["ce"], m["control_ce"])
+            cos = m.get("logit_cosine_by_scored_position", [])
+            self.expect(len(cos) == TOKENS_PER_PROMPT and all(-1 <= c <= 1 + 1e-12 for c in cos)
+                        and close(m.get("mean_logit_cosine"), sum(cos) / len(cos)), tid,
+                        "per-position cosine missing or inconsistent with the mean")
+            fc = [p["first_prediction_cosine"] for p in per]
+            fd = [p["first_prediction_ce_diff"] for p in per]
+            self.expect(close(m.get("first_prediction_cosine_mean"), sum(fc) / len(fc))
+                        and close(m.get("first_prediction_ce_diff_mean"), sum(fd) / len(fd)), tid,
+                        "first-prediction metrics inconsistent")
+            self.expect(len(m.get("layer_output_rel_l2_scored_positions", [])) == 24, tid,
+                        "per-layer error by length missing")
+            self.applied(tid, rec, FP8_CLASSES[best], CLASS_COUNTS[best])
+            self.expect(rec["verdict"] == ("pass" if ok else "fail"), tid, "verdict inconsistent")
+
+    # ------------------------------------------------------------ (g)
+    def layers(self):
+        best, worst = self.best(), self.worst()
+        want = {"layers/int8/best": f"int8/excl/{best}"}
+        if worst != f"int8/excl/{best}":
+            want["layers/int8/worst"] = worst
+        else:
+            self.expect("layers/int8/worst" not in self.t2, "layers/int8/worst",
+                        "worst equals best, so worst must not be recorded")
+        for tid, cond in want.items():
+            rec = self.t2.get(tid)
+            if rec is None:
+                continue
+            m = rec["measurements"]
+            self.expect(m.get("condition") == cond, tid, f"condition must be {cond}")
+            layers = m.get("layers", [])
+            noise = m.get("bf16_rerun_rel_l2", [])
+            if not self.expect(len(layers) == 24 and len(noise) == 24, tid,
+                               "need 24 decoder layers and BF16 rerun noise"):
+                continue
+            for i, x in enumerate(layers):
+                self.expect(x.get("layer") == i and x.get("layer_type") in (
+                    "linear_attention", "full_attention") and isinstance(x.get("rel_l2"), float)
+                    and isinstance(x.get("mean_position_cosine"), float)
+                    and {"p50", "p90", "p99", "max", "position_0_mean"} <= set(
+                        x.get("position_rel_l2", {})), tid, f"layer {i} record incomplete")
+            rels = [x["rel_l2"] for x in layers]
+            jump, prev = None, 0.0
+            for i, r in enumerate(rels):
+                if r > noise[i] and r >= 0.01 and r >= 2.0 * prev:
+                    jump = i
+                    break
+                prev = r
+            self.expect(m.get("first_jump_layer") == jump, tid, f"first jump must be {jump}")
+            incs = [rels[i] - (rels[i - 1] if i else 0.0) for i in range(24)]
+            max_inc = max(range(24), key=lambda i: incs[i])
+            self.expect(m.get("max_increase_layer") == max_inc, tid, "max increase layer mismatch")
+            target = jump if jump is not None else max_inc
+            self.expect(m.get("probed_layer") == target, tid, "probed layer mismatch")
+            ri = {x.get("layer"): x for x in m.get("reinput", [])}
+            probe = {i for i in (target - 1, target, target + 1) if 0 <= i < 24}
+            self.expect(set(ri) == probe, tid, "re-input must cover the target and its neighbours")
+            for i, x in ri.items():
+                self.expect(close(x.get("normal_input_rel_l2"), rels[i])
+                            and isinstance(x.get("reference_reinput_rel_l2"), float), tid,
+                            f"re-input layer {i} must list normal and re-input errors")
+            t = ri.get(target, {})
+            supported = (jump is not None and t.get("reference_reinput_rel_l2", 0) > noise[target]
+                         and t.get("reference_reinput_rel_l2", 0) >= 0.5 * rels[target])
+            self.expect(m.get("jump_supported_by_reinput") is supported, tid, "support flag mismatch")
+            self.expect(rec.get("first_anomalous_layer") == (target if supported else None), tid,
+                        "first_anomalous_layer must be the supported layer or null")
+            self.expect(m.get("expected_names_match") is True, tid, "applied set mismatch")
+
+    # ------------------------------------------------------------ (h)
+    def library(self):
+        target = self.library_target()
+        tid = "library/torchao/int8"
+        rec = self.t2.get(tid)
+        if rec is not None:
+            m = rec["measurements"]
+            self.expect(rec["verdict"] in ("pass", "fail"), tid, "torchao must be measured")
+            self.expect(m.get("target_condition") == target, tid, f"target must be {target}")
+            ok = self.quality(tid, rec, self.ctrl_ce)
+            names = set(m.get("applied_names", []))
+            t1_names = set(self.t1[target]["measurements"]["applied_names"])
+            uncompared = set(m.get("uncompared_scope", []))
+            self.expect(names == t1_names - uncompared and m.get("same_applied_set_as_t1") is
+                        (not uncompared), tid, "torchao applied set differs from the T1 set")
+            self.expect(m.get("exclusion_check", {}).get("unchanged_parameters_identical") is True,
+                        tid, "parameters outside the torchao set changed")
+            ih = m.get("inhouse_same_scope", {})
+            self.expect(isinstance(ih.get("ce"), float) and close(
+                ih.get("ce_increase"), ih["ce"] - self.ctrl_ce), tid, "in-house same-scope CE missing")
+            if not uncompared:
+                self.expect(ih.get("equals_t1") is True and ih.get("ce") == self.t1[target][
+                    "measurements"]["ce"], tid, "in-house re-measurement must reproduce T1")
+            self.speed(tid, rec)
+            self.speed(tid + " (in-house)", ih)
+            self.speed(tid + " (control)", m.get("control_same_scope", {}))
+            meth = m.get("method", {})
+            self.expect(meth.get("torchao_scale_dtype") and meth.get("torchao_code_range_observed")
+                        and meth.get("linear_dispatch_ops_sample", {}).get("ops"), tid,
+                        "torchao method observations missing")
+            self.expect(m.get("library_info", {}).get("version"), tid, "torchao version missing")
+            want = "pass" if ok and names == t1_names - uncompared else "fail"
+            self.expect(rec["verdict"] == want, tid, "verdict inconsistent")
+        tid = "library/bitsandbytes/int8"
+        rec = self.t2.get(tid)
+        if rec is not None:
+            m = rec["measurements"]
+            if rec["verdict"] == "blocked":
+                load = m.get("load", {})
+                self.expect(load.get("import") == "failed" and load.get("exception")
+                            and load.get("exception_type") and load.get("python"), tid,
+                            "blocked bitsandbytes needs the exception and environment")
+                self.expect(isinstance(m.get("environment"), dict), tid, "environment missing")
+            else:
+                self.quality(tid, rec, self.ctrl_ce)
+                self.speed(tid, rec)
+                self.expect(m.get("activation_precision") and m.get("outlier_path"), tid,
+                            "bitsandbytes activation precision/outlier path not recorded")
+
+    # ------------------------------------------------------------ 仮説
+    def synthesis(self):
+        tid = "synthesis/hypotheses"
+        rec = self.t2.get(tid)
+        if rec is None:
+            return
+        hyps = rec["measurements"].get("hypotheses", [])
+        self.expect(len(hyps) >= 5, tid, "too few hypotheses")
+        for h in hyps:
+            hid = h.get("id")
+            self.expect(h.get("status") in HYPOTHESIS_STATUS and h.get("rule"), tid,
+                        f"{hid}: invalid status or missing rule")
+            if h.get("status") != "undetermined":
+                self.expect(h.get("evidence"), tid, f"{hid}: decided without evidence")
+            for e in h.get("evidence", []):
+                src = e.get("source", "")
+                task, _, test_id = src.partition(":")
+                pool = self.t1 if task == "T1" else self.t2 if task == "T2" else {}
+                target = pool.get(test_id)
+                if not self.expect(target is not None, tid, f"{hid}: unknown evidence {src}"):
+                    continue
+                try:
+                    val = resolve(target, e.get("path", ""))
+                except (KeyError, IndexError, TypeError):
+                    self.err(tid, f"{hid}: path {e.get('path')} not found in {src}")
+                    continue
+                self.expect(val == e.get("value"), tid,
+                            f"{hid}: evidence {src} {e.get('path')} does not match the record")
+
+    def run(self):
+        for tid in self.required():
+            rec = self.t2.get(tid)
+            if self.expect(rec is not None, tid, "required T2 test is missing"):
+                self.v.schema(rec)
+                if tid not in ("library/bitsandbytes/int8", "synthesis/hypotheses"):
+                    self.expect(rec.get("verdict") in ("pass", "fail"), tid,
+                                f"required test not measured (verdict {rec.get('verdict')})")
+        self.fp8()
+        self.recurrence()
+        self.lengths()
+        self.layers()
+        self.library()
+        self.synthesis()
+
+
+def validate_final():
+    v = Validator()
+    if not PROTOCOL.exists():
+        print(f"{PROTOCOL} does not exist", file=sys.stderr)
+        return 1
+    data = validate_t1(v)
+    if not isinstance(data, list):
+        return 1
+    old, error = t1_merge_records()
+    if old is None:
+        v.err("T1-preservation", f"cannot read QUANT_PROTOCOL.json at {T1_MERGE_COMMIT}: {error}")
+    else:
+        old_t1 = [r for r in old if r.get("task") == "T1"]
+        cur_t1 = [r for r in data if isinstance(r, dict) and r.get("task") == "T1"]
+        v.expect(len(old_t1) == len(old) and cur_t1 == old_t1, "T1-preservation",
+                 f"T1 records differ from the T1 merge commit ({len(cur_t1)} now, {len(old_t1)} then)")
+        v.expect(data[:len(old)] == old, "T1-preservation",
+                 "T1 records must stay first and unchanged; T2 records are appended")
+    others = {r.get("task") for r in data if isinstance(r, dict)} - {"T1", "T2"}
+    v.expect(not others, "tasks", f"unexpected task labels {sorted(others)}")
+    try:
+        T2Validator(v, data).run()
+    except (KeyError, TypeError, ValueError) as e:
+        v.err("T2", f"validator could not read records: {type(e).__name__}: {e}")
+    if v.errors:
+        for e in v.errors:
+            print(f"FAIL {e}")
+        print(f"final validation failed: {len(v.errors)} problem(s)")
+        return 1
+    counts = {}
+    for r in data:
+        key = (r["task"], r["verdict"])
+        counts[key] = counts.get(key, 0) + 1
+    summary = ", ".join(f"{t}/{vd}={n}" for (t, vd), n in sorted(counts.items()))
+    print(f"final validation passed: {len(data)} records ({summary}); "
+          f"T1 records identical to {T1_MERGE_COMMIT[:7]}")
+    return 0
+
+
+COMMANDS = {"t1": validate_t1, "final": validate_final}
 
 
 def main(argv):
