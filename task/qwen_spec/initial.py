@@ -664,6 +664,285 @@ def _decode_static(state, input_ids, steps, eos_token_id):
     return result
 
 
+_MTP_KEYS = 15
+# 直近の投機呼び出しと累計のカウンタ。投機経路が実際に動いたかを外から確認する。
+_SPEC_LAST_STATS = {}
+_SPEC_TOTALS = {}
+
+
+def _mtp_for(model):
+    """学習済み MTP（深さ1）をモデル単位で遅延ロードする。"""
+    device = model.lm_head.weight.device
+    loaded = model.__dict__.setdefault("_qwen_mtp", {})
+    mtp = loaded.get(device)
+    if mtp is not None:
+        return mtp
+    from copy import deepcopy
+    from huggingface_hub import snapshot_download
+    from safetensors import safe_open
+    from torch import nn
+    from transformers.models.qwen3_5.modeling_qwen3_5 import Qwen3_5DecoderLayer, Qwen3_5RMSNorm
+
+    config = model.config
+    if (
+        getattr(config, "mtp_num_hidden_layers", None) != 1
+        or getattr(config, "mtp_use_dedicated_embeddings", False)
+        or model.lm_head.weight is not model.model.embed_tokens.weight
+    ):
+        raise ValueError("Unexpected checkpoint MTP configuration or weight tying.")
+    try:
+        snapshot = Path(snapshot_download(
+            MODEL_ID, revision=MODEL_REVISION, local_files_only=True, token=False,
+            allow_patterns=["model.safetensors*"],
+        ))
+    except Exception:
+        snapshot = Path(snapshot_download(
+            MODEL_ID, revision=MODEL_REVISION, token=False, allow_patterns=["model.safetensors*"],
+        ))
+
+    class _MTP(nn.Module):
+        def __init__(self):
+            super().__init__()
+            cfg = deepcopy(config)
+            cfg.layer_types = ["full_attention"]
+            cfg._attn_implementation = "sdpa"
+            width = cfg.hidden_size
+            self.pre_fc_norm_embedding = Qwen3_5RMSNorm(width, cfg.rms_norm_eps)
+            self.pre_fc_norm_hidden = Qwen3_5RMSNorm(width, cfg.rms_norm_eps)
+            self.fc = nn.Linear(2 * width, width, bias=False)
+            self.layers = nn.ModuleList([Qwen3_5DecoderLayer(cfg, 0)])
+            self.norm = Qwen3_5RMSNorm(width, cfg.rms_norm_eps)
+
+        def forward(self, backbone, hidden, tokens, positions, cache):
+            old_length = cache.get_seq_length()
+            if hidden.shape[:2] != tokens.shape or positions.shape != tokens.shape:
+                raise ValueError("Each shifted token must have one source hidden and one position.")
+            embedded = self.pre_fc_norm_embedding(backbone.embed_tokens(tokens))
+            hidden = self.fc(torch.cat((embedded, self.pre_fc_norm_hidden(hidden)), dim=-1))
+            rope = backbone.rotary_emb(hidden, positions)
+            # MTP の KV 添字0は絶対位置1。履歴と追加分に因果マスクを掛ける。
+            key_positions = torch.arange(1, old_length + tokens.shape[1] + 1, device=tokens.device)
+            causal = key_positions.view(1, 1, 1, -1) <= positions[:, None, :, None]
+            hidden = self.layers[0](
+                hidden, position_embeddings=rope, attention_mask=causal, past_key_values=cache
+            )
+            if cache.get_seq_length() != old_length + tokens.shape[1]:
+                raise RuntimeError("Unexpected MTP cache length after append.")
+            return self.norm(hidden)
+
+    module = _MTP().to(dtype=torch.bfloat16)
+    index = json.loads((snapshot / "model.safetensors.index.json").read_text(encoding="utf-8"))
+    weights = {key: shard for key, shard in index["weight_map"].items() if key.startswith("mtp.")}
+    expected = module.state_dict()
+    if len(weights) != _MTP_KEYS or set(weights) != {"mtp." + name for name in expected}:
+        raise ValueError("The indexed MTP tensors do not match the one-layer module.")
+    tensors = {}
+    for shard in sorted(set(weights.values())):
+        with safe_open(str(snapshot / shard), framework="pt", device="cpu") as file:
+            for key, filename in weights.items():
+                if filename != shard:
+                    continue
+                name = key.removeprefix("mtp.")
+                tensor = file.get_tensor(key)
+                if tensor.shape != expected[name].shape or tensor.dtype != expected[name].dtype:
+                    raise ValueError(f"Unexpected shape or dtype for {key}: {tensor.shape}, {tensor.dtype}")
+                tensors[name] = tensor
+    module.load_state_dict(tensors, strict=True)
+    mtp = module.to(device).eval()
+    loaded[device] = mtp
+    return mtp
+
+
+def _snapshot(cache):
+    """キャッシュ各層の参照・フラグと、インプレース更新される線形層状態の値を保存する。"""
+    saved = []
+    for layer in cache.layers:
+        attrs = dict(layer.__dict__)
+        values = {}
+        for name in ("conv_states", "recurrent_states"):
+            tensor = attrs.get(name)
+            if isinstance(tensor, torch.Tensor):
+                values[name] = tensor.clone()
+        keys = attrs.get("keys")
+        length = keys.shape[-2] if isinstance(keys, torch.Tensor) and keys.ndim == 4 else None
+        saved.append((attrs, values, length))
+    return saved
+
+
+def _restore(cache, saved):
+    """保存時の参照とフラグへ戻し、元テンソルへ copy_ して固定アドレスを保つ。"""
+    # 試行中に遅延生成された層は取り除く（MTP の初回 append など）。
+    del cache.layers[len(saved):]
+    if len(cache.layers) != len(saved):
+        raise RuntimeError("Cache layer count changed during a speculative trial.")
+    for layer, (attrs, values, length) in zip(cache.layers, saved):
+        layer.__dict__.clear()
+        layer.__dict__.update(attrs)
+        for name, value in values.items():
+            attrs[name].copy_(value)
+        keys = layer.__dict__.get("keys")
+        if length is not None and (keys.shape[-2] != length or layer.values.shape[-2] != length):
+            raise RuntimeError("Restored attention cache length mismatch.")
+
+
+def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
+    """MTP 深さ1の投機デコード。
+
+    幅2の暫定検証はターゲット自身の eager ``model.model`` を専用 DynamicCache 上で行い、
+    受理判定とコミットは非投機経路と同じ固定側の幅1ステップ（CUDA Graph）で確定する。
+    固定側には確定トークンしか入力しないため、確定列は非投機経路と同じ計算で得られる。
+    """
+    from transformers import DynamicCache
+
+    backbone = model.model
+    weight = model.lm_head.weight
+    device = input_ids.device
+    length = input_ids.shape[1]
+    stats = dict(calls=1, cycles=0, proposed=0, accepted=0, new_tokens=0,
+                 width2_disagreements=0, fallbacks=0, overflow_fallbacks=0, fallback_errors=[])
+
+    state = _static_for(model, head)
+    state.ensure_capacity(steps)
+    out = backbone(input_ids=input_ids, past_key_values=None, use_cache=True)
+    # 固定側へは copy_ で移すので、eager 試行用のキャッシュとはメモリを共有しない。
+    state.stage_prefill(out, length)
+    cache = out.past_key_values
+    hidden = out.last_hidden_state
+    replay = state.graph.replay
+    pending = int(state.head.output.item())
+    outputs = [pending]
+    done = eos_token_id is not None and pending == eos_token_id
+    # 固定側が消費済みのトークン数（次の入力位置）と、eager 試行側が消費済みの数。
+    consumed = length
+    eager_consumed = length
+    # MTP KV は呼び出しごとに初期化し、shifted pair を位置1から prefill する。
+    mtp_cache = DynamicCache()
+    if length > 1 and steps > 1 and not done:
+        positions = torch.arange(1, length, device=device)[None, :]
+        mtp(backbone, hidden[:, :-1], input_ids[:, 1:], positions, mtp_cache)
+    # MTP へ未投入の確定ペア（ターゲットの最終 norm 後 hidden, 実際の入力トークン）。
+    pairs = [(hidden[:, -1:].clone(), pending)]
+    del out, hidden
+    speculate = True
+
+    def step():
+        # 固定側で pending を1トークン消費し、次の確定トークンと hidden を得る。
+        nonlocal consumed, pending, done
+        replay()
+        consumed += 1
+        pending = int(state.head.output.item())
+        outputs.append(pending)
+        stats["new_tokens"] += 1
+        if eos_token_id is not None and pending == eos_token_id:
+            done = True
+        return state.hidden_buf.clone()[:, None]
+
+    while not done and len(outputs) < steps:
+        remaining = min(steps - len(outputs), _MAX_CONTEXT - (consumed + 1))
+        if remaining <= 0:
+            break
+        if not speculate or remaining == 1:
+            # 残枠1（またはフォールバック中）は幅1で p だけを検証・消費する。
+            if speculate:
+                stats["cycles"] += 1
+            pairs = [(step(), pending)]
+            continue
+        p = pending
+        eager_saved = _snapshot(cache)
+        mtp_saved = _snapshot(mtp_cache)
+        committed = len(outputs)
+        try:
+            if eager_consumed != consumed:
+                raise RuntimeError("The eager trial cache is out of alignment with the committed prefix.")
+            pair_h = torch.cat([h for h, _ in pairs], dim=1)
+            pair_t = torch.tensor([[t for _, t in pairs]], dtype=input_ids.dtype, device=device)
+            first = mtp_cache.get_seq_length() + 1
+            if first + len(pairs) - 1 != consumed:
+                raise RuntimeError("The target and shifted MTP histories are out of alignment.")
+            pair_pos = torch.arange(first, first + len(pairs), device=device)[None, :]
+            draft_h = mtp(backbone, pair_h, pair_t, pair_pos, mtp_cache)
+            d = int(F.linear(draft_h[0, -1:], weight).argmax(dim=-1).item())
+            # 幅2の暫定検証。明示位置と因果マスクで既存キャッシュに続け、各行を1行 head で採点する。
+            ids = torch.tensor([[p, d]], dtype=input_ids.dtype, device=device)
+            wide = backbone(
+                input_ids=ids, past_key_values=cache,
+                position_ids=torch.arange(consumed, consumed + 2, device=device)[None, :],
+                attention_mask=torch.ones((1, consumed + 2), dtype=torch.long, device=device),
+                use_cache=True,
+            ).last_hidden_state
+            if cache.get_seq_length() != consumed + 2:
+                raise RuntimeError("Unexpected eager cache length after the width-2 trial.")
+            provisional = [int(F.linear(wide[0, i:i + 1], weight).argmax(dim=-1).item()) for i in range(2)]
+            del wide
+        except Exception as exc:
+            # 試行の途中状態を開始状態へ戻し、確定 prefix から非投機の幅1で続ける。
+            torch.cuda.synchronize(device)
+            _restore(cache, eager_saved)
+            _restore(mtp_cache, mtp_saved)
+            stats["fallbacks"] += 1
+            stats["fallback_errors"].append(f"{type(exc).__name__}: {exc}")
+            speculate = False
+            continue
+        # 幅1の検証で受理判定とコミットを確定する（幅2の結果は採用しない）。
+        stats["cycles"] += 1
+        stats["proposed"] += 1
+        h0 = step()
+        t0 = pending
+        stats["width2_disagreements"] += int(provisional[0] != t0)
+        if t0 != d:
+            # 拒否：p だけを消費した状態を保持する。eager 試行側も開始状態に戻して p だけ入力する。
+            pairs = [(h0, t0)]
+            _restore(cache, eager_saved)
+            backbone(input_ids=ids[:, :1], past_key_values=cache,
+                     position_ids=torch.full((1, 1), consumed - 1, device=device), use_cache=True)
+            eager_consumed = consumed
+            continue
+        stats["accepted"] += 1
+        # 受理：eager 試行側は p, d を消費済みで確定 prefix と揃う。
+        eager_consumed = consumed + 1
+        pairs = [(h0, d)]
+        if done or len(outputs) >= steps:
+            # 受理した候補が EOS、または枠を使い切った場合は追加の出力も状態更新もしない。
+            break
+        h1 = step()
+        stats["width2_disagreements"] += int(provisional[1] != pending)
+        pairs.append((h1, pending))
+        if len(outputs) - committed != 2:
+            raise RuntimeError("Unexpected commit count in an accepted cycle.")
+
+    _SPEC_LAST_STATS.clear()
+    _SPEC_LAST_STATS.update(stats)
+    for key, value in stats.items():
+        if isinstance(value, int):
+            _SPEC_TOTALS[key] = _SPEC_TOTALS.get(key, 0) + value
+    if state.head.overflow.item() > _CAP:
+        # 非投機経路と同じく、screening の overflow 時は全語彙の eager 経路へ戻す。
+        _SPEC_LAST_STATS["overflow_fallbacks"] = 1
+        return None
+    generated = len(outputs)
+    if outputs != state.history[:generated].tolist():
+        raise RuntimeError("Committed tokens differ from the fixed-side history.")
+    result = input_ids.new_empty((1, steps))
+    result[0, :generated].copy_(state.history[:generated])
+    if generated < steps:
+        # EOS 以降は既存 API と同じく EOS で埋める。
+        result[0, generated:].fill_(eos_token_id)
+    return result
+
+
+def _spec_enabled(model, input_ids, return_logits):
+    return (
+        os.environ.get("QWEN_SPEC_ENABLE", "0") == "1"
+        and not return_logits
+        and input_ids.ndim == 2
+        and input_ids.shape[0] == 1
+        and input_ids.shape[1] > 0
+        and input_ids.is_cuda
+        and model.lm_head.weight.is_cuda
+        and model.lm_head.weight.dtype == torch.bfloat16
+    )
+
+
 @torch.inference_mode()
 def decode_greedy(model, input_ids, max_new_tokens, eos_token_id=None, return_logits=False):
     batch = input_ids.shape[0]
@@ -671,6 +950,13 @@ def decode_greedy(model, input_ids, max_new_tokens, eos_token_id=None, return_lo
         return _decode(model, None, input_ids, max_new_tokens, eos_token_id, return_logits)
     if input_ids.ndim == 2 and input_ids.shape[1] + max_new_tokens > _MAX_CONTEXT:
         return _decode(model, None, input_ids, max_new_tokens, eos_token_id, return_logits)
+    if _spec_enabled(model, input_ids, return_logits):
+        with torch.cuda.device(model.lm_head.weight.device):
+            head = _head_for(model.lm_head.weight)
+            result = _decode_spec(model, _mtp_for(model), head, input_ids, max_new_tokens, eos_token_id)
+            if result is not None:
+                return result
+            return _decode(model, None, input_ids, max_new_tokens, eos_token_id, return_logits)
     with torch.cuda.device(model.lm_head.weight.device):
         head = _head_for(model.lm_head.weight)
         if batch == 1 and input_ids.ndim == 2 and input_ids.shape[1] > 0 and not return_logits:
