@@ -48,6 +48,9 @@ _CAP = 64
 _U32 = 2.0 ** -24
 _HEADS = {}
 _MAX_CONTEXT = 8192
+# 幅2検証の僅差ガードの閾値（Phase 6 校正で固定: field-notes 生成位置31の反転 margin
+# 幅2=0.125・幅1=0.0 の大きい方 0.125 に、max(0.25×0.125, 当該4 logit の最大 BF16 ULP 0.125) を足した値）。
+_GUARD_TAU = 0.25
 def _gamma(n):
     return n * _U32 / (1 - n * _U32)
 def _round_up_f32(x):
@@ -227,7 +230,7 @@ def _intervals2(q, scale, b, h, norm, upper, lower_max,
     tl.store(upper + V + rows, c1 + r1, mask=valid)
     tl.store(lower_max + TILES + tile, tl.max(tl.where(valid, c1 - r1, float("-inf")), axis=0))
 @triton.jit
-def _threshold2(lower_max, threshold, count, N: tl.constexpr, B: tl.constexpr):
+def _threshold2(lower_max, threshold, count, excluded, N: tl.constexpr, B: tl.constexpr):
     row = tl.program_id(0)
     offsets = tl.arange(0, B)
     tau = tl.max(
@@ -235,14 +238,18 @@ def _threshold2(lower_max, threshold, count, N: tl.constexpr, B: tl.constexpr):
     )
     tl.store(threshold + row, tau - (tl.abs(tau) * 0.015625 + 1e-6))
     tl.store(count + row, 0)
+    tl.store(excluded + row, float("-inf"))
 @triton.jit
-def _pack_survivors2(upper, threshold, indices, count,
+def _pack_survivors2(upper, threshold, indices, count, excluded,
                      V: tl.constexpr, CAP: tl.constexpr, B: tl.constexpr):
     row = tl.program_id(1)
     rows = tl.program_id(0) * B + tl.arange(0, B)
     valid = rows < V
     u = tl.load(upper + row * V + rows, mask=valid, other=float("-inf"))
     keep = valid & (u >= tl.load(threshold + row))
+    # 僅差ガード用: screening で除外した語彙のスコア上界の最大値を行ごとに集める。
+    tl.atomic_max(excluded + row, tl.max(tl.where(valid & (u < tl.load(threshold + row)), u, float("-inf")), axis=0),
+                  sem="relaxed")
     n = tl.sum(keep.to(tl.int32), axis=0)
     if n > 0:
         first = tl.atomic_add(count + row, n, sem="relaxed")
@@ -263,11 +270,16 @@ def _gather2(weight, indices, count, gathered, K: tl.constexpr, CAP: tl.constexp
     tl.store(gathered + slot * K + cols, tl.load(weight + source * K + cols))
 @triton.jit
 def _pick2(scores, indices, count, overflow, output, rows_out, history, cursor,
-           V: tl.constexpr, CAP: tl.constexpr, HISTORY_CAP: tl.constexpr):
+           excluded, margins, guard,
+           V: tl.constexpr, CAP: tl.constexpr, HISTORY_CAP: tl.constexpr, TAU: tl.constexpr):
     # 行ごとに自分の候補集合だけで argmax（同点は最小 ID）、overflow は両行で累積、履歴は行0→行1。
+    # 併せて僅差ガードの判定符号を guard へ書く（ホストは試行結果と同じ1回の読み出しで受け取る）:
+    #   bit r: 行 r の候補内 top1-top2 の FP32 差 < TAU、bit 2+r: 除外語彙の上界で TAU 以上を保証できない、
+    #   bit 4: 候補集合が空または上限超え。
     slots = tl.arange(0, CAP)
     step = tl.load(cursor)
     worst = tl.load(overflow)
+    code = 0
     for r in tl.static_range(2):
         n = tl.load(count + r)
         valid = slots < n
@@ -282,8 +294,19 @@ def _pick2(scores, indices, count, overflow, output, rows_out, history, cursor,
         tl.store(history + step + r, token, mask=step + r < HISTORY_CAP)
         tl.store(output, token)
         worst = tl.maximum(worst, tl.where(n == 0, CAP + 1, n))
+        # 第2位: 勝者以外の有効スロットの最大値（同点の別 ID はここに入り margin 0 になる）。
+        second = tl.max(tl.where(valid & (rows != winner), values, float("-inf")), axis=0)
+        margin = best - second
+        tl.store(margins + r, margin)
+        # 除外語彙の BF16 スコアは上界の BF16 丸め以下（半 ULP は |x|/256 以下）なので、余裕を持って |x|/128 を足す。
+        bound = tl.load(excluded + r)
+        bound = bound + tl.abs(bound) * 0.0078125
+        code |= tl.where(margin < TAU, 1 << r, 0)
+        code |= tl.where(best - bound < TAU, 4 << r, 0)
+        code |= tl.where((n == 0) | (n > CAP), 16, 0)
     tl.store(cursor, step + 2)
     tl.store(overflow, worst)
+    tl.store(guard, code.to(tl.int64))
 class _LtGemv:
     """全語彙の参照 GEMV と同じアルゴリズムで候補行を採点する。"""
     def __init__(self, weight):
@@ -470,7 +493,10 @@ class _Screen:
         self.count2 = empty((2,), torch.int32)
         self.gathered2 = empty((2 * _CAP, _HIDDEN), torch.bfloat16)
         self.scores2 = empty((2, 2 * _CAP), torch.bfloat16)
-    def launch2(self, h2, history, rows_out):
+        # 僅差ガード: 行ごとの除外語彙の上界最大値と候補内 top1-top2 差（FP32）。
+        self.excluded2 = empty((2,))
+        self.margins2 = empty((2,))
+    def launch2(self, h2, history, rows_out, guard_out):
         """h2 [2,1024] の2行を1回の screening・1回の gather・1回の BF16 行列積で採点する。"""
         _prepare_hidden2[(2,)](h2, self.norm2, 1 + 2 * _gamma(1026))
         _intervals2[(self.tiles,)](
@@ -478,19 +504,20 @@ class _Screen:
             _VOCAB, _HIDDEN, self.rows, self.tile_k, self.mma, self.tiles, num_warps=4,
         )
         _threshold2[(2,)](
-            self.lower_max2, self.threshold2, self.count2, self.tiles,
+            self.lower_max2, self.threshold2, self.count2, self.excluded2, self.tiles,
             triton.next_power_of_2(self.tiles),
             num_warps=8, enable_fp_fusion=False,
         )
         _pack_survivors2[(triton.cdiv(_VOCAB, 1024), 2)](
-            self.upper2, self.threshold2, self.indices2, self.count2, _VOCAB, _CAP, 1024,
+            self.upper2, self.threshold2, self.indices2, self.count2, self.excluded2, _VOCAB, _CAP, 1024,
         )
         _gather2[(2 * _CAP,)](self.weight, self.indices2, self.count2, self.gathered2, _HIDDEN, _CAP)
         # 元の BF16 重み（gather した和集合）で両行を一度に採点する。
         torch.mm(h2, self.gathered2.t(), out=self.scores2)
         _pick2[(1,)](
             self.scores2, self.indices2, self.count2, self.overflow, self.output, rows_out,
-            history, self.cursor, _VOCAB, _CAP, history.numel(),
+            history, self.cursor, self.excluded2, self.margins2, guard_out,
+            _VOCAB, _CAP, history.numel(), _GUARD_TAU,
         )
     def one(self, h):
         self.hidden.copy_(h)
@@ -816,8 +843,8 @@ class _StaticDecoder:
             return
         like = self.head.output
         self.input2 = like.new_zeros((1, 2))
-        # [p, d, 行0 argmax, 行1 argmax]。ホストは1サイクル1回だけこれを読む。
-        self.trial_out = like.new_zeros((4,))
+        # [p, d, 行0 argmax, 行1 argmax, 僅差ガード符号]。ホストは1サイクル1回だけこれを読む。
+        self.trial_out = like.new_zeros((5,))
         self.offsets2 = torch.arange(2, device=self.device, dtype=torch.long)
         self.pos2 = torch.zeros(2, device=self.device, dtype=torch.long)
         # 最終 norm 後の2行。行0は hidden_row（ビュー）、行1は hidden_buf へ写す。
@@ -947,7 +974,7 @@ class _StaticDecoder:
         torch.add(self.pos_buf, self.offsets2, out=self.pos2)
         self._forward2()
         self.hidden_buf.copy_(self.hidden2[:, 1])
-        self.head.launch2(self.hidden2.view(2, _HIDDEN), self.history, self.trial_out[2:])
+        self.head.launch2(self.hidden2.view(2, _HIDDEN), self.history, self.trial_out[2:4], self.trial_out[4:])
         self.pos_buf.add_(2)
 
     def width2_graph_valid(self):
@@ -1307,6 +1334,8 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id, return_logits
       そのままコミットし d と行1 argmax を出力する。幅1 GEMV とのビット一致は前提にしない。
     - 拒否: 開始状態へ復元し、p だけを既存幅1 graph で消費してその argmax を訂正トークンにする。
       逐次結果が試行と食い違い、しかも d と一致した場合は d も幅1 graph で再生する（逐次救済）。
+    - 僅差ガード: 全受理になる試行でも、幅2 head が判定したどちらかの行の top1-top2 差（FP32）が
+      _GUARD_TAU 未満（または除外語彙の上界で保証できない）なら、直接コミットせず拒否と同じ復元・幅1再生で確定する。
     訂正または追加トークンは次サイクルの pending になる。
     return_logits=True でもトークン選択と状態更新は同じで、確定トークンを予測したターゲットの
     最終 norm 後 hidden（prefill 最終位置、全受理の試行行0・行1、確定した幅1リプレイの各行）を
@@ -1325,6 +1354,8 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id, return_logits
         eos_restores=0, width1_replays_full_accept=0, width1_replays_reject=0,
         width1_replays_other=0, restores=0, fallbacks=0, overflow_fallbacks=0,
         audit_cycles=0, audit_row_mismatches=0, audit_state_mismatches=0, audit_restore_mismatches=0,
+        width2_trials=0, guard_flags=0, guards=0, guard_bound_only=0, width1_replays_guard=0,
+        guard_row0_changed=0, guard_row1_changed=0,
         fallback_errors=[], accepted_positions=[], audit_state_max_abs_diff=0.0,
     )
     profile = [] if options["profile"] else None
@@ -1414,7 +1445,7 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id, return_logits
                 marks.append(event())
             if options["inject_failure_cycle"] == stats["cycles"]:
                 raise RuntimeError("injected failure")
-            trial_p, d, a0, a1 = state.trial_out.tolist()
+            trial_p, d, a0, a1, guard = state.trial_out.tolist()
             if trial_p != p:
                 raise RuntimeError("Width-2 trial read an unexpected pending token.")
         except Exception as exc:
@@ -1431,6 +1462,8 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id, return_logits
             continue
         stats["cycles"] += 1
         stats["proposed"] += 1
+        stats["width2_trials"] += 1
+        stats["guard_flags"] += int(guard != 0)
         if injected < options["inject_mismatch"] and a0 == d:
             # 検証用: 試行の行0 argmax が逐次と食い違った状況を作る。
             injected += 1
@@ -1469,7 +1502,10 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id, return_logits
             pairs = [(h0, d), (h1, pending)]
             continue
 
-        if a0 == d and not d_is_eos:
+        # 僅差ガード: 全受理になる試行でも、どちらかの行の margin が TAU 未満なら直接コミットせず破棄し、
+        # 通常の拒否と同じ復元・幅1再生で逐次結果を確定する（ガードは通常拒否と別に数える）。
+        guarded = a0 == d and not d_is_eos and guard != 0
+        if a0 == d and not d_is_eos and not guarded:
             # 全受理: 幅2グラフが有効（width2_graph_valid）で行0 argmax == d なので、試行の終状態を直接コミットする。
             stats["accepted"] += 1
             stats["full_accepts"] += 1
@@ -1496,31 +1532,39 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id, return_logits
         state.restore_graph.replay()
         stats["restores"] += 1
         rejected = a0 != d
-        counter = "width1_replays_reject" if rejected else "width1_replays_other"
-        stats["rejects" if rejected else "eos_restores"] += 1
+        if guarded:
+            stats["guards"] += 1
+            stats["guard_bound_only"] += int((guard & 3) == 0)
+            counter = "width1_replays_guard"
+        else:
+            counter = "width1_replays_reject" if rejected else "width1_replays_other"
+            stats["rejects" if rejected else "eos_restores"] += 1
         h0 = step(counter)
         t0 = pending
         if t0 != a0:
-            stats["argmax_mismatches"] += 1
+            stats["guard_row0_changed" if guarded else "argmax_mismatches"] += 1
         if t0 != d:
             pairs = [(h0, t0)]
         else:
-            # 逐次の判定を優先する。d が受理されたので、必要なら d も幅1 graph で再生する。
+            # 逐次の判定を優先する。d が受理されたので、EOS でなければ d も幅1 graph で再生する
+            # （サイクル開始時に残枠2以上を確認済み）。
             stats["accepted"] += 1
             stats["accepted_positions"].append(committed)
             pairs = [(h0, d)]
             if not done:
-                stats["sequential_rechecks"] += 1
-                h1 = step("width1_replays_other")
+                if not guarded:
+                    stats["sequential_rechecks"] += 1
+                h1 = step("width1_replays_guard" if guarded else "width1_replays_other")
+                stats["guard_row1_changed"] += int(guarded and pending != a1)
                 pairs.append((h1, pending))
         if marks is not None:
             marks.append(event())
-            profile.append(("restore", marks))
+            profile.append(("guard_redo" if guarded else "restore", marks))
 
     if profile is not None:
         torch.cuda.synchronize(device)
         for kind, marks in profile:
-            # [draft, verify] または [draft, verify, 判定待ち, rollback]（ミリ秒）。
+            # [draft, verify] または [draft, verify, 判定待ち, rollback / guard-redo]（ミリ秒）。
             times = [a.elapsed_time(b) for a, b in zip(marks, marks[1:])]
             _SPEC_PROFILE.append((kind, times))
     _SPEC_LAST_STATS.clear()

@@ -1,0 +1,2032 @@
+{
+ "task": "T1: Phase 6 near-tie guard for width-2 verification (in-graph top1-top2 FP32 margin; guarded cycles discarded and redone with exact width-1 replays)",
+ "measurement_session_id": "13b196cf6d4e41bf8a15a772ec71b092",
+ "started_utc": "2026-12-09T08:14:33Z",
+ "finished_utc": "2026-12-09T08:16:12Z",
+ "candidate": "task/qwen_spec/initial.py",
+ "candidate_sha256": "53bd586a273a9e90f737e577e193cf5bb87253c149980e04be2ec22c5efb9c8f",
+ "candidate_sha256_unchanged_during_session": true,
+ "base_commit": "9e81a87a47e8",
+ "environment": {
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "cuda": "11.8",
+  "torch": "2.7.1+cu118",
+  "transformers": "5.9.0",
+  "python": "3.12.3",
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "candidate_sha256": "53bd586a273a9e90f737e577e193cf5bb87253c149980e04be2ec22c5efb9c8f"
+ },
+ "python_environment": "task/qwen/.venv interpreter via the verify_phase2.py launcher (sys.prefix -> task/qwen_spec/.venv path, HF_HOME -> task/qwen/.venv/hf-home, HF_HUB_OFFLINE=1); scripts and raw outputs in a temp dir outside the worktree",
+ "execution_order": [
+  "calibration (separate earlier process, pre-guard candidate = base 9e81a87 initial.py, sha256 585a881f7f2ad31854941b30ca791449cf1f64f102b8a7c781e8b15f0355048e)",
+  "diag (separate process): per-cycle width-2 scores/guard codes and width-1 scores (natural text ON/OFF)",
+  "aux (separate process): boundary 13 cells, natural text ON/OFF both modes, profile",
+  "official_evaluate QWEN_SPEC_ENABLE=0",
+  "official_evaluate QWEN_SPEC_ENABLE=1"
+ ],
+ "phase_passed": false,
+ "phase_criteria": {
+  "natural_text_256_of_256": false,
+  "official_on_correct": false,
+  "official_on_decode_tok_s_strictly_above_off_same_session": false,
+  "width2_flip_with_margin_ge_tau_observed": false
+ },
+ "phase_failure_reasons": [
+  "natural text ON vs OFF 205/256 (256/256 required); field-notes first mismatch at position 13",
+  "official ON correct=False (error: 'Candidate token match rate is below 0.98.'); token_match_rate=0.80078125, ppl_ratio=4.963329804793764",
+  "official ON decode_tok_s=0.0 is not strictly above official OFF 151.575889793478 (ON stopped at the accuracy check; timing not reached)"
+ ],
+ "stop_note": "Pass conditions not met; numbers recorded; tau not re-tuned and no other method tried, per instructions. Candidate kept on the worktree branch only (not for main).",
+ "calibration": {
+  "baseline_reproduced": {
+   "natural_text_matched": 223,
+   "compared": 256,
+   "field_notes_first_mismatch": 31,
+   "per_prompt": {
+    "field-notes": 31,
+    "warehouse-sql": 64,
+    "route-reasoning": 64,
+    "translation": 64
+   },
+   "expected_from_SPEC_IMPL5": "223/256, field-notes first mismatch 31"
+  },
+  "width2_scores_source": "actual width-2 verify scores read from head.scores2/indices2/count2 right after each real graph2 replay (proxy around graph2.replay in the measurement script; the ON trajectory is unchanged)",
+  "width1_scores_source": "OFF static width-1 path (prefill head launch + graph replays), head.scores/indices/count after each step; its tokens equal decode_greedy OFF output for all 4 prompts",
+  "flip": {
+   "prompt": "field-notes",
+   "first_mismatch_generation_position_0based": 31,
+   "width2_cycle": {
+    "cycle_start_committed_prefix_len": 30,
+    "committed_prefix_ids": [
+     198,
+     760,
+     2002,
+     1830,
+     16067,
+     264,
+     4129,
+     5323,
+     94394,
+     4016,
+     310,
+     264,
+     24785,
+     40149,
+     26748,
+     13717,
+     539,
+     264,
+     10151,
+     17198,
+     13,
+     82232,
+     16384,
+     279,
+     4129,
+     1396,
+     7670,
+     364,
+     4590,
+     5381
+    ],
+    "prefix_equals_off": true,
+    "row_predicting_flip": 1,
+    "pending_id": 5381,
+    "draft_id": 11,
+    "trial_row0_argmax": 11,
+    "trial_row1_argmax": 43471,
+    "candidate_counts": [
+     5,
+     9
+    ]
+   },
+   "row1_precondition": {
+    "width1_row0_position": 30,
+    "width1_argmax": 11,
+    "draft_id": 11,
+    "same_draft_confirmed_by_width1": true,
+    "width1_top2": {
+     "top1_id": 11,
+     "top1": 22.625,
+     "top2_id": 13,
+     "top2": 21.0,
+     "margin": 1.625
+    },
+    "width2_row0_top2": {
+     "top1_id": 11,
+     "top1": 22.625,
+     "top2_id": 13,
+     "top2": 21.0,
+     "margin": 1.625
+    }
+   },
+   "width2_row1": {
+    "top1_id": 43471,
+    "top1": 19.375,
+    "top2_id": 8996,
+    "top2": 19.25,
+    "margin": 0.125,
+    "n": 9,
+    "top_candidates": [
+     [
+      43471,
+      19.375
+     ],
+     [
+      8996,
+      19.25
+     ],
+     [
+      8755,
+      19.125
+     ],
+     [
+      25464,
+      19.0
+     ],
+     [
+      20073,
+      18.625
+     ],
+     [
+      321,
+      18.5
+     ],
+     [
+      14212,
+      18.5
+     ],
+     [
+      2590,
+      18.125
+     ]
+    ]
+   },
+   "width1_sequential": {
+    "top1_id": 8755,
+    "top1": 19.25,
+    "top2_id": 8996,
+    "top2": 19.25,
+    "margin": 0.0,
+    "n": 9,
+    "top_candidates": [
+     [
+      43471,
+      19.25
+     ],
+     [
+      8755,
+      19.25
+     ],
+     [
+      8996,
+      19.25
+     ],
+     [
+      25464,
+      19.0
+     ],
+     [
+      20073,
+      18.625
+     ],
+     [
+      14212,
+      18.625
+     ],
+     [
+      321,
+      18.625
+     ],
+     [
+      2590,
+      18.125
+     ]
+    ]
+   },
+   "off_output_at_flip": 8755,
+   "on_output_at_flip": 43471,
+   "width1_loop_equals_off_output": true
+  },
+  "tau_calibration": {
+   "formula": "tau = max(m_w2, m_w1) + max(0.25 * max(m_w2, m_w1), max_bf16_ulp(4 logits))",
+   "m_width2_row1": 0.125,
+   "m_width1": 0.0,
+   "flip_margin_max": 0.125,
+   "four_logits": [
+    19.375,
+    19.25,
+    19.25,
+    19.25
+   ],
+   "max_bf16_ulp_of_four_logits": 0.125,
+   "quarter_of_flip_margin": 0.03125,
+   "headroom": 0.125,
+   "tau": 0.25,
+   "comparison": "guard iff margin < tau (strict); margin = fp32(top1) - fp32(top2) of the row's valid candidate scores",
+   "fixed": "not adjusted after later results"
+  },
+  "margin_distribution": {
+   "scope": "pre-guard candidate (base 9e81a87 initial.py), holdout 4 prompts x 64, eos None, ON trajectory as actually run",
+   "width2_trials": 135,
+   "width2_row0": {
+    "n": 46,
+    "min": 0.25,
+    "p1": 0.25,
+    "p5": 0.25,
+    "median": 0.875,
+    "p95": 1.625,
+    "max": 1.875,
+    "zeros": 0,
+    "below_tau": 0
+   },
+   "width2_row1": {
+    "n": 50,
+    "min": 0.0,
+    "p1": 0.0,
+    "p5": 0.0,
+    "median": 0.625,
+    "p95": 2.0625,
+    "max": 2.125,
+    "zeros": 3,
+    "below_tau": 11
+   },
+   "width1_per_predicted_position": {
+    "n": 83,
+    "min": 0.0,
+    "p1": 0.0,
+    "p5": 0.125,
+    "median": 0.875,
+    "p95": 1.75,
+    "max": 2.125,
+    "zeros": 2,
+    "below_tau": 8
+   },
+   "width2_cycles_with_any_row_below_tau": 11,
+   "excluded_single_candidate_rows": {
+    "row0": 89,
+    "row1": 85,
+    "width1": 173
+   },
+   "inclusion": "all completed width-2 trials (accepted and rejected), both rows, margins over each row's own screened candidate set (valid slots only); width-1: every predicted position 0..63 of the OFF static path (prefill head + 63 graph replays)",
+   "percentile_method": "nearest-rank (ceil(p*n))"
+  }
+ },
+ "implementation": {
+  "tau": "_GUARD_TAU = 0.25 (module constant, constexpr in _pick2)",
+  "kernel": "_pick2 (called from step2 via launch2 inside the width-2 CUDA Graph): per row, best = max of valid slots (padding/invalid slots masked to -inf), winner = min ID among ties (unchanged), second = max over valid slots with ID != winner (tied other IDs count as second -> margin 0), margin = best - second in FP32",
+  "screening_bound": "_threshold2 resets excluded2 = -inf; _pack_survivors2 atomically maxes the screening upper bound of every vocabulary row it excludes (u < threshold); _pick2 flags the row if best - (excluded_max + |excluded_max|/128) < tau (excluded BF16 scores cannot exceed that), so screened-out candidates cannot change the < tau decision; no extra scoring was needed (guard_bound_only = 0 in all runs)",
+  "empty_overflow": "n == 0 or n > CAP also sets the guard bit; the existing overflow accumulation and the call-level eager fallback are unchanged",
+  "readback": "guard code written to trial_out[4]; the host reads [p, d, a0, a1, guard] with the existing single trial_out.tolist() (no extra sync)",
+  "host": "guarded = a0 == d and d not EOS and guard != 0: no direct commit; restore_graph replay, pending replayed with the width-1 graph; if the sequential argmax equals d and not EOS (remaining >= 2 checked at cycle start) d is replayed too; history, committed hidden, next pending and MTP pairs come from the sequential replays; MTP prefix fed this cycle is kept (as in a normal reject)",
+  "stats": "width2_trials (normal completed width-2 trials), guard_flags (trials with code != 0), guards (guarded redo cycles, not counted as rejects), guard_bound_only, width1_replays_guard, guard_row0_changed / guard_row1_changed (redo result differs from trial argmax)",
+  "unchanged": "Phase 4 return_logits paths, Phase 5 sequential DeltaNet helper, error/overflow fallbacks, EOS and length limits, audit/injection options"
+ },
+ "official_evaluate": {
+  "off": {
+   "QWEN_SPEC_ENABLE": "0",
+   "exit_code": 0,
+   "wall_s": 27.48228883743286,
+   "correct": true,
+   "error": "",
+   "decode_tok_s": 151.575889793478,
+   "token_match_rate": 1.0,
+   "ppl_ratio": 1.0,
+   "metrics_json": {
+    "combined_score": 151.575889793478,
+    "public": {
+     "decode_tok_s": 151.575889793478,
+     "token_match_rate": 1.0,
+     "ref_ppl": 1.406298113806552,
+     "cand_ppl": 1.406298113806552,
+     "ppl_ratio": 1.0,
+     "vram_peak_mib": 1962.44091796875
+    }
+   },
+   "correct_json": {
+    "correct": true,
+    "error": ""
+   },
+   "command": "QWEN_SPEC_ENABLE=0 <qwen_venv>/bin/python -B -c <launcher> <qwen_venv>/hf-home task/qwen_spec/.venv task/qwen_spec/evaluate.py --program_path task/qwen_spec/initial.py --results_dir <tmpdir>/spec0",
+   "stdout_tail": [
+    "  \"public\": {",
+    "    \"decode_tok_s\": 151.575889793478,",
+    "    \"token_match_rate\": 1.0,",
+    "    \"ref_ppl\": 1.406298113806552,",
+    "    \"cand_ppl\": 1.406298113806552,",
+    "    \"ppl_ratio\": 1.0,",
+    "    \"vram_peak_mib\": 1962.44091796875",
+    "  }",
+    "}",
+    "correct.json: {",
+    "  \"correct\": true,",
+    "  \"error\": \"\"",
+    "}",
+    "Evaluation wall time: 24.792 s"
+   ]
+  },
+  "on": {
+   "QWEN_SPEC_ENABLE": "1",
+   "exit_code": 0,
+   "wall_s": 16.669541597366333,
+   "correct": false,
+   "error": "Candidate token match rate is below 0.98.",
+   "decode_tok_s": 0.0,
+   "token_match_rate": 0.80078125,
+   "ppl_ratio": 4.963329804793764,
+   "metrics_json": {
+    "combined_score": 0.0,
+    "public": {
+     "decode_tok_s": 0.0,
+     "token_match_rate": 0.80078125,
+     "ref_ppl": 1.406298113806552,
+     "cand_ppl": 6.979921342681313,
+     "ppl_ratio": 4.963329804793764,
+     "vram_peak_mib": null
+    }
+   },
+   "correct_json": {
+    "correct": false,
+    "error": "Candidate token match rate is below 0.98."
+   },
+   "command": "QWEN_SPEC_ENABLE=1 <qwen_venv>/bin/python -B -c <launcher> <qwen_venv>/hf-home task/qwen_spec/.venv task/qwen_spec/evaluate.py --program_path task/qwen_spec/initial.py --results_dir <tmpdir>/spec1",
+   "stdout_tail": [
+    "  \"public\": {",
+    "    \"decode_tok_s\": 0.0,",
+    "    \"token_match_rate\": 0.80078125,",
+    "    \"ref_ppl\": 1.406298113806552,",
+    "    \"cand_ppl\": 6.979921342681313,",
+    "    \"ppl_ratio\": 4.963329804793764,",
+    "    \"vram_peak_mib\": null",
+    "  }",
+    "}",
+    "correct.json: {",
+    "  \"correct\": false,",
+    "  \"error\": \"Candidate token match rate is below 0.98.\"",
+    "}",
+    "Evaluation wall time: 14.037 s"
+   ]
+  }
+ },
+ "official_on_guard_stats": {
+  "source": "qwen_candidate module _SPEC_TOTALS read by the launcher after evaluate.py returned (process end); no hook in evaluate or timed sections",
+  "calls_covered": 8,
+  "call_range": "evaluate.py accuracy phase only: 4 prompts x (return_logits=True, return_logits=False); evaluate raised at the token-match check before warmup/timed runs",
+  "guards": 14,
+  "width2_trials": 270,
+  "guards_over_width2_trials": 0.05185185185185185,
+  "accepted_over_proposed": {
+   "accepted": 230,
+   "proposed": 270,
+   "rate": 0.8518518518518519
+  },
+  "tokens_per_cycle": {
+   "new_tokens": 504,
+   "cycles": 274,
+   "rate": 1.8394160583941606
+  },
+  "totals": {
+   "calls": 8,
+   "cycles": 274,
+   "proposed": 270,
+   "accepted": 230,
+   "new_tokens": 504,
+   "full_accepts": 216,
+   "rejects": 40,
+   "sequential_rechecks": 0,
+   "argmax_mismatches": 0,
+   "eos_restores": 0,
+   "width1_replays_full_accept": 0,
+   "width1_replays_reject": 40,
+   "width1_replays_other": 4,
+   "restores": 54,
+   "fallbacks": 0,
+   "overflow_fallbacks": 0,
+   "audit_cycles": 0,
+   "audit_row_mismatches": 0,
+   "audit_state_mismatches": 0,
+   "audit_restore_mismatches": 0,
+   "width2_trials": 270,
+   "guard_flags": 22,
+   "guards": 14,
+   "guard_bound_only": 0,
+   "width1_replays_guard": 28,
+   "guard_row0_changed": 0,
+   "guard_row1_changed": 0
+  }
+ },
+ "decode_tok_s": {
+  "non_speculative": 151.575889793478,
+  "speculative": 0.0,
+  "note": "ON value 0.0 is evaluate.py's failure value (accuracy check failed); a real ON decode_tok_s was not obtained"
+ },
+ "natural_text": {
+  "prompts": [
+   {
+    "id": "field-notes",
+    "input_tokens": 187,
+    "spec_shape": [
+     1,
+     64
+    ],
+    "nonspec_shape": [
+     1,
+     64
+    ],
+    "shape_match": true,
+    "matched_tokens": 13,
+    "compared_tokens": 64,
+    "token_match_rate": 0.203125,
+    "first_mismatch": 13,
+    "proposed": 34,
+    "accepted": 28,
+    "cycles": 35,
+    "new_tokens": 63,
+    "counters": {
+     "calls": 1,
+     "cycles": 35,
+     "proposed": 34,
+     "accepted": 28,
+     "new_tokens": 63,
+     "full_accepts": 25,
+     "rejects": 6,
+     "sequential_rechecks": 0,
+     "argmax_mismatches": 0,
+     "eos_restores": 0,
+     "width1_replays_full_accept": 0,
+     "width1_replays_reject": 6,
+     "width1_replays_other": 1,
+     "restores": 9,
+     "fallbacks": 0,
+     "overflow_fallbacks": 0,
+     "audit_cycles": 0,
+     "audit_row_mismatches": 0,
+     "audit_state_mismatches": 0,
+     "audit_restore_mismatches": 0,
+     "width2_trials": 34,
+     "guard_flags": 5,
+     "guards": 3,
+     "guard_bound_only": 0,
+     "width1_replays_guard": 6,
+     "guard_row0_changed": 0,
+     "guard_row1_changed": 0,
+     "fallback_errors": [],
+     "audit_state_max_abs_diff": 0.0
+    },
+    "counters_return_logits": {
+     "calls": 1,
+     "cycles": 35,
+     "proposed": 34,
+     "accepted": 28,
+     "new_tokens": 63,
+     "full_accepts": 25,
+     "rejects": 6,
+     "sequential_rechecks": 0,
+     "argmax_mismatches": 0,
+     "eos_restores": 0,
+     "width1_replays_full_accept": 0,
+     "width1_replays_reject": 6,
+     "width1_replays_other": 1,
+     "restores": 9,
+     "fallbacks": 0,
+     "overflow_fallbacks": 0,
+     "audit_cycles": 0,
+     "audit_row_mismatches": 0,
+     "audit_state_mismatches": 0,
+     "audit_restore_mismatches": 0,
+     "width2_trials": 34,
+     "guard_flags": 5,
+     "guards": 3,
+     "guard_bound_only": 0,
+     "width1_replays_guard": 6,
+     "guard_row0_changed": 0,
+     "guard_row1_changed": 0,
+     "fallback_errors": [],
+     "audit_state_max_abs_diff": 0.0
+    },
+    "accepted_positions": [
+     1,
+     3,
+     5,
+     10,
+     12,
+     14,
+     16,
+     19,
+     21,
+     23,
+     25,
+     27,
+     29,
+     31,
+     35,
+     37,
+     39,
+     41,
+     43,
+     45,
+     47,
+     49,
+     51,
+     53,
+     55,
+     57,
+     59,
+     61
+    ],
+    "on_logits_mode": {
+     "ids_equal_between_modes": true,
+     "logits_shape": [
+      1,
+      64,
+      248320
+     ],
+     "logits_dtype": "torch.bfloat16",
+     "logits_device": "cuda:0",
+     "shape_ok": true,
+     "generated_rows": 64,
+     "rows_argmax_equal_id": 64,
+     "committed_rows_nonzero": 64,
+     "eos_pad_rows": 0,
+     "eos_pad_rows_all_zero": true,
+     "finite": true,
+     "teacher_forced_alignment": {
+      "rows_argmax_equal_aligned": 62,
+      "rows": 64,
+      "rows_argmax_equal_shifted_by_one_control": 0,
+      "max_abs_diff_aligned": 0.28125
+     },
+     "vs_off_logits_prefix_rows": 13,
+     "vs_off_logits_prefix_max_abs_diff": 0.21875
+    }
+   },
+   {
+    "id": "warehouse-sql",
+    "input_tokens": 187,
+    "spec_shape": [
+     1,
+     64
+    ],
+    "nonspec_shape": [
+     1,
+     64
+    ],
+    "shape_match": true,
+    "matched_tokens": 64,
+    "compared_tokens": 64,
+    "token_match_rate": 1.0,
+    "first_mismatch": null,
+    "proposed": 33,
+    "accepted": 30,
+    "cycles": 33,
+    "new_tokens": 63,
+    "counters": {
+     "calls": 1,
+     "cycles": 33,
+     "proposed": 33,
+     "accepted": 30,
+     "new_tokens": 63,
+     "full_accepts": 29,
+     "rejects": 3,
+     "sequential_rechecks": 0,
+     "argmax_mismatches": 0,
+     "eos_restores": 0,
+     "width1_replays_full_accept": 0,
+     "width1_replays_reject": 3,
+     "width1_replays_other": 0,
+     "restores": 4,
+     "fallbacks": 0,
+     "overflow_fallbacks": 0,
+     "audit_cycles": 0,
+     "audit_row_mismatches": 0,
+     "audit_state_mismatches": 0,
+     "audit_restore_mismatches": 0,
+     "width2_trials": 33,
+     "guard_flags": 2,
+     "guards": 1,
+     "guard_bound_only": 0,
+     "width1_replays_guard": 2,
+     "guard_row0_changed": 0,
+     "guard_row1_changed": 0,
+     "fallback_errors": [],
+     "audit_state_max_abs_diff": 0.0
+    },
+    "counters_return_logits": {
+     "calls": 1,
+     "cycles": 33,
+     "proposed": 33,
+     "accepted": 30,
+     "new_tokens": 63,
+     "full_accepts": 29,
+     "rejects": 3,
+     "sequential_rechecks": 0,
+     "argmax_mismatches": 0,
+     "eos_restores": 0,
+     "width1_replays_full_accept": 0,
+     "width1_replays_reject": 3,
+     "width1_replays_other": 0,
+     "restores": 4,
+     "fallbacks": 0,
+     "overflow_fallbacks": 0,
+     "audit_cycles": 0,
+     "audit_row_mismatches": 0,
+     "audit_state_mismatches": 0,
+     "audit_restore_mismatches": 0,
+     "width2_trials": 33,
+     "guard_flags": 2,
+     "guards": 1,
+     "guard_bound_only": 0,
+     "width1_replays_guard": 2,
+     "guard_row0_changed": 0,
+     "guard_row1_changed": 0,
+     "fallback_errors": [],
+     "audit_state_max_abs_diff": 0.0
+    },
+    "accepted_positions": [
+     2,
+     4,
+     6,
+     8,
+     11,
+     13,
+     15,
+     17,
+     19,
+     21,
+     24,
+     26,
+     28,
+     30,
+     32,
+     34,
+     36,
+     38,
+     40,
+     42,
+     44,
+     46,
+     48,
+     50,
+     52,
+     54,
+     56,
+     58,
+     60,
+     62
+    ],
+    "on_logits_mode": {
+     "ids_equal_between_modes": true,
+     "logits_shape": [
+      1,
+      64,
+      248320
+     ],
+     "logits_dtype": "torch.bfloat16",
+     "logits_device": "cuda:0",
+     "shape_ok": true,
+     "generated_rows": 64,
+     "rows_argmax_equal_id": 64,
+     "committed_rows_nonzero": 64,
+     "eos_pad_rows": 0,
+     "eos_pad_rows_all_zero": true,
+     "finite": true,
+     "teacher_forced_alignment": {
+      "rows_argmax_equal_aligned": 64,
+      "rows": 64,
+      "rows_argmax_equal_shifted_by_one_control": 0,
+      "max_abs_diff_aligned": 0.3125
+     },
+     "vs_off_logits_prefix_rows": 64,
+     "vs_off_logits_prefix_max_abs_diff": 0.28125
+    }
+   },
+   {
+    "id": "route-reasoning",
+    "input_tokens": 197,
+    "spec_shape": [
+     1,
+     64
+    ],
+    "nonspec_shape": [
+     1,
+     64
+    ],
+    "shape_match": true,
+    "matched_tokens": 64,
+    "compared_tokens": 64,
+    "token_match_rate": 1.0,
+    "first_mismatch": null,
+    "proposed": 32,
+    "accepted": 30,
+    "cycles": 33,
+    "new_tokens": 63,
+    "counters": {
+     "calls": 1,
+     "cycles": 33,
+     "proposed": 32,
+     "accepted": 30,
+     "new_tokens": 63,
+     "full_accepts": 29,
+     "rejects": 2,
+     "sequential_rechecks": 0,
+     "argmax_mismatches": 0,
+     "eos_restores": 0,
+     "width1_replays_full_accept": 0,
+     "width1_replays_reject": 2,
+     "width1_replays_other": 1,
+     "restores": 3,
+     "fallbacks": 0,
+     "overflow_fallbacks": 0,
+     "audit_cycles": 0,
+     "audit_row_mismatches": 0,
+     "audit_state_mismatches": 0,
+     "audit_restore_mismatches": 0,
+     "width2_trials": 32,
+     "guard_flags": 2,
+     "guards": 1,
+     "guard_bound_only": 0,
+     "width1_replays_guard": 2,
+     "guard_row0_changed": 0,
+     "guard_row1_changed": 0,
+     "fallback_errors": [],
+     "audit_state_max_abs_diff": 0.0
+    },
+    "counters_return_logits": {
+     "calls": 1,
+     "cycles": 33,
+     "proposed": 32,
+     "accepted": 30,
+     "new_tokens": 63,
+     "full_accepts": 29,
+     "rejects": 2,
+     "sequential_rechecks": 0,
+     "argmax_mismatches": 0,
+     "eos_restores": 0,
+     "width1_replays_full_accept": 0,
+     "width1_replays_reject": 2,
+     "width1_replays_other": 1,
+     "restores": 3,
+     "fallbacks": 0,
+     "overflow_fallbacks": 0,
+     "audit_cycles": 0,
+     "audit_row_mismatches": 0,
+     "audit_state_mismatches": 0,
+     "audit_restore_mismatches": 0,
+     "width2_trials": 32,
+     "guard_flags": 2,
+     "guards": 1,
+     "guard_bound_only": 0,
+     "width1_replays_guard": 2,
+     "guard_row0_changed": 0,
+     "guard_row1_changed": 0,
+     "fallback_errors": [],
+     "audit_state_max_abs_diff": 0.0
+    },
+    "accepted_positions": [
+     1,
+     3,
+     5,
+     7,
+     9,
+     11,
+     13,
+     15,
+     18,
+     21,
+     23,
+     25,
+     27,
+     29,
+     31,
+     33,
+     35,
+     37,
+     39,
+     41,
+     43,
+     45,
+     47,
+     49,
+     51,
+     53,
+     55,
+     57,
+     59,
+     61
+    ],
+    "on_logits_mode": {
+     "ids_equal_between_modes": true,
+     "logits_shape": [
+      1,
+      64,
+      248320
+     ],
+     "logits_dtype": "torch.bfloat16",
+     "logits_device": "cuda:0",
+     "shape_ok": true,
+     "generated_rows": 64,
+     "rows_argmax_equal_id": 64,
+     "committed_rows_nonzero": 64,
+     "eos_pad_rows": 0,
+     "eos_pad_rows_all_zero": true,
+     "finite": true,
+     "teacher_forced_alignment": {
+      "rows_argmax_equal_aligned": 64,
+      "rows": 64,
+      "rows_argmax_equal_shifted_by_one_control": 1,
+      "max_abs_diff_aligned": 0.2578125
+     },
+     "vs_off_logits_prefix_rows": 64,
+     "vs_off_logits_prefix_max_abs_diff": 0.282470703125
+    }
+   },
+   {
+    "id": "translation",
+    "input_tokens": 198,
+    "spec_shape": [
+     1,
+     64
+    ],
+    "nonspec_shape": [
+     1,
+     64
+    ],
+    "shape_match": true,
+    "matched_tokens": 64,
+    "compared_tokens": 64,
+    "token_match_rate": 1.0,
+    "first_mismatch": null,
+    "proposed": 36,
+    "accepted": 27,
+    "cycles": 36,
+    "new_tokens": 63,
+    "counters": {
+     "calls": 1,
+     "cycles": 36,
+     "proposed": 36,
+     "accepted": 27,
+     "new_tokens": 63,
+     "full_accepts": 25,
+     "rejects": 9,
+     "sequential_rechecks": 0,
+     "argmax_mismatches": 0,
+     "eos_restores": 0,
+     "width1_replays_full_accept": 0,
+     "width1_replays_reject": 9,
+     "width1_replays_other": 0,
+     "restores": 11,
+     "fallbacks": 0,
+     "overflow_fallbacks": 0,
+     "audit_cycles": 0,
+     "audit_row_mismatches": 0,
+     "audit_state_mismatches": 0,
+     "audit_restore_mismatches": 0,
+     "width2_trials": 36,
+     "guard_flags": 2,
+     "guards": 2,
+     "guard_bound_only": 0,
+     "width1_replays_guard": 4,
+     "guard_row0_changed": 0,
+     "guard_row1_changed": 0,
+     "fallback_errors": [],
+     "audit_state_max_abs_diff": 0.0
+    },
+    "counters_return_logits": {
+     "calls": 1,
+     "cycles": 36,
+     "proposed": 36,
+     "accepted": 27,
+     "new_tokens": 63,
+     "full_accepts": 25,
+     "rejects": 9,
+     "sequential_rechecks": 0,
+     "argmax_mismatches": 0,
+     "eos_restores": 0,
+     "width1_replays_full_accept": 0,
+     "width1_replays_reject": 9,
+     "width1_replays_other": 0,
+     "restores": 11,
+     "fallbacks": 0,
+     "overflow_fallbacks": 0,
+     "audit_cycles": 0,
+     "audit_row_mismatches": 0,
+     "audit_state_mismatches": 0,
+     "audit_restore_mismatches": 0,
+     "width2_trials": 36,
+     "guard_flags": 2,
+     "guards": 2,
+     "guard_bound_only": 0,
+     "width1_replays_guard": 4,
+     "guard_row0_changed": 0,
+     "guard_row1_changed": 0,
+     "fallback_errors": [],
+     "audit_state_max_abs_diff": 0.0
+    },
+    "accepted_positions": [
+     2,
+     4,
+     7,
+     11,
+     15,
+     17,
+     19,
+     21,
+     23,
+     25,
+     27,
+     29,
+     31,
+     34,
+     36,
+     38,
+     40,
+     42,
+     44,
+     47,
+     49,
+     51,
+     54,
+     56,
+     58,
+     60,
+     62
+    ],
+    "on_logits_mode": {
+     "ids_equal_between_modes": true,
+     "logits_shape": [
+      1,
+      64,
+      248320
+     ],
+     "logits_dtype": "torch.bfloat16",
+     "logits_device": "cuda:0",
+     "shape_ok": true,
+     "generated_rows": 64,
+     "rows_argmax_equal_id": 64,
+     "committed_rows_nonzero": 64,
+     "eos_pad_rows": 0,
+     "eos_pad_rows_all_zero": true,
+     "finite": true,
+     "teacher_forced_alignment": {
+      "rows_argmax_equal_aligned": 64,
+      "rows": 64,
+      "rows_argmax_equal_shifted_by_one_control": 1,
+      "max_abs_diff_aligned": 0.515625
+     },
+     "vs_off_logits_prefix_rows": 64,
+     "vs_off_logits_prefix_max_abs_diff": 0.5
+    }
+   }
+  ],
+  "max_new_tokens": 64,
+  "total": {
+   "proposed": 135,
+   "accepted": 115,
+   "cycles": 137,
+   "new_tokens": 252,
+   "width2_trials": 135,
+   "guards": 7,
+   "guard_flags": 11,
+   "guard_bound_only": 0,
+   "guard_row0_changed": 0,
+   "guard_row1_changed": 0,
+   "full_accepts": 108,
+   "rejects": 20,
+   "restores": 27,
+   "fallbacks": 0,
+   "overflow_fallbacks": 0
+  },
+  "accepted_over_proposed": 0.8518518518518519,
+  "new_tokens_over_cycles": 1.8394160583941606,
+  "definition": "new_tokens excludes the prefill's first committed token and EOS padding; cycles include width-1 final (remaining-1) cycles"
+ },
+ "natural_text_summary": {
+  "matched": 205,
+  "compared": 256,
+  "rate": 0.80078125,
+  "per_prompt": [
+   {
+    "id": "field-notes",
+    "matched": 13,
+    "compared": 64,
+    "rate": 0.203125,
+    "first_mismatch": 13,
+    "on_return_logits_modes_ids_equal": true
+   },
+   {
+    "id": "warehouse-sql",
+    "matched": 64,
+    "compared": 64,
+    "rate": 1.0,
+    "first_mismatch": null,
+    "on_return_logits_modes_ids_equal": true
+   },
+   {
+    "id": "route-reasoning",
+    "matched": 64,
+    "compared": 64,
+    "rate": 1.0,
+    "first_mismatch": null,
+    "on_return_logits_modes_ids_equal": true
+   },
+   {
+    "id": "translation",
+    "matched": 64,
+    "compared": 64,
+    "rate": 1.0,
+    "first_mismatch": null,
+    "on_return_logits_modes_ids_equal": true
+   }
+  ],
+  "guards": 7,
+  "width2_trials": 135,
+  "guards_over_width2_trials": 0.05185185185185185,
+  "accepted_over_proposed": {
+   "accepted": 115,
+   "proposed": 135,
+   "rate": 0.8518518518518519
+  },
+  "tokens_per_cycle": {
+   "new_tokens": 252,
+   "cycles": 137,
+   "rate": 1.8394160583941606
+  },
+  "call_range": "ids-only ON call per prompt (4 calls), eos None"
+ },
+ "first_mismatch_diagnostic": {
+  "prompt": "field-notes",
+  "first_mismatch_position_0based": 13,
+  "off_id": 40149,
+  "on_id": 26748,
+  "width2_cycle": {
+   "cycle_start_committed_prefix_len": 12,
+   "committed_prefix_ids": [
+    198,
+    760,
+    2002,
+    1830,
+    16067,
+    264,
+    4129,
+    5323,
+    94394,
+    4016,
+    310,
+    264
+   ],
+   "prefix_equals_off": true,
+   "row_predicting_position": 1,
+   "pending_id": 264,
+   "draft_id": 24785,
+   "trial_row0_argmax": 24785,
+   "trial_row1_argmax": 26748,
+   "guard_code": 3,
+   "guard_code_bits": "1:row0 margin<tau, 2:row1 margin<tau, 4/8:row0/row1 excluded-bound uncertain, 16:empty/overflow",
+   "kernel_margins_fp32": [
+    0.125,
+    0.0
+   ],
+   "row0": {
+    "top1_id": 24785,
+    "top1": 18.5,
+    "top2_id": 10151,
+    "top2": 18.375,
+    "margin": 0.125,
+    "top_candidates": [
+     [
+      24785,
+      18.5
+     ],
+     [
+      10151,
+      18.375
+     ]
+    ]
+   },
+   "row1": {
+    "top1_id": 26748,
+    "top1": 19.0,
+    "top2_id": 40149,
+    "top2": 19.0,
+    "margin": 0.0,
+    "top_candidates": [
+     [
+      40149,
+      19.0
+     ],
+     [
+      26748,
+      19.0
+     ]
+    ]
+   }
+  },
+  "guard_decision": "guarded (a0 == draft, code != 0): trial discarded, restore graph, width-1 replays of pending and draft",
+  "width1_redo_in_on_run_predicting_position": {
+   "top1_id": 26748,
+   "top1": 19.0,
+   "top2_id": 40149,
+   "top2": 19.0,
+   "margin": 0.0,
+   "top_candidates": [
+    [
+     40149,
+     19.0
+    ],
+    [
+     26748,
+     19.0
+    ]
+   ]
+  },
+  "width1_off_static_path_same_prefix": {
+   "top1_id": 40149,
+   "top1": 19.0,
+   "top2_id": 26748,
+   "top2": 18.875,
+   "margin": 0.125,
+   "top_candidates": [
+    [
+     40149,
+     19.0
+    ],
+    [
+     26748,
+     18.875
+    ]
+   ]
+  },
+  "finding": "the guard fired on the covering cycle (width-2 row1 margin 0.0 < tau), but the exact width-1 redo itself produced the reversal: it runs on the committed state (DeltaNet conv/recurrent states and attention KV) left by earlier width-2 full accepts, which is numerically different from the pure width-1 state; at this position the width-1 redo saw a 0.0 tie 26748/40149 (min-ID rule picks 26748) while the pure OFF path has 40149 19.0 vs 26748 18.875. This is not a width-2 flip with margin >= tau; the per-cycle argmax guard cannot remove drift accumulated in the committed state."
+ },
+ "boundary_suite_note": "reference values only: ON vs OFF ids position-wise (verify_phase2.py CELLS, seed 20261209+length, randint high 248044, eos None); on_logits_mode compares ON return_logits=True vs False",
+ "boundary_suite": [
+  {
+   "input_length": 1,
+   "generation_length": 1,
+   "spec_shape": [
+    1,
+    1
+   ],
+   "nonspec_shape": [
+    1,
+    1
+   ],
+   "shape_match": true,
+   "matched_tokens": 1,
+   "compared_tokens": 1,
+   "token_match_rate": 1.0,
+   "on_logits_mode": {
+    "ids_equal_between_modes": true,
+    "logits_shape": [
+     1,
+     1,
+     248320
+    ],
+    "logits_dtype": "torch.bfloat16",
+    "logits_device": "cuda:0",
+    "shape_ok": true,
+    "generated_rows": 1,
+    "rows_argmax_equal_id": 1,
+    "committed_rows_nonzero": 1,
+    "eos_pad_rows": 0,
+    "eos_pad_rows_all_zero": true,
+    "finite": true
+   },
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 0,
+    "proposed": 0,
+    "accepted": 0,
+    "new_tokens": 0,
+    "full_accepts": 0,
+    "rejects": 0,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 0,
+    "width1_replays_other": 0,
+    "restores": 0,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "width2_trials": 0,
+    "guard_flags": 0,
+    "guards": 0,
+    "guard_bound_only": 0,
+    "width1_replays_guard": 0,
+    "guard_row0_changed": 0,
+    "guard_row1_changed": 0,
+    "fallback_errors": [],
+    "audit_state_max_abs_diff": 0.0
+   }
+  },
+  {
+   "input_length": 1,
+   "generation_length": 8,
+   "spec_shape": [
+    1,
+    8
+   ],
+   "nonspec_shape": [
+    1,
+    8
+   ],
+   "shape_match": true,
+   "matched_tokens": 8,
+   "compared_tokens": 8,
+   "token_match_rate": 1.0,
+   "on_logits_mode": {
+    "ids_equal_between_modes": true,
+    "logits_shape": [
+     1,
+     8,
+     248320
+    ],
+    "logits_dtype": "torch.bfloat16",
+    "logits_device": "cuda:0",
+    "shape_ok": true,
+    "generated_rows": 8,
+    "rows_argmax_equal_id": 8,
+    "committed_rows_nonzero": 8,
+    "eos_pad_rows": 0,
+    "eos_pad_rows_all_zero": true,
+    "finite": true
+   },
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 5,
+    "proposed": 4,
+    "accepted": 2,
+    "new_tokens": 7,
+    "full_accepts": 2,
+    "rejects": 2,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 2,
+    "width1_replays_other": 1,
+    "restores": 2,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "width2_trials": 4,
+    "guard_flags": 2,
+    "guards": 0,
+    "guard_bound_only": 0,
+    "width1_replays_guard": 0,
+    "guard_row0_changed": 0,
+    "guard_row1_changed": 0,
+    "fallback_errors": [],
+    "audit_state_max_abs_diff": 0.0
+   }
+  },
+  {
+   "input_length": 1,
+   "generation_length": 64,
+   "spec_shape": [
+    1,
+    64
+   ],
+   "nonspec_shape": [
+    1,
+    64
+   ],
+   "shape_match": true,
+   "matched_tokens": 52,
+   "compared_tokens": 64,
+   "token_match_rate": 0.8125,
+   "on_logits_mode": {
+    "ids_equal_between_modes": true,
+    "logits_shape": [
+     1,
+     64,
+     248320
+    ],
+    "logits_dtype": "torch.bfloat16",
+    "logits_device": "cuda:0",
+    "shape_ok": true,
+    "generated_rows": 64,
+    "rows_argmax_equal_id": 64,
+    "committed_rows_nonzero": 64,
+    "eos_pad_rows": 0,
+    "eos_pad_rows_all_zero": true,
+    "finite": true
+   },
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 35,
+    "proposed": 34,
+    "accepted": 28,
+    "new_tokens": 63,
+    "full_accepts": 21,
+    "rejects": 6,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 6,
+    "width1_replays_other": 1,
+    "restores": 13,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "width2_trials": 34,
+    "guard_flags": 11,
+    "guards": 7,
+    "guard_bound_only": 0,
+    "width1_replays_guard": 14,
+    "guard_row0_changed": 0,
+    "guard_row1_changed": 0,
+    "fallback_errors": [],
+    "audit_state_max_abs_diff": 0.0
+   }
+  },
+  {
+   "input_length": 16,
+   "generation_length": 1,
+   "spec_shape": [
+    1,
+    1
+   ],
+   "nonspec_shape": [
+    1,
+    1
+   ],
+   "shape_match": true,
+   "matched_tokens": 1,
+   "compared_tokens": 1,
+   "token_match_rate": 1.0,
+   "on_logits_mode": {
+    "ids_equal_between_modes": true,
+    "logits_shape": [
+     1,
+     1,
+     248320
+    ],
+    "logits_dtype": "torch.bfloat16",
+    "logits_device": "cuda:0",
+    "shape_ok": true,
+    "generated_rows": 1,
+    "rows_argmax_equal_id": 1,
+    "committed_rows_nonzero": 1,
+    "eos_pad_rows": 0,
+    "eos_pad_rows_all_zero": true,
+    "finite": true
+   },
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 0,
+    "proposed": 0,
+    "accepted": 0,
+    "new_tokens": 0,
+    "full_accepts": 0,
+    "rejects": 0,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 0,
+    "width1_replays_other": 0,
+    "restores": 0,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "width2_trials": 0,
+    "guard_flags": 0,
+    "guards": 0,
+    "guard_bound_only": 0,
+    "width1_replays_guard": 0,
+    "guard_row0_changed": 0,
+    "guard_row1_changed": 0,
+    "fallback_errors": [],
+    "audit_state_max_abs_diff": 0.0
+   }
+  },
+  {
+   "input_length": 16,
+   "generation_length": 8,
+   "spec_shape": [
+    1,
+    8
+   ],
+   "nonspec_shape": [
+    1,
+    8
+   ],
+   "shape_match": true,
+   "matched_tokens": 8,
+   "compared_tokens": 8,
+   "token_match_rate": 1.0,
+   "on_logits_mode": {
+    "ids_equal_between_modes": true,
+    "logits_shape": [
+     1,
+     8,
+     248320
+    ],
+    "logits_dtype": "torch.bfloat16",
+    "logits_device": "cuda:0",
+    "shape_ok": true,
+    "generated_rows": 8,
+    "rows_argmax_equal_id": 8,
+    "committed_rows_nonzero": 8,
+    "eos_pad_rows": 0,
+    "eos_pad_rows_all_zero": true,
+    "finite": true
+   },
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 4,
+    "proposed": 4,
+    "accepted": 3,
+    "new_tokens": 7,
+    "full_accepts": 3,
+    "rejects": 1,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 1,
+    "width1_replays_other": 0,
+    "restores": 1,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "width2_trials": 4,
+    "guard_flags": 1,
+    "guards": 0,
+    "guard_bound_only": 0,
+    "width1_replays_guard": 0,
+    "guard_row0_changed": 0,
+    "guard_row1_changed": 0,
+    "fallback_errors": [],
+    "audit_state_max_abs_diff": 0.0
+   }
+  },
+  {
+   "input_length": 16,
+   "generation_length": 64,
+   "spec_shape": [
+    1,
+    64
+   ],
+   "nonspec_shape": [
+    1,
+    64
+   ],
+   "shape_match": true,
+   "matched_tokens": 64,
+   "compared_tokens": 64,
+   "token_match_rate": 1.0,
+   "on_logits_mode": {
+    "ids_equal_between_modes": true,
+    "logits_shape": [
+     1,
+     64,
+     248320
+    ],
+    "logits_dtype": "torch.bfloat16",
+    "logits_device": "cuda:0",
+    "shape_ok": true,
+    "generated_rows": 64,
+    "rows_argmax_equal_id": 64,
+    "committed_rows_nonzero": 64,
+    "eos_pad_rows": 0,
+    "eos_pad_rows_all_zero": true,
+    "finite": true
+   },
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 32,
+    "proposed": 32,
+    "accepted": 31,
+    "new_tokens": 63,
+    "full_accepts": 31,
+    "rejects": 1,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 1,
+    "width1_replays_other": 0,
+    "restores": 1,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "width2_trials": 32,
+    "guard_flags": 1,
+    "guards": 0,
+    "guard_bound_only": 0,
+    "width1_replays_guard": 0,
+    "guard_row0_changed": 0,
+    "guard_row1_changed": 0,
+    "fallback_errors": [],
+    "audit_state_max_abs_diff": 0.0
+   }
+  },
+  {
+   "input_length": 512,
+   "generation_length": 1,
+   "spec_shape": [
+    1,
+    1
+   ],
+   "nonspec_shape": [
+    1,
+    1
+   ],
+   "shape_match": true,
+   "matched_tokens": 1,
+   "compared_tokens": 1,
+   "token_match_rate": 1.0,
+   "on_logits_mode": {
+    "ids_equal_between_modes": true,
+    "logits_shape": [
+     1,
+     1,
+     248320
+    ],
+    "logits_dtype": "torch.bfloat16",
+    "logits_device": "cuda:0",
+    "shape_ok": true,
+    "generated_rows": 1,
+    "rows_argmax_equal_id": 1,
+    "committed_rows_nonzero": 1,
+    "eos_pad_rows": 0,
+    "eos_pad_rows_all_zero": true,
+    "finite": true
+   },
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 0,
+    "proposed": 0,
+    "accepted": 0,
+    "new_tokens": 0,
+    "full_accepts": 0,
+    "rejects": 0,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 0,
+    "width1_replays_other": 0,
+    "restores": 0,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "width2_trials": 0,
+    "guard_flags": 0,
+    "guards": 0,
+    "guard_bound_only": 0,
+    "width1_replays_guard": 0,
+    "guard_row0_changed": 0,
+    "guard_row1_changed": 0,
+    "fallback_errors": [],
+    "audit_state_max_abs_diff": 0.0
+   }
+  },
+  {
+   "input_length": 512,
+   "generation_length": 8,
+   "spec_shape": [
+    1,
+    8
+   ],
+   "nonspec_shape": [
+    1,
+    8
+   ],
+   "shape_match": true,
+   "matched_tokens": 8,
+   "compared_tokens": 8,
+   "token_match_rate": 1.0,
+   "on_logits_mode": {
+    "ids_equal_between_modes": true,
+    "logits_shape": [
+     1,
+     8,
+     248320
+    ],
+    "logits_dtype": "torch.bfloat16",
+    "logits_device": "cuda:0",
+    "shape_ok": true,
+    "generated_rows": 8,
+    "rows_argmax_equal_id": 8,
+    "committed_rows_nonzero": 8,
+    "eos_pad_rows": 0,
+    "eos_pad_rows_all_zero": true,
+    "finite": true
+   },
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 5,
+    "proposed": 5,
+    "accepted": 2,
+    "new_tokens": 7,
+    "full_accepts": 2,
+    "rejects": 3,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 3,
+    "width1_replays_other": 0,
+    "restores": 3,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "width2_trials": 5,
+    "guard_flags": 0,
+    "guards": 0,
+    "guard_bound_only": 0,
+    "width1_replays_guard": 0,
+    "guard_row0_changed": 0,
+    "guard_row1_changed": 0,
+    "fallback_errors": [],
+    "audit_state_max_abs_diff": 0.0
+   }
+  },
+  {
+   "input_length": 512,
+   "generation_length": 64,
+   "spec_shape": [
+    1,
+    64
+   ],
+   "nonspec_shape": [
+    1,
+    64
+   ],
+   "shape_match": true,
+   "matched_tokens": 64,
+   "compared_tokens": 64,
+   "token_match_rate": 1.0,
+   "on_logits_mode": {
+    "ids_equal_between_modes": true,
+    "logits_shape": [
+     1,
+     64,
+     248320
+    ],
+    "logits_dtype": "torch.bfloat16",
+    "logits_device": "cuda:0",
+    "shape_ok": true,
+    "generated_rows": 64,
+    "rows_argmax_equal_id": 64,
+    "committed_rows_nonzero": 64,
+    "eos_pad_rows": 0,
+    "eos_pad_rows_all_zero": true,
+    "finite": true
+   },
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 33,
+    "proposed": 33,
+    "accepted": 30,
+    "new_tokens": 63,
+    "full_accepts": 30,
+    "rejects": 3,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 3,
+    "width1_replays_other": 0,
+    "restores": 3,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "width2_trials": 33,
+    "guard_flags": 0,
+    "guards": 0,
+    "guard_bound_only": 0,
+    "width1_replays_guard": 0,
+    "guard_row0_changed": 0,
+    "guard_row1_changed": 0,
+    "fallback_errors": [],
+    "audit_state_max_abs_diff": 0.0
+   }
+  },
+  {
+   "input_length": 4096,
+   "generation_length": 1,
+   "spec_shape": [
+    1,
+    1
+   ],
+   "nonspec_shape": [
+    1,
+    1
+   ],
+   "shape_match": true,
+   "matched_tokens": 1,
+   "compared_tokens": 1,
+   "token_match_rate": 1.0,
+   "on_logits_mode": {
+    "ids_equal_between_modes": true,
+    "logits_shape": [
+     1,
+     1,
+     248320
+    ],
+    "logits_dtype": "torch.bfloat16",
+    "logits_device": "cuda:0",
+    "shape_ok": true,
+    "generated_rows": 1,
+    "rows_argmax_equal_id": 1,
+    "committed_rows_nonzero": 1,
+    "eos_pad_rows": 0,
+    "eos_pad_rows_all_zero": true,
+    "finite": true
+   },
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 0,
+    "proposed": 0,
+    "accepted": 0,
+    "new_tokens": 0,
+    "full_accepts": 0,
+    "rejects": 0,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 0,
+    "width1_replays_other": 0,
+    "restores": 0,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "width2_trials": 0,
+    "guard_flags": 0,
+    "guards": 0,
+    "guard_bound_only": 0,
+    "width1_replays_guard": 0,
+    "guard_row0_changed": 0,
+    "guard_row1_changed": 0,
+    "fallback_errors": [],
+    "audit_state_max_abs_diff": 0.0
+   }
+  },
+  {
+   "input_length": 4096,
+   "generation_length": 8,
+   "spec_shape": [
+    1,
+    8
+   ],
+   "nonspec_shape": [
+    1,
+    8
+   ],
+   "shape_match": true,
+   "matched_tokens": 8,
+   "compared_tokens": 8,
+   "token_match_rate": 1.0,
+   "on_logits_mode": {
+    "ids_equal_between_modes": true,
+    "logits_shape": [
+     1,
+     8,
+     248320
+    ],
+    "logits_dtype": "torch.bfloat16",
+    "logits_device": "cuda:0",
+    "shape_ok": true,
+    "generated_rows": 8,
+    "rows_argmax_equal_id": 8,
+    "committed_rows_nonzero": 8,
+    "eos_pad_rows": 0,
+    "eos_pad_rows_all_zero": true,
+    "finite": true
+   },
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 4,
+    "proposed": 4,
+    "accepted": 3,
+    "new_tokens": 7,
+    "full_accepts": 2,
+    "rejects": 1,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 1,
+    "width1_replays_other": 0,
+    "restores": 2,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "width2_trials": 4,
+    "guard_flags": 2,
+    "guards": 1,
+    "guard_bound_only": 0,
+    "width1_replays_guard": 2,
+    "guard_row0_changed": 0,
+    "guard_row1_changed": 0,
+    "fallback_errors": [],
+    "audit_state_max_abs_diff": 0.0
+   }
+  },
+  {
+   "input_length": 4096,
+   "generation_length": 64,
+   "spec_shape": [
+    1,
+    64
+   ],
+   "nonspec_shape": [
+    1,
+    64
+   ],
+   "shape_match": true,
+   "matched_tokens": 48,
+   "compared_tokens": 64,
+   "token_match_rate": 0.75,
+   "on_logits_mode": {
+    "ids_equal_between_modes": true,
+    "logits_shape": [
+     1,
+     64,
+     248320
+    ],
+    "logits_dtype": "torch.bfloat16",
+    "logits_device": "cuda:0",
+    "shape_ok": true,
+    "generated_rows": 64,
+    "rows_argmax_equal_id": 64,
+    "committed_rows_nonzero": 64,
+    "eos_pad_rows": 0,
+    "eos_pad_rows_all_zero": true,
+    "finite": true
+   },
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 38,
+    "proposed": 37,
+    "accepted": 25,
+    "new_tokens": 63,
+    "full_accepts": 20,
+    "rejects": 12,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 1,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 12,
+    "width1_replays_other": 1,
+    "restores": 17,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "width2_trials": 37,
+    "guard_flags": 12,
+    "guards": 5,
+    "guard_bound_only": 0,
+    "width1_replays_guard": 10,
+    "guard_row0_changed": 0,
+    "guard_row1_changed": 0,
+    "fallback_errors": [],
+    "audit_state_max_abs_diff": 0.0
+   }
+  },
+  {
+   "input_length": 512,
+   "generation_length": 256,
+   "spec_shape": [
+    1,
+    256
+   ],
+   "nonspec_shape": [
+    1,
+    256
+   ],
+   "shape_match": true,
+   "matched_tokens": 256,
+   "compared_tokens": 256,
+   "token_match_rate": 1.0,
+   "on_logits_mode": {
+    "ids_equal_between_modes": true,
+    "logits_shape": [
+     1,
+     256,
+     248320
+    ],
+    "logits_dtype": "torch.bfloat16",
+    "logits_device": "cuda:0",
+    "shape_ok": true,
+    "generated_rows": 256,
+    "rows_argmax_equal_id": 256,
+    "committed_rows_nonzero": 256,
+    "eos_pad_rows": 0,
+    "eos_pad_rows_all_zero": true,
+    "finite": true
+   },
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 129,
+    "proposed": 129,
+    "accepted": 126,
+    "new_tokens": 255,
+    "full_accepts": 126,
+    "rejects": 3,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 3,
+    "width1_replays_other": 0,
+    "restores": 3,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "width2_trials": 129,
+    "guard_flags": 0,
+    "guards": 0,
+    "guard_bound_only": 0,
+    "width1_replays_guard": 0,
+    "guard_row0_changed": 0,
+    "guard_row1_changed": 0,
+    "fallback_errors": [],
+    "audit_state_max_abs_diff": 0.0
+   }
+  }
+ ],
+ "profile": {
+  "condition": "holdout 4 prompts x 64 tokens, eos_token_id=None, return_logits=False, 1 warmup pass + 3 timed passes, existing CUDA Event intervals",
+  "samples": {
+   "width2_trials": 405,
+   "full_accept_cycles": 324,
+   "restore_cycles": 60,
+   "guard_redo_cycles": 21,
+   "draft": 405,
+   "verify": 405,
+   "rollback": 60,
+   "guard_redo": 21
+  },
+  "totals_ms": {
+   "draft": 424.79302483797073,
+   "verify": 2631.215193748474,
+   "decision_wait": 12.553472019731998,
+   "rollback": 308.5319685935974,
+   "guard_redo": 210.6009578704834,
+   "synchronized_wall": 5117.834174001473
+  },
+  "per_width2_trial_mean_ms": {
+   "draft": 1.0488716662665944,
+   "verify": 6.496827638885121,
+   "rollback": 0.7618073298607344,
+   "guard_redo": 0.5200023651123047
+  },
+  "denominator": "width-2 trials (all kinds); trials without rollback/guard-redo contribute 0",
+  "rollback_per_restore_cycle_mean_ms": 5.142199476559957,
+  "boundaries": "draft: cycle start -> candidate written (MTP draft graph); verify: width-2 graph incl. in-graph guard decision; rollback: normal reject/EOS restore start -> committed width-1 replays done; guard-redo: guarded cycle restore start -> width-1 replays done (disjoint from rollback)"
+ },
+ "not_obtained": [
+  "official ON decode_tok_s: evaluate.py stopped at 'Candidate token match rate is below 0.98.' before timing",
+  "official ON guard stats for the timed section: not executed for the same reason (only 8 accuracy calls covered)",
+  "injection checks (mismatch/failure/overflow/EOS/limits) were not re-run in Phase 6"
+ ],
+ "measurement_procedure": "temporary scripts outside the repo (/tmp, launcher copied from verify_phase2.py): calibration process on the pre-guard candidate; then in one session diag process (per-cycle width-2 scores and guard codes, width-1 scores), aux process (13 boundary cells, natural text ON/OFF both modes, CUDA Event profile 1 warmup + 3 passes), official evaluate.py OFF then ON as separate processes"
+}
