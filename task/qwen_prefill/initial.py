@@ -794,9 +794,92 @@ def _static_for(model, head, int8=None):
     return state
 
 
+def _chunk_gated_delta_solve(query, key, value, g, beta, chunk_size=64, initial_state=None,
+                             output_final_state=False, use_qk_l2norm_in_kernel=False, **kwargs):
+    """HF の torch_chunk_gated_delta_rule と同じ計算で、チャンク内の行ループ（63 回）だけを
+    FP32 のバッチ単位三角求解 (I - A)^-1 に置き換えたもの。"""
+    from transformers.models.qwen3_5.modeling_qwen3_5 import l2norm
+
+    initial_dtype = query.dtype
+    if use_qk_l2norm_in_kernel:
+        query = l2norm(query, dim=-1, eps=1e-6)
+        key = l2norm(key, dim=-1, eps=1e-6)
+    query, key, value, beta, g = [
+        x.transpose(1, 2).contiguous().to(torch.float32) for x in (query, key, value, beta, g)
+    ]
+    batch, heads, length, k_dim = key.shape
+    v_dim = value.shape[-1]
+    pad = (chunk_size - length % chunk_size) % chunk_size
+    query = F.pad(query, (0, 0, 0, pad))
+    key = F.pad(key, (0, 0, 0, pad))
+    value = F.pad(value, (0, 0, 0, pad))
+    beta = F.pad(beta, (0, pad))
+    g = F.pad(g, (0, pad))
+    total = length + pad
+    query = query * (1 / (query.shape[-1] ** 0.5))
+    v_beta = value * beta.unsqueeze(-1)
+    k_beta = key * beta.unsqueeze(-1)
+    query, key, value, k_beta, v_beta = [
+        x.reshape(x.shape[0], x.shape[1], -1, chunk_size, x.shape[-1])
+        for x in (query, key, value, k_beta, v_beta)
+    ]
+    g = g.reshape(g.shape[0], g.shape[1], -1, chunk_size)
+    mask = torch.triu(torch.ones(chunk_size, chunk_size, dtype=torch.bool, device=query.device), 0)
+    g = g.cumsum(dim=-1)
+    decay_mask = ((g.unsqueeze(-1) - g.unsqueeze(-2)).tril().exp().float()).tril()
+    attn = -((k_beta @ key.transpose(-1, -2)) * decay_mask).masked_fill(mask, 0)
+    eye = torch.eye(chunk_size, dtype=attn.dtype, device=attn.device)
+    attn = torch.linalg.solve_triangular(
+        eye - attn, eye.expand_as(attn), upper=False, unitriangular=True
+    )
+    value = attn @ v_beta
+    k_cumdecay = attn @ (k_beta * g.exp().unsqueeze(-1))
+    state = (
+        torch.zeros(batch, heads, k_dim, v_dim, dtype=value.dtype, device=value.device)
+        if initial_state is None else initial_state.to(value)
+    )
+    out = torch.zeros_like(value)
+    for i in range(0, total // chunk_size):
+        q_i, k_i, v_i = query[:, :, i], key[:, :, i], value[:, :, i]
+        inner = q_i @ k_i.transpose(-1, -2) * decay_mask[:, :, i]
+        v_new = v_i - k_cumdecay[:, :, i] @ state
+        out[:, :, i] = (q_i * g[:, :, i, :, None].exp()) @ state + inner @ v_new
+        state = (
+            state * g[:, :, i, -1, None, None].exp()
+            + (k_i * (g[:, :, i, -1, None] - g[:, :, i]).exp()[..., None]).transpose(-1, -2) @ v_new
+        )
+    if not output_final_state:
+        state = None
+    out = out.reshape(out.shape[0], out.shape[1], -1, out.shape[-1])[:, :, :length]
+    return out.transpose(1, 2).contiguous().to(initial_dtype), state
+def _prefill(backbone, input_ids):
+    """空キャッシュからの因果 prefill（use_cache=True）。batch 1・パディングなしで HF の torch
+    フォールバックを使っている場合だけ、呼び出し中に限り DeltaNet の chunk 関数を差し替える。"""
+    from transformers.models.qwen3_5.modeling_qwen3_5 import torch_chunk_gated_delta_rule
+
+    mixers = [layer.linear_attn for layer in backbone.layers
+              if layer.layer_type == "linear_attention"]
+    eligible = (
+        input_ids.ndim == 2 and input_ids.shape[0] == 1 and input_ids.shape[1] > 0
+        and input_ids.is_cuda
+        and all(m.__dict__.get("chunk_gated_delta_rule") is torch_chunk_gated_delta_rule
+                for m in mixers)
+    )
+    if not eligible:
+        return backbone(input_ids=input_ids, past_key_values=None, use_cache=True)
+    try:
+        for m in mixers:
+            m.chunk_gated_delta_rule = _chunk_gated_delta_solve
+        return backbone(input_ids=input_ids, past_key_values=None, use_cache=True)
+    finally:
+        for m in mixers:
+            m.chunk_gated_delta_rule = torch_chunk_gated_delta_rule
 def _decode_static(state, input_ids, steps, eos_token_id, logits=None, weight=None):
     state.ensure_capacity(steps)
-    out = state.backbone(input_ids=input_ids, past_key_values=None, use_cache=True)
+    if state.int8 is not None:
+        out = _prefill(state.backbone, input_ids)
+    else:
+        out = state.backbone(input_ids=input_ids, past_key_values=None, use_cache=True)
     state.stage_prefill(out, input_ids.shape[1])
     del out
     replay = state.graph.replay
