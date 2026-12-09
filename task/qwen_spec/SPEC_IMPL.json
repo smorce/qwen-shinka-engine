@@ -1,0 +1,667 @@
+{
+  "task": "T1: MTP depth-1 speculative decoding (Phase 1, eager width-2 trial + width-1 commit) and exactness check",
+  "switch": "QWEN_SPEC_ENABLE=1 selects the speculative path for batch-1 CUDA BF16 id-returning calls; unset/0 keeps the existing non-speculative path. return_logits=True and other inputs use the existing routes.",
+  "implementation_notes": [
+    "15 mtp.* tensors are loaded lazily per model/device from the pinned-revision safetensors index with exact key, shape and dtype checks (strict load_state_dict).",
+    "MTP KV is a fresh DynamicCache per call, prefilled with shifted pairs (h[0:L-1], x[1:L]) at positions 1..L-1; history then advances only with committed target hidden and the actual input token.",
+    "Each cycle: snapshot eager target cache (18 DeltaNet conv/recurrent values + init flags, 6 attention K/V refs + lengths) and MTP cache; MTP drafts d; target model.model is called once on [p, d] with explicit position_ids and a causal mask on an eager DynamicCache isolated from the static buffers; rows are scored with a 1-row BF16 F.linear head + argmax (provisional).",
+    "Acceptance and commit are decided by the width-1 target step. Because the existing non-speculative static decoder differs numerically from eager model.model (observed in run 1: cell (1,64) eager vs static first diverged at token 52), the width-1 commit uses the same fixed-side 1-step CUDA graph as the non-speculative path, which only ever consumes committed tokens. On reject the eager trial cache is restored to the start state (copy_ for in-place states, original refs for K/V, all 6 lengths checked) and consumes p only; on accept it keeps the state that consumed p and d.",
+    "Width is limited by both the generation budget and the context limit (8192); with one slot left the cycle is width-1. EOS stops commits; trailing slots are EOS-filled as in the existing API. Screening overflow falls back to the existing full-vocab eager route, as in the non-speculative path.",
+    "Recoverable trial failures restore eager and MTP states and continue from the committed prefix with the non-speculative width-1 step (counted in fallbacks)."
+  ],
+  "input_recipe": "torch.Generator().manual_seed(20261209 + input_length); torch.randint(0, 248044, (1, input_length)) — ids below the first special/added token id 248044",
+  "comparison": "Same initial.py, same model/weights/process, QWEN_SPEC_ENABLE toggled between 0 (reference) and 1; eos_token_id=None for the suite; shapes and all generated ids compared.",
+  "boundary_suite": [
+    {
+      "input_length": 1,
+      "generation_length": 1,
+      "matched_tokens": 1,
+      "compared_tokens": 1,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        1
+      ],
+      "nonspec_shape": [
+        1,
+        1
+      ],
+      "spec_counters": {
+        "cycles": 0,
+        "proposed": 0,
+        "accepted": 0,
+        "new_tokens": 0,
+        "width2_disagreements": 0,
+        "fallbacks": 0,
+        "overflow_fallbacks": 0
+      }
+    },
+    {
+      "input_length": 1,
+      "generation_length": 8,
+      "matched_tokens": 8,
+      "compared_tokens": 8,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        8
+      ],
+      "nonspec_shape": [
+        1,
+        8
+      ],
+      "spec_counters": {
+        "cycles": 5,
+        "proposed": 4,
+        "accepted": 2,
+        "new_tokens": 7,
+        "width2_disagreements": 0,
+        "fallbacks": 0,
+        "overflow_fallbacks": 0
+      }
+    },
+    {
+      "input_length": 1,
+      "generation_length": 64,
+      "matched_tokens": 64,
+      "compared_tokens": 64,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        64
+      ],
+      "nonspec_shape": [
+        1,
+        64
+      ],
+      "spec_counters": {
+        "cycles": 35,
+        "proposed": 34,
+        "accepted": 28,
+        "new_tokens": 63,
+        "width2_disagreements": 1,
+        "fallbacks": 0,
+        "overflow_fallbacks": 0
+      }
+    },
+    {
+      "input_length": 16,
+      "generation_length": 1,
+      "matched_tokens": 1,
+      "compared_tokens": 1,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        1
+      ],
+      "nonspec_shape": [
+        1,
+        1
+      ],
+      "spec_counters": {
+        "cycles": 0,
+        "proposed": 0,
+        "accepted": 0,
+        "new_tokens": 0,
+        "width2_disagreements": 0,
+        "fallbacks": 0,
+        "overflow_fallbacks": 0
+      }
+    },
+    {
+      "input_length": 16,
+      "generation_length": 8,
+      "matched_tokens": 8,
+      "compared_tokens": 8,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        8
+      ],
+      "nonspec_shape": [
+        1,
+        8
+      ],
+      "spec_counters": {
+        "cycles": 4,
+        "proposed": 4,
+        "accepted": 3,
+        "new_tokens": 7,
+        "width2_disagreements": 0,
+        "fallbacks": 0,
+        "overflow_fallbacks": 0
+      }
+    },
+    {
+      "input_length": 16,
+      "generation_length": 64,
+      "matched_tokens": 64,
+      "compared_tokens": 64,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        64
+      ],
+      "nonspec_shape": [
+        1,
+        64
+      ],
+      "spec_counters": {
+        "cycles": 32,
+        "proposed": 32,
+        "accepted": 31,
+        "new_tokens": 63,
+        "width2_disagreements": 0,
+        "fallbacks": 0,
+        "overflow_fallbacks": 0
+      }
+    },
+    {
+      "input_length": 512,
+      "generation_length": 1,
+      "matched_tokens": 1,
+      "compared_tokens": 1,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        1
+      ],
+      "nonspec_shape": [
+        1,
+        1
+      ],
+      "spec_counters": {
+        "cycles": 0,
+        "proposed": 0,
+        "accepted": 0,
+        "new_tokens": 0,
+        "width2_disagreements": 0,
+        "fallbacks": 0,
+        "overflow_fallbacks": 0
+      }
+    },
+    {
+      "input_length": 512,
+      "generation_length": 8,
+      "matched_tokens": 8,
+      "compared_tokens": 8,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        8
+      ],
+      "nonspec_shape": [
+        1,
+        8
+      ],
+      "spec_counters": {
+        "cycles": 5,
+        "proposed": 5,
+        "accepted": 2,
+        "new_tokens": 7,
+        "width2_disagreements": 0,
+        "fallbacks": 0,
+        "overflow_fallbacks": 0
+      }
+    },
+    {
+      "input_length": 512,
+      "generation_length": 64,
+      "matched_tokens": 64,
+      "compared_tokens": 64,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        64
+      ],
+      "nonspec_shape": [
+        1,
+        64
+      ],
+      "spec_counters": {
+        "cycles": 33,
+        "proposed": 33,
+        "accepted": 30,
+        "new_tokens": 63,
+        "width2_disagreements": 0,
+        "fallbacks": 0,
+        "overflow_fallbacks": 0
+      }
+    },
+    {
+      "input_length": 4096,
+      "generation_length": 1,
+      "matched_tokens": 1,
+      "compared_tokens": 1,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        1
+      ],
+      "nonspec_shape": [
+        1,
+        1
+      ],
+      "spec_counters": {
+        "cycles": 0,
+        "proposed": 0,
+        "accepted": 0,
+        "new_tokens": 0,
+        "width2_disagreements": 0,
+        "fallbacks": 0,
+        "overflow_fallbacks": 0
+      }
+    },
+    {
+      "input_length": 4096,
+      "generation_length": 8,
+      "matched_tokens": 8,
+      "compared_tokens": 8,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        8
+      ],
+      "nonspec_shape": [
+        1,
+        8
+      ],
+      "spec_counters": {
+        "cycles": 4,
+        "proposed": 4,
+        "accepted": 3,
+        "new_tokens": 7,
+        "width2_disagreements": 0,
+        "fallbacks": 0,
+        "overflow_fallbacks": 0
+      }
+    },
+    {
+      "input_length": 4096,
+      "generation_length": 64,
+      "matched_tokens": 64,
+      "compared_tokens": 64,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        64
+      ],
+      "nonspec_shape": [
+        1,
+        64
+      ],
+      "spec_counters": {
+        "cycles": 38,
+        "proposed": 37,
+        "accepted": 25,
+        "new_tokens": 63,
+        "width2_disagreements": 0,
+        "fallbacks": 0,
+        "overflow_fallbacks": 0
+      }
+    },
+    {
+      "input_length": 512,
+      "generation_length": 256,
+      "matched_tokens": 256,
+      "compared_tokens": 256,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        256
+      ],
+      "nonspec_shape": [
+        1,
+        256
+      ],
+      "spec_counters": {
+        "cycles": 129,
+        "proposed": 129,
+        "accepted": 126,
+        "new_tokens": 255,
+        "width2_disagreements": 0,
+        "fallbacks": 0,
+        "overflow_fallbacks": 0
+      }
+    }
+  ],
+  "extra_checks": {
+    "repeated_calls_same_model": {
+      "identical": true
+    },
+    "eos_at_ref_pos_0": {
+      "eos_token_id": 90637,
+      "matched_tokens": 64,
+      "compared_tokens": 64,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        64
+      ],
+      "nonspec_shape": [
+        1,
+        64
+      ],
+      "spec_counters": {
+        "cycles": 0,
+        "proposed": 0,
+        "accepted": 0,
+        "new_tokens": 0,
+        "fallbacks": 0,
+        "fallback_errors": []
+      }
+    },
+    "eos_at_ref_pos_5": {
+      "eos_token_id": 160570,
+      "matched_tokens": 64,
+      "compared_tokens": 64,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        64
+      ],
+      "nonspec_shape": [
+        1,
+        64
+      ],
+      "spec_counters": {
+        "cycles": 2,
+        "proposed": 2,
+        "accepted": 0,
+        "new_tokens": 2,
+        "fallbacks": 0,
+        "fallback_errors": []
+      }
+    },
+    "eos_at_ref_pos_40": {
+      "eos_token_id": 64020,
+      "matched_tokens": 64,
+      "compared_tokens": 64,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        64
+      ],
+      "nonspec_shape": [
+        1,
+        64
+      ],
+      "spec_counters": {
+        "cycles": 1,
+        "proposed": 1,
+        "accepted": 0,
+        "new_tokens": 1,
+        "fallbacks": 0,
+        "fallback_errors": []
+      }
+    },
+    "limit_L8190_S2": {
+      "matched_tokens": 2,
+      "compared_tokens": 2,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        2
+      ],
+      "nonspec_shape": [
+        1,
+        2
+      ],
+      "spec_counters": {
+        "cycles": 1,
+        "proposed": 0,
+        "accepted": 0,
+        "new_tokens": 1,
+        "fallbacks": 0,
+        "fallback_errors": []
+      }
+    },
+    "limit_L8189_S3": {
+      "matched_tokens": 3,
+      "compared_tokens": 3,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        3
+      ],
+      "nonspec_shape": [
+        1,
+        3
+      ],
+      "spec_counters": {
+        "cycles": 2,
+        "proposed": 1,
+        "accepted": 0,
+        "new_tokens": 2,
+        "fallbacks": 0,
+        "fallback_errors": []
+      }
+    },
+    "limit_L8128_S64": {
+      "matched_tokens": 64,
+      "compared_tokens": 64,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        64
+      ],
+      "nonspec_shape": [
+        1,
+        64
+      ],
+      "spec_counters": {
+        "cycles": 32,
+        "proposed": 32,
+        "accepted": 31,
+        "new_tokens": 63,
+        "fallbacks": 0,
+        "fallback_errors": []
+      }
+    },
+    "limit_L7_S2": {
+      "matched_tokens": 2,
+      "compared_tokens": 2,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        2
+      ],
+      "nonspec_shape": [
+        1,
+        2
+      ],
+      "spec_counters": {
+        "cycles": 1,
+        "proposed": 0,
+        "accepted": 0,
+        "new_tokens": 1,
+        "fallbacks": 0,
+        "fallback_errors": []
+      }
+    },
+    "limit_L7_S3": {
+      "matched_tokens": 3,
+      "compared_tokens": 3,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        3
+      ],
+      "nonspec_shape": [
+        1,
+        3
+      ],
+      "spec_counters": {
+        "cycles": 2,
+        "proposed": 1,
+        "accepted": 0,
+        "new_tokens": 2,
+        "fallbacks": 0,
+        "fallback_errors": []
+      }
+    },
+    "injected_trial_failure": {
+      "matched_tokens": 64,
+      "compared_tokens": 64,
+      "token_match_rate": 1.0,
+      "shape_match": true,
+      "spec_shape": [
+        1,
+        64
+      ],
+      "nonspec_shape": [
+        1,
+        64
+      ],
+      "spec_counters": {
+        "cycles": 1,
+        "proposed": 1,
+        "accepted": 0,
+        "new_tokens": 63,
+        "fallbacks": 1,
+        "fallback_errors": [
+          "RuntimeError: injected failure"
+        ]
+      }
+    }
+  },
+  "run_512_256": {
+    "acceptance_rate": 0.9767441860465116,
+    "tokens_per_cycle": 1.9767441860465116,
+    "accepted": 126,
+    "proposed": 129,
+    "verification_cycles": 129,
+    "new_committed_tokens_in_cycles": 255,
+    "width2_vs_width1_argmax_disagreements": 0,
+    "fallbacks": 0,
+    "note": "Prefill's first committed token is excluded from the numerator; the width-1 final cycle is counted. Input is a fixed pseudo-random id sequence, so the acceptance rate is not comparable to the spike's natural-text 85.32% / 1.853 reference values."
+  },
+  "decode_tok_s": {
+    "speculative": 16.667685492558515,
+    "non_speculative": 207.37903161892098
+  },
+  "speed_measurement": {
+    "method": "decode interval = synchronized wall time of decode_greedy(512 ids, 256) minus that of decode_greedy(512 ids, 1) (prefill, first token, and MTP prefill excluded); 255 tokens; 3 warmups per path per length; 5 reps alternating order",
+    "samples": {
+      "non_speculative": [
+        208.8655972754323,
+        207.26164230821126,
+        207.37903161892098,
+        208.0312631004345,
+        205.63301020384608
+      ],
+      "speculative": [
+        17.000405392798655,
+        17.204301315536654,
+        16.57840303975343,
+        16.667685492558515,
+        16.540029853442707
+      ]
+    },
+    "measurement_order": [
+      {
+        "path": "non_speculative",
+        "t_256_s": 1.3430045189998054,
+        "t_1_s": 0.12212370700217434
+      },
+      {
+        "path": "speculative",
+        "t_256_s": 15.121929390999867,
+        "t_1_s": 0.12228708199836547
+      },
+      {
+        "path": "speculative",
+        "t_256_s": 14.94172327400156,
+        "t_1_s": 0.11984848099746159
+      },
+      {
+        "path": "non_speculative",
+        "t_256_s": 1.3517407489998732,
+        "t_1_s": 0.1214117929994245
+      },
+      {
+        "path": "non_speculative",
+        "t_256_s": 1.3674677809976856,
+        "t_1_s": 0.13783526699990034
+      },
+      {
+        "path": "speculative",
+        "t_256_s": 15.51028550400224,
+        "t_1_s": 0.1288281109991658
+      },
+      {
+        "path": "speculative",
+        "t_256_s": 15.42048440799772,
+        "t_1_s": 0.1214196329965489
+      },
+      {
+        "path": "non_speculative",
+        "t_256_s": 1.3508897500032617,
+        "t_1_s": 0.12511244999768678
+      },
+      {
+        "path": "non_speculative",
+        "t_256_s": 1.362271422000049,
+        "t_1_s": 0.12219814900163328
+      },
+      {
+        "path": "speculative",
+        "t_256_s": 15.546184598999389,
+        "t_1_s": 0.12904193000213127
+      }
+    ],
+    "aggregate": "median of 5 samples",
+    "environment": {
+      "python": "3.12.3",
+      "torch": "2.7.1+cu118",
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "cuda": "11.8",
+      "transformers": "5.9.0",
+      "dtype": "bfloat16",
+      "tf32": false,
+      "batch": 1,
+      "single_process": true
+    },
+    "reference_tok_s": 161.8,
+    "note": "Phase 1 is expected to be slower: every cycle adds an eager HF width-2 forward and a full MTP layer on top of the unchanged sequential width-1 commit steps."
+  },
+  "official_evaluate": {
+    "command": "QWEN_SPEC_ENABLE=1 task/qwen_spec/.venv/bin/python -B task/qwen_spec/evaluate.py --program_path task/qwen_spec/initial.py --results_dir <tmpdir>",
+    "venv": "temporary venv at task/qwen_spec/.venv (sys.prefix parent = task/qwen_spec) reusing task/qwen/.venv site-packages via .pth and its hf-home via symlink; removed after the run, not committed",
+    "exit_code": 0,
+    "correct": true,
+    "error": "",
+    "metrics": {
+      "combined_score": 15.505974356854907,
+      "public": {
+        "decode_tok_s": 15.505974356854907,
+        "token_match_rate": 1.0,
+        "ref_ppl": 1.406298113806552,
+        "cand_ppl": 1.406298113806552,
+        "ppl_ratio": 1.0,
+        "vram_peak_mib": 2003.09228515625
+      }
+    }
+  }
+}
