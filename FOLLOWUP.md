@@ -182,3 +182,12 @@
 - 結果は task/qwen_spec/SPEC_IMPL.json。13セル全一致、公式評価 correct=true（QWEN_SPEC_ENABLE=1）。(512,256) は受理 126/129、tokens/cycle 1.977（入力が疑似乱数 ID 列のため自然文スパイク値とは比較不可）。
 - 速度は投機 16.7 tok/s、非投機 207.4 tok/s（同一プロセス・交互計測の中央値）。Phase 1 は eager の幅2試行と MTP 層を、変更のない幅1確定ステップに上乗せするため遅い。高速化には後続フェーズの幅2 CUDA Graph 化と、逐次照合を省ける同値性の確立が必要。
 - 設計上の注意：既存の非投機静的デコーダは eager `model.model` と数値的に一致しない（初回実測で (1,64) の 52 トークン目で相違）。そのため幅1の受理判定・コミットは非投機と同じ固定側1ステップ graph で行い、eager `model.model` は固定側から隔離した幅2の暫定試行にだけ使った。試行失敗時の継続も固定側の幅1ステップで行う（指示書の「eager で継続」からの意図的な逸脱。eager で継続すると非投機経路との厳密一致が崩れるため）。
+
+## 2026-12-09 — qwen_spec T1（MTP 深さ1 投機デコード Phase 2: 固定バックボーンの幅2検証）
+- 結果は task/qwen_spec/SPEC_IMPL2.json（計測・検査は task/qwen_spec/verify_phase2.py の --measure / --check-evidence）。**Phase 2 は不合格（phase_passed=false）**。正しさは満たしたが速度が非投機を下回った。
+- 実装: `_StaticDecoder.step2` が固定 [1,2] 入力 [p,d] を1回のグラフ再生・1回のレイヤー走査で処理する。各層で行0→行1を幅1 step と同じ `_layer_row`（同一 [1,1] 形状・カーネル・型変換）で処理し、行1は行0が書き戻した BF16 conv/recurrent と位置 L の KV を読む。head も行ごとの既存1行採点。この構造条件（`width2_rowwise_equivalent`）と「行0 argmax == d かつ d が EOS でない」が揃う全受理では試行の終状態を直接コミットし、幅1 graph の再生はゼロ。拒否は復元 graph の後 p だけを幅1 graph で再生する。
+- 正しさ: 境界13セルすべて一致率 1.0、公式 evaluate.py は無効・有効とも correct=true（token match 1.0, ppl ratio 1.0）。照合モードで行別 argmax・受理後の全状態（18層 conv/recurrent、6層有効 KV、hidden、pending、history、overflow）・復元後状態がビット単位で一致。注入 argmax 不一致の逐次救済、試行失敗、overflow、EOS（受理候補が EOS を含む）、8192 上限、残枠1、再呼び出し、return_logits の従来経路も合格。
+- 速度（同一セッション、公式 public.decode_tok_s）: 非投機 149.99、投機 116.65 tok/s。受理率 117/134 = 87.31%、tokens/cycle 1.867（ホールドアウト4件）。
+- 区間（自然文ホールドアウト、402 試行）: draft 2.85 ms/試行（MTP eager 1層 + 全語彙 GEMV）、verify 9.20 ms/試行（退避 + 幅2グラフ）、rollback 5.22 ms/復元サイクル（51件、復元 0.05 ms + 幅1再生1回）、判定待ち 0.20 ms。単体再生は幅1 step 4.78 ms、幅2 9.09 ms（1.90倍）。
+- 推定ボトルネック: **行別の幅2検証そのもの**。逐次と同値にするため各行が同じ形状の GEMV 等を再実行し重みを2回読むので、draft がゼロでも 9.09/(1+0.873) = 4.86 ms/token で幅1の 4.78 ms/token を超える。次点は eager MTP の draft（2.85 ms）。高速化には行をまとめた GEMM（M=2）で同値性を別途保証する方式か検証付きの別方式が必要だが、本タスクでは第三の方式に着手していない。
+- 計測時、同じ GPU 上で llama-server プロセスが常駐していた（nvidia-smi で確認）。非投機の速度は過去の 146〜162 tok/s 帯と整合。

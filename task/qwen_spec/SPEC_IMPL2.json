@@ -1,0 +1,1768 @@
+{
+ "task": "T1: Phase 2 fixed-backbone width-2 verification for MTP depth-1 speculative decoding",
+ "measurement_session_id": "0f2615edf86d4169903a6255995e51e2",
+ "started_utc": "2026-12-09T07:03:16Z",
+ "candidate": "task/qwen_spec/initial.py",
+ "candidate_sha256": "59ae0a80a4195f0ca1fb480eba588aae6d2b149f116812f87e2ae467973a53e3",
+ "base_commit": "28bfd9069588",
+ "python_environment": "task/qwen/.venv interpreter via launcher (sys.prefix -> task/qwen_spec/.venv path, HF_HOME -> task/qwen/.venv/hf-home, HF_HUB_OFFLINE=1); nothing created in the worktree",
+ "execution_order": [
+  "official_evaluate QWEN_SPEC_ENABLE=0",
+  "official_evaluate QWEN_SPEC_ENABLE=1",
+  "inner: boundary 13 cells, acceptance pass, aux checks, profile"
+ ],
+ "official_evaluate": [
+  {
+   "QWEN_SPEC_ENABLE": "0",
+   "command": "QWEN_SPEC_ENABLE=0 <qwen_venv>/bin/python -B -c <launcher> <qwen_venv>/hf-home task/qwen_spec/.venv task/qwen_spec/evaluate.py --program_path task/qwen_spec/initial.py --results_dir <tmpdir>/spec0",
+   "exit_code": 0,
+   "wall_s": 29.146676063537598,
+   "stdout_tail": [
+    "    \"token_match_rate\": 1.0,",
+    "    \"ref_ppl\": 1.406298113806552,",
+    "    \"cand_ppl\": 1.406298113806552,",
+    "    \"ppl_ratio\": 1.0,",
+    "    \"vram_peak_mib\": 1962.44091796875",
+    "  }",
+    "}",
+    "correct.json: {",
+    "  \"correct\": true,",
+    "  \"error\": \"\"",
+    "}",
+    "Evaluation wall time: 25.785 s"
+   ],
+   "stderr_tail": [
+    "[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d",
+    "",
+    "Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]",
+    "Loading weights: 100%|██████████| 320/320 [00:00<00:00, 5505.37it/s]"
+   ],
+   "correct": {
+    "correct": true,
+    "error": ""
+   },
+   "metrics": {
+    "combined_score": 149.99072201916036,
+    "public": {
+     "decode_tok_s": 149.99072201916036,
+     "token_match_rate": 1.0,
+     "ref_ppl": 1.406298113806552,
+     "cand_ppl": 1.406298113806552,
+     "ppl_ratio": 1.0,
+     "vram_peak_mib": 1962.44091796875
+    }
+   }
+  },
+  {
+   "QWEN_SPEC_ENABLE": "1",
+   "command": "QWEN_SPEC_ENABLE=1 <qwen_venv>/bin/python -B -c <launcher> <qwen_venv>/hf-home task/qwen_spec/.venv task/qwen_spec/evaluate.py --program_path task/qwen_spec/initial.py --results_dir <tmpdir>/spec1",
+   "exit_code": 0,
+   "wall_s": 30.96149492263794,
+   "stdout_tail": [
+    "    \"token_match_rate\": 1.0,",
+    "    \"ref_ppl\": 1.406298113806552,",
+    "    \"cand_ppl\": 1.406298113806552,",
+    "    \"ppl_ratio\": 1.0,",
+    "    \"vram_peak_mib\": 2021.06982421875",
+    "  }",
+    "}",
+    "correct.json: {",
+    "  \"correct\": true,",
+    "  \"error\": \"\"",
+    "}",
+    "Evaluation wall time: 28.370 s"
+   ],
+   "stderr_tail": [
+    "[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d",
+    "",
+    "Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]",
+    "Loading weights: 100%|██████████| 320/320 [00:00<00:00, 5216.23it/s]"
+   ],
+   "correct": {
+    "correct": true,
+    "error": ""
+   },
+   "metrics": {
+    "combined_score": 116.65096391295712,
+    "public": {
+     "decode_tok_s": 116.65096391295712,
+     "token_match_rate": 1.0,
+     "ref_ppl": 1.406298113806552,
+     "cand_ppl": 1.406298113806552,
+     "ppl_ratio": 1.0,
+     "vram_peak_mib": 2021.06982421875
+    }
+   }
+  }
+ ],
+ "environment": {
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "cuda": "11.8",
+  "torch": "2.7.1+cu118",
+  "transformers": "5.9.0",
+  "python": "3.12.3",
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "candidate_sha256": "59ae0a80a4195f0ca1fb480eba588aae6d2b149f116812f87e2ae467973a53e3"
+ },
+ "boundary_suite": [
+  {
+   "input_length": 1,
+   "generation_length": 1,
+   "spec_shape": [
+    1,
+    1
+   ],
+   "nonspec_shape": [
+    1,
+    1
+   ],
+   "shape_match": true,
+   "matched_tokens": 1,
+   "compared_tokens": 1,
+   "token_match_rate": 1.0,
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 0,
+    "proposed": 0,
+    "accepted": 0,
+    "new_tokens": 0,
+    "full_accepts": 0,
+    "rejects": 0,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 0,
+    "width1_replays_other": 0,
+    "restores": 0,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "fallback_errors": []
+   }
+  },
+  {
+   "input_length": 1,
+   "generation_length": 8,
+   "spec_shape": [
+    1,
+    8
+   ],
+   "nonspec_shape": [
+    1,
+    8
+   ],
+   "shape_match": true,
+   "matched_tokens": 8,
+   "compared_tokens": 8,
+   "token_match_rate": 1.0,
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 5,
+    "proposed": 4,
+    "accepted": 2,
+    "new_tokens": 7,
+    "full_accepts": 2,
+    "rejects": 2,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 2,
+    "width1_replays_other": 1,
+    "restores": 2,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "fallback_errors": []
+   }
+  },
+  {
+   "input_length": 1,
+   "generation_length": 64,
+   "spec_shape": [
+    1,
+    64
+   ],
+   "nonspec_shape": [
+    1,
+    64
+   ],
+   "shape_match": true,
+   "matched_tokens": 64,
+   "compared_tokens": 64,
+   "token_match_rate": 1.0,
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 35,
+    "proposed": 34,
+    "accepted": 28,
+    "new_tokens": 63,
+    "full_accepts": 28,
+    "rejects": 6,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 6,
+    "width1_replays_other": 1,
+    "restores": 6,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "fallback_errors": []
+   }
+  },
+  {
+   "input_length": 16,
+   "generation_length": 1,
+   "spec_shape": [
+    1,
+    1
+   ],
+   "nonspec_shape": [
+    1,
+    1
+   ],
+   "shape_match": true,
+   "matched_tokens": 1,
+   "compared_tokens": 1,
+   "token_match_rate": 1.0,
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 0,
+    "proposed": 0,
+    "accepted": 0,
+    "new_tokens": 0,
+    "full_accepts": 0,
+    "rejects": 0,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 0,
+    "width1_replays_other": 0,
+    "restores": 0,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "fallback_errors": []
+   }
+  },
+  {
+   "input_length": 16,
+   "generation_length": 8,
+   "spec_shape": [
+    1,
+    8
+   ],
+   "nonspec_shape": [
+    1,
+    8
+   ],
+   "shape_match": true,
+   "matched_tokens": 8,
+   "compared_tokens": 8,
+   "token_match_rate": 1.0,
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 4,
+    "proposed": 4,
+    "accepted": 3,
+    "new_tokens": 7,
+    "full_accepts": 3,
+    "rejects": 1,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 1,
+    "width1_replays_other": 0,
+    "restores": 1,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "fallback_errors": []
+   }
+  },
+  {
+   "input_length": 16,
+   "generation_length": 64,
+   "spec_shape": [
+    1,
+    64
+   ],
+   "nonspec_shape": [
+    1,
+    64
+   ],
+   "shape_match": true,
+   "matched_tokens": 64,
+   "compared_tokens": 64,
+   "token_match_rate": 1.0,
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 32,
+    "proposed": 32,
+    "accepted": 31,
+    "new_tokens": 63,
+    "full_accepts": 31,
+    "rejects": 1,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 1,
+    "width1_replays_other": 0,
+    "restores": 1,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "fallback_errors": []
+   }
+  },
+  {
+   "input_length": 512,
+   "generation_length": 1,
+   "spec_shape": [
+    1,
+    1
+   ],
+   "nonspec_shape": [
+    1,
+    1
+   ],
+   "shape_match": true,
+   "matched_tokens": 1,
+   "compared_tokens": 1,
+   "token_match_rate": 1.0,
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 0,
+    "proposed": 0,
+    "accepted": 0,
+    "new_tokens": 0,
+    "full_accepts": 0,
+    "rejects": 0,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 0,
+    "width1_replays_other": 0,
+    "restores": 0,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "fallback_errors": []
+   }
+  },
+  {
+   "input_length": 512,
+   "generation_length": 8,
+   "spec_shape": [
+    1,
+    8
+   ],
+   "nonspec_shape": [
+    1,
+    8
+   ],
+   "shape_match": true,
+   "matched_tokens": 8,
+   "compared_tokens": 8,
+   "token_match_rate": 1.0,
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 5,
+    "proposed": 5,
+    "accepted": 2,
+    "new_tokens": 7,
+    "full_accepts": 2,
+    "rejects": 3,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 3,
+    "width1_replays_other": 0,
+    "restores": 3,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "fallback_errors": []
+   }
+  },
+  {
+   "input_length": 512,
+   "generation_length": 64,
+   "spec_shape": [
+    1,
+    64
+   ],
+   "nonspec_shape": [
+    1,
+    64
+   ],
+   "shape_match": true,
+   "matched_tokens": 64,
+   "compared_tokens": 64,
+   "token_match_rate": 1.0,
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 33,
+    "proposed": 33,
+    "accepted": 30,
+    "new_tokens": 63,
+    "full_accepts": 30,
+    "rejects": 3,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 3,
+    "width1_replays_other": 0,
+    "restores": 3,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "fallback_errors": []
+   }
+  },
+  {
+   "input_length": 4096,
+   "generation_length": 1,
+   "spec_shape": [
+    1,
+    1
+   ],
+   "nonspec_shape": [
+    1,
+    1
+   ],
+   "shape_match": true,
+   "matched_tokens": 1,
+   "compared_tokens": 1,
+   "token_match_rate": 1.0,
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 0,
+    "proposed": 0,
+    "accepted": 0,
+    "new_tokens": 0,
+    "full_accepts": 0,
+    "rejects": 0,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 0,
+    "width1_replays_other": 0,
+    "restores": 0,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "fallback_errors": []
+   }
+  },
+  {
+   "input_length": 4096,
+   "generation_length": 8,
+   "spec_shape": [
+    1,
+    8
+   ],
+   "nonspec_shape": [
+    1,
+    8
+   ],
+   "shape_match": true,
+   "matched_tokens": 8,
+   "compared_tokens": 8,
+   "token_match_rate": 1.0,
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 4,
+    "proposed": 4,
+    "accepted": 3,
+    "new_tokens": 7,
+    "full_accepts": 3,
+    "rejects": 1,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 1,
+    "width1_replays_other": 0,
+    "restores": 1,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "fallback_errors": []
+   }
+  },
+  {
+   "input_length": 4096,
+   "generation_length": 64,
+   "spec_shape": [
+    1,
+    64
+   ],
+   "nonspec_shape": [
+    1,
+    64
+   ],
+   "shape_match": true,
+   "matched_tokens": 64,
+   "compared_tokens": 64,
+   "token_match_rate": 1.0,
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 38,
+    "proposed": 37,
+    "accepted": 25,
+    "new_tokens": 63,
+    "full_accepts": 25,
+    "rejects": 12,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 12,
+    "width1_replays_other": 1,
+    "restores": 12,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "fallback_errors": []
+   }
+  },
+  {
+   "input_length": 512,
+   "generation_length": 256,
+   "spec_shape": [
+    1,
+    256
+   ],
+   "nonspec_shape": [
+    1,
+    256
+   ],
+   "shape_match": true,
+   "matched_tokens": 256,
+   "compared_tokens": 256,
+   "token_match_rate": 1.0,
+   "spec_counters": {
+    "calls": 1,
+    "cycles": 129,
+    "proposed": 129,
+    "accepted": 126,
+    "new_tokens": 255,
+    "full_accepts": 126,
+    "rejects": 3,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 3,
+    "width1_replays_other": 0,
+    "restores": 3,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "fallback_errors": []
+   }
+  }
+ ],
+ "acceptance": {
+  "prompts": [
+   {
+    "id": "field-notes",
+    "input_tokens": 187,
+    "spec_shape": [
+     1,
+     64
+    ],
+    "nonspec_shape": [
+     1,
+     64
+    ],
+    "shape_match": true,
+    "matched_tokens": 64,
+    "compared_tokens": 64,
+    "token_match_rate": 1.0,
+    "proposed": 34,
+    "accepted": 29,
+    "cycles": 34,
+    "new_tokens": 63,
+    "counters": {
+     "calls": 1,
+     "cycles": 34,
+     "proposed": 34,
+     "accepted": 29,
+     "new_tokens": 63,
+     "full_accepts": 29,
+     "rejects": 5,
+     "sequential_rechecks": 0,
+     "argmax_mismatches": 0,
+     "eos_restores": 0,
+     "width1_replays_full_accept": 0,
+     "width1_replays_reject": 5,
+     "width1_replays_other": 0,
+     "restores": 5,
+     "fallbacks": 0,
+     "overflow_fallbacks": 0,
+     "audit_cycles": 0,
+     "audit_row_mismatches": 0,
+     "audit_state_mismatches": 0,
+     "audit_restore_mismatches": 0,
+     "fallback_errors": []
+    },
+    "graph_replays": {
+     "width1": 5,
+     "width2": 34,
+     "restore": 5
+    },
+    "accepted_positions": [
+     1,
+     3,
+     5,
+     10,
+     12,
+     14,
+     16,
+     18,
+     20,
+     22,
+     24,
+     26,
+     28,
+     30,
+     34,
+     36,
+     38,
+     40,
+     42,
+     44,
+     46,
+     48,
+     50,
+     52,
+     54,
+     56,
+     58,
+     60,
+     62
+    ]
+   },
+   {
+    "id": "warehouse-sql",
+    "input_tokens": 187,
+    "spec_shape": [
+     1,
+     64
+    ],
+    "nonspec_shape": [
+     1,
+     64
+    ],
+    "shape_match": true,
+    "matched_tokens": 64,
+    "compared_tokens": 64,
+    "token_match_rate": 1.0,
+    "proposed": 33,
+    "accepted": 30,
+    "cycles": 33,
+    "new_tokens": 63,
+    "counters": {
+     "calls": 1,
+     "cycles": 33,
+     "proposed": 33,
+     "accepted": 30,
+     "new_tokens": 63,
+     "full_accepts": 30,
+     "rejects": 3,
+     "sequential_rechecks": 0,
+     "argmax_mismatches": 0,
+     "eos_restores": 0,
+     "width1_replays_full_accept": 0,
+     "width1_replays_reject": 3,
+     "width1_replays_other": 0,
+     "restores": 3,
+     "fallbacks": 0,
+     "overflow_fallbacks": 0,
+     "audit_cycles": 0,
+     "audit_row_mismatches": 0,
+     "audit_state_mismatches": 0,
+     "audit_restore_mismatches": 0,
+     "fallback_errors": []
+    },
+    "graph_replays": {
+     "width1": 3,
+     "width2": 33,
+     "restore": 3
+    },
+    "accepted_positions": [
+     2,
+     4,
+     6,
+     8,
+     11,
+     13,
+     15,
+     17,
+     19,
+     21,
+     24,
+     26,
+     28,
+     30,
+     32,
+     34,
+     36,
+     38,
+     40,
+     42,
+     44,
+     46,
+     48,
+     50,
+     52,
+     54,
+     56,
+     58,
+     60,
+     62
+    ]
+   },
+   {
+    "id": "route-reasoning",
+    "input_tokens": 197,
+    "spec_shape": [
+     1,
+     64
+    ],
+    "nonspec_shape": [
+     1,
+     64
+    ],
+    "shape_match": true,
+    "matched_tokens": 64,
+    "compared_tokens": 64,
+    "token_match_rate": 1.0,
+    "proposed": 32,
+    "accepted": 30,
+    "cycles": 33,
+    "new_tokens": 63,
+    "counters": {
+     "calls": 1,
+     "cycles": 33,
+     "proposed": 32,
+     "accepted": 30,
+     "new_tokens": 63,
+     "full_accepts": 30,
+     "rejects": 2,
+     "sequential_rechecks": 0,
+     "argmax_mismatches": 0,
+     "eos_restores": 0,
+     "width1_replays_full_accept": 0,
+     "width1_replays_reject": 2,
+     "width1_replays_other": 1,
+     "restores": 2,
+     "fallbacks": 0,
+     "overflow_fallbacks": 0,
+     "audit_cycles": 0,
+     "audit_row_mismatches": 0,
+     "audit_state_mismatches": 0,
+     "audit_restore_mismatches": 0,
+     "fallback_errors": []
+    },
+    "graph_replays": {
+     "width1": 3,
+     "width2": 32,
+     "restore": 2
+    },
+    "accepted_positions": [
+     1,
+     3,
+     5,
+     7,
+     9,
+     11,
+     13,
+     15,
+     18,
+     21,
+     23,
+     25,
+     27,
+     29,
+     31,
+     33,
+     35,
+     37,
+     39,
+     41,
+     43,
+     45,
+     47,
+     49,
+     51,
+     53,
+     55,
+     57,
+     59,
+     61
+    ]
+   },
+   {
+    "id": "translation",
+    "input_tokens": 198,
+    "spec_shape": [
+     1,
+     64
+    ],
+    "nonspec_shape": [
+     1,
+     64
+    ],
+    "shape_match": true,
+    "matched_tokens": 64,
+    "compared_tokens": 64,
+    "token_match_rate": 1.0,
+    "proposed": 35,
+    "accepted": 28,
+    "cycles": 35,
+    "new_tokens": 63,
+    "counters": {
+     "calls": 1,
+     "cycles": 35,
+     "proposed": 35,
+     "accepted": 28,
+     "new_tokens": 63,
+     "full_accepts": 28,
+     "rejects": 7,
+     "sequential_rechecks": 0,
+     "argmax_mismatches": 0,
+     "eos_restores": 0,
+     "width1_replays_full_accept": 0,
+     "width1_replays_reject": 7,
+     "width1_replays_other": 0,
+     "restores": 7,
+     "fallbacks": 0,
+     "overflow_fallbacks": 0,
+     "audit_cycles": 0,
+     "audit_row_mismatches": 0,
+     "audit_state_mismatches": 0,
+     "audit_restore_mismatches": 0,
+     "fallback_errors": []
+    },
+    "graph_replays": {
+     "width1": 7,
+     "width2": 35,
+     "restore": 7
+    },
+    "accepted_positions": [
+     2,
+     4,
+     7,
+     11,
+     13,
+     15,
+     17,
+     19,
+     21,
+     23,
+     25,
+     27,
+     29,
+     31,
+     34,
+     36,
+     38,
+     40,
+     42,
+     44,
+     47,
+     49,
+     51,
+     54,
+     56,
+     58,
+     60,
+     62
+    ]
+   }
+  ],
+  "max_new_tokens": 64,
+  "total": {
+   "proposed": 134,
+   "accepted": 117,
+   "cycles": 135,
+   "new_tokens": 252
+  },
+  "acceptance_rate": 0.8731343283582089,
+  "tokens_per_cycle": 1.8666666666666667,
+  "definition": "acceptance_rate = accepted/proposed; tokens_per_cycle = new_tokens/cycles, new_tokens excludes the prefill's first committed token and EOS padding; width-1 final cycles are included in cycles"
+ },
+ "aux_checks": {
+  "replay_counts_full_accept_zero_reject_p_only": {
+   "pass": true,
+   "per_prompt": [
+    {
+     "id": "field-notes",
+     "graph_replays": {
+      "width1": 5,
+      "width2": 34,
+      "restore": 5
+     },
+     "full_accepts": 29,
+     "rejects": 5,
+     "width1_replays_reject": 5,
+     "width1_replays_other": 0
+    },
+    {
+     "id": "warehouse-sql",
+     "graph_replays": {
+      "width1": 3,
+      "width2": 33,
+      "restore": 3
+     },
+     "full_accepts": 30,
+     "rejects": 3,
+     "width1_replays_reject": 3,
+     "width1_replays_other": 0
+    },
+    {
+     "id": "route-reasoning",
+     "graph_replays": {
+      "width1": 3,
+      "width2": 32,
+      "restore": 2
+     },
+     "full_accepts": 30,
+     "rejects": 2,
+     "width1_replays_reject": 2,
+     "width1_replays_other": 1
+    },
+    {
+     "id": "translation",
+     "graph_replays": {
+      "width1": 7,
+      "width2": 35,
+      "restore": 7
+     },
+     "full_accepts": 28,
+     "rejects": 7,
+     "width1_replays_reject": 7,
+     "width1_replays_other": 0
+    }
+   ]
+  },
+  "injected_argmax_mismatch_rescue": {
+   "pass": true,
+   "spec_shape": [
+    1,
+    64
+   ],
+   "nonspec_shape": [
+    1,
+    64
+   ],
+   "shape_match": true,
+   "matched_tokens": 64,
+   "compared_tokens": 64,
+   "token_match_rate": 1.0,
+   "counters": {
+    "calls": 1,
+    "cycles": 34,
+    "proposed": 34,
+    "accepted": 29,
+    "new_tokens": 63,
+    "full_accepts": 26,
+    "rejects": 8,
+    "sequential_rechecks": 3,
+    "argmax_mismatches": 3,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 8,
+    "width1_replays_other": 3,
+    "restores": 8,
+    "fallbacks": 0,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "fallback_errors": []
+   }
+  },
+  "audit_mode_rows_state_restore": {
+   "pass": true,
+   "prompts": [
+    {
+     "id": "field-notes",
+     "spec_shape": [
+      1,
+      64
+     ],
+     "nonspec_shape": [
+      1,
+      64
+     ],
+     "shape_match": true,
+     "matched_tokens": 64,
+     "compared_tokens": 64,
+     "token_match_rate": 1.0,
+     "counters": {
+      "calls": 1,
+      "cycles": 34,
+      "proposed": 34,
+      "accepted": 29,
+      "new_tokens": 63,
+      "full_accepts": 0,
+      "rejects": 0,
+      "sequential_rechecks": 0,
+      "argmax_mismatches": 0,
+      "eos_restores": 0,
+      "width1_replays_full_accept": 0,
+      "width1_replays_reject": 0,
+      "width1_replays_other": 63,
+      "restores": 34,
+      "fallbacks": 0,
+      "overflow_fallbacks": 0,
+      "audit_cycles": 34,
+      "audit_row_mismatches": 0,
+      "audit_state_mismatches": 0,
+      "audit_restore_mismatches": 0,
+      "fallback_errors": []
+     }
+    },
+    {
+     "id": "warehouse-sql",
+     "spec_shape": [
+      1,
+      64
+     ],
+     "nonspec_shape": [
+      1,
+      64
+     ],
+     "shape_match": true,
+     "matched_tokens": 64,
+     "compared_tokens": 64,
+     "token_match_rate": 1.0,
+     "counters": {
+      "calls": 1,
+      "cycles": 33,
+      "proposed": 33,
+      "accepted": 30,
+      "new_tokens": 63,
+      "full_accepts": 0,
+      "rejects": 0,
+      "sequential_rechecks": 0,
+      "argmax_mismatches": 0,
+      "eos_restores": 0,
+      "width1_replays_full_accept": 0,
+      "width1_replays_reject": 0,
+      "width1_replays_other": 63,
+      "restores": 33,
+      "fallbacks": 0,
+      "overflow_fallbacks": 0,
+      "audit_cycles": 33,
+      "audit_row_mismatches": 0,
+      "audit_state_mismatches": 0,
+      "audit_restore_mismatches": 0,
+      "fallback_errors": []
+     }
+    },
+    {
+     "id": "route-reasoning",
+     "spec_shape": [
+      1,
+      64
+     ],
+     "nonspec_shape": [
+      1,
+      64
+     ],
+     "shape_match": true,
+     "matched_tokens": 64,
+     "compared_tokens": 64,
+     "token_match_rate": 1.0,
+     "counters": {
+      "calls": 1,
+      "cycles": 33,
+      "proposed": 32,
+      "accepted": 30,
+      "new_tokens": 63,
+      "full_accepts": 0,
+      "rejects": 0,
+      "sequential_rechecks": 0,
+      "argmax_mismatches": 0,
+      "eos_restores": 0,
+      "width1_replays_full_accept": 0,
+      "width1_replays_reject": 0,
+      "width1_replays_other": 63,
+      "restores": 32,
+      "fallbacks": 0,
+      "overflow_fallbacks": 0,
+      "audit_cycles": 32,
+      "audit_row_mismatches": 0,
+      "audit_state_mismatches": 0,
+      "audit_restore_mismatches": 0,
+      "fallback_errors": []
+     }
+    },
+    {
+     "id": "translation",
+     "spec_shape": [
+      1,
+      64
+     ],
+     "nonspec_shape": [
+      1,
+      64
+     ],
+     "shape_match": true,
+     "matched_tokens": 64,
+     "compared_tokens": 64,
+     "token_match_rate": 1.0,
+     "counters": {
+      "calls": 1,
+      "cycles": 35,
+      "proposed": 35,
+      "accepted": 28,
+      "new_tokens": 63,
+      "full_accepts": 0,
+      "rejects": 0,
+      "sequential_rechecks": 0,
+      "argmax_mismatches": 0,
+      "eos_restores": 0,
+      "width1_replays_full_accept": 0,
+      "width1_replays_reject": 0,
+      "width1_replays_other": 63,
+      "restores": 35,
+      "fallbacks": 0,
+      "overflow_fallbacks": 0,
+      "audit_cycles": 35,
+      "audit_row_mismatches": 0,
+      "audit_state_mismatches": 0,
+      "audit_restore_mismatches": 0,
+      "fallback_errors": []
+     }
+    }
+   ]
+  },
+  "eos": {
+   "pass": true,
+   "cases": {
+    "ref_pos_0": {
+     "position": 0,
+     "eos_token_id": 198,
+     "spec_shape": [
+      1,
+      64
+     ],
+     "nonspec_shape": [
+      1,
+      64
+     ],
+     "shape_match": true,
+     "matched_tokens": 64,
+     "compared_tokens": 64,
+     "token_match_rate": 1.0,
+     "counters": {
+      "calls": 1,
+      "cycles": 0,
+      "proposed": 0,
+      "accepted": 0,
+      "new_tokens": 0,
+      "full_accepts": 0,
+      "rejects": 0,
+      "sequential_rechecks": 0,
+      "argmax_mismatches": 0,
+      "eos_restores": 0,
+      "width1_replays_full_accept": 0,
+      "width1_replays_reject": 0,
+      "width1_replays_other": 0,
+      "restores": 0,
+      "fallbacks": 0,
+      "overflow_fallbacks": 0,
+      "audit_cycles": 0,
+      "audit_row_mismatches": 0,
+      "audit_state_mismatches": 0,
+      "audit_restore_mismatches": 0,
+      "fallback_errors": []
+     }
+    },
+    "ref_pos_5": {
+     "position": 5,
+     "eos_token_id": 264,
+     "spec_shape": [
+      1,
+      64
+     ],
+     "nonspec_shape": [
+      1,
+      64
+     ],
+     "shape_match": true,
+     "matched_tokens": 64,
+     "compared_tokens": 64,
+     "token_match_rate": 1.0,
+     "counters": {
+      "calls": 1,
+      "cycles": 3,
+      "proposed": 3,
+      "accepted": 3,
+      "new_tokens": 5,
+      "full_accepts": 2,
+      "rejects": 0,
+      "sequential_rechecks": 0,
+      "argmax_mismatches": 0,
+      "eos_restores": 1,
+      "width1_replays_full_accept": 0,
+      "width1_replays_reject": 0,
+      "width1_replays_other": 1,
+      "restores": 1,
+      "fallbacks": 0,
+      "overflow_fallbacks": 0,
+      "audit_cycles": 0,
+      "audit_row_mismatches": 0,
+      "audit_state_mismatches": 0,
+      "audit_restore_mismatches": 0,
+      "fallback_errors": []
+     }
+    },
+    "ref_pos_40": {
+     "position": 40,
+     "eos_token_id": 314,
+     "spec_shape": [
+      1,
+      64
+     ],
+     "nonspec_shape": [
+      1,
+      64
+     ],
+     "shape_match": true,
+     "matched_tokens": 64,
+     "compared_tokens": 64,
+     "token_match_rate": 1.0,
+     "counters": {
+      "calls": 1,
+      "cycles": 23,
+      "proposed": 23,
+      "accepted": 18,
+      "new_tokens": 40,
+      "full_accepts": 17,
+      "rejects": 5,
+      "sequential_rechecks": 0,
+      "argmax_mismatches": 0,
+      "eos_restores": 1,
+      "width1_replays_full_accept": 0,
+      "width1_replays_reject": 5,
+      "width1_replays_other": 1,
+      "restores": 6,
+      "fallbacks": 0,
+      "overflow_fallbacks": 0,
+      "audit_cycles": 0,
+      "audit_row_mismatches": 0,
+      "audit_state_mismatches": 0,
+      "audit_restore_mismatches": 0,
+      "fallback_errors": []
+     }
+    },
+    "accepted_draft_is_eos": {
+     "position": 1,
+     "eos_token_id": 760,
+     "spec_shape": [
+      1,
+      64
+     ],
+     "nonspec_shape": [
+      1,
+      64
+     ],
+     "shape_match": true,
+     "matched_tokens": 64,
+     "compared_tokens": 64,
+     "token_match_rate": 1.0,
+     "counters": {
+      "calls": 1,
+      "cycles": 1,
+      "proposed": 1,
+      "accepted": 1,
+      "new_tokens": 1,
+      "full_accepts": 0,
+      "rejects": 0,
+      "sequential_rechecks": 0,
+      "argmax_mismatches": 0,
+      "eos_restores": 1,
+      "width1_replays_full_accept": 0,
+      "width1_replays_reject": 0,
+      "width1_replays_other": 1,
+      "restores": 1,
+      "fallbacks": 0,
+      "overflow_fallbacks": 0,
+      "audit_cycles": 0,
+      "audit_row_mismatches": 0,
+      "audit_state_mismatches": 0,
+      "audit_restore_mismatches": 0,
+      "fallback_errors": []
+     }
+    },
+    "bonus_after_accept_is_eos": {
+     "position": 2,
+     "eos_token_id": 2002,
+     "spec_shape": [
+      1,
+      64
+     ],
+     "nonspec_shape": [
+      1,
+      64
+     ],
+     "shape_match": true,
+     "matched_tokens": 64,
+     "compared_tokens": 64,
+     "token_match_rate": 1.0,
+     "counters": {
+      "calls": 1,
+      "cycles": 1,
+      "proposed": 1,
+      "accepted": 1,
+      "new_tokens": 2,
+      "full_accepts": 1,
+      "rejects": 0,
+      "sequential_rechecks": 0,
+      "argmax_mismatches": 0,
+      "eos_restores": 0,
+      "width1_replays_full_accept": 0,
+      "width1_replays_reject": 0,
+      "width1_replays_other": 0,
+      "restores": 0,
+      "fallbacks": 0,
+      "overflow_fallbacks": 0,
+      "audit_cycles": 0,
+      "audit_row_mismatches": 0,
+      "audit_state_mismatches": 0,
+      "audit_restore_mismatches": 0,
+      "fallback_errors": []
+     }
+    }
+   }
+  },
+  "limits": {
+   "pass": true,
+   "cases": {
+    "L8190_S2": {
+     "spec_shape": [
+      1,
+      2
+     ],
+     "nonspec_shape": [
+      1,
+      2
+     ],
+     "shape_match": true,
+     "matched_tokens": 2,
+     "compared_tokens": 2,
+     "token_match_rate": 1.0,
+     "counters": {
+      "calls": 1,
+      "cycles": 1,
+      "proposed": 0,
+      "accepted": 0,
+      "new_tokens": 1,
+      "full_accepts": 0,
+      "rejects": 0,
+      "sequential_rechecks": 0,
+      "argmax_mismatches": 0,
+      "eos_restores": 0,
+      "width1_replays_full_accept": 0,
+      "width1_replays_reject": 0,
+      "width1_replays_other": 1,
+      "restores": 0,
+      "fallbacks": 0,
+      "overflow_fallbacks": 0,
+      "audit_cycles": 0,
+      "audit_row_mismatches": 0,
+      "audit_state_mismatches": 0,
+      "audit_restore_mismatches": 0,
+      "fallback_errors": []
+     }
+    },
+    "L8189_S3": {
+     "spec_shape": [
+      1,
+      3
+     ],
+     "nonspec_shape": [
+      1,
+      3
+     ],
+     "shape_match": true,
+     "matched_tokens": 3,
+     "compared_tokens": 3,
+     "token_match_rate": 1.0,
+     "counters": {
+      "calls": 1,
+      "cycles": 2,
+      "proposed": 1,
+      "accepted": 0,
+      "new_tokens": 2,
+      "full_accepts": 0,
+      "rejects": 1,
+      "sequential_rechecks": 0,
+      "argmax_mismatches": 0,
+      "eos_restores": 0,
+      "width1_replays_full_accept": 0,
+      "width1_replays_reject": 1,
+      "width1_replays_other": 1,
+      "restores": 1,
+      "fallbacks": 0,
+      "overflow_fallbacks": 0,
+      "audit_cycles": 0,
+      "audit_row_mismatches": 0,
+      "audit_state_mismatches": 0,
+      "audit_restore_mismatches": 0,
+      "fallback_errors": []
+     }
+    },
+    "L8128_S64": {
+     "spec_shape": [
+      1,
+      64
+     ],
+     "nonspec_shape": [
+      1,
+      64
+     ],
+     "shape_match": true,
+     "matched_tokens": 64,
+     "compared_tokens": 64,
+     "token_match_rate": 1.0,
+     "counters": {
+      "calls": 1,
+      "cycles": 32,
+      "proposed": 32,
+      "accepted": 31,
+      "new_tokens": 63,
+      "full_accepts": 31,
+      "rejects": 1,
+      "sequential_rechecks": 0,
+      "argmax_mismatches": 0,
+      "eos_restores": 0,
+      "width1_replays_full_accept": 0,
+      "width1_replays_reject": 1,
+      "width1_replays_other": 0,
+      "restores": 1,
+      "fallbacks": 0,
+      "overflow_fallbacks": 0,
+      "audit_cycles": 0,
+      "audit_row_mismatches": 0,
+      "audit_state_mismatches": 0,
+      "audit_restore_mismatches": 0,
+      "fallback_errors": []
+     }
+    },
+    "L7_S2": {
+     "spec_shape": [
+      1,
+      2
+     ],
+     "nonspec_shape": [
+      1,
+      2
+     ],
+     "shape_match": true,
+     "matched_tokens": 2,
+     "compared_tokens": 2,
+     "token_match_rate": 1.0,
+     "counters": {
+      "calls": 1,
+      "cycles": 1,
+      "proposed": 0,
+      "accepted": 0,
+      "new_tokens": 1,
+      "full_accepts": 0,
+      "rejects": 0,
+      "sequential_rechecks": 0,
+      "argmax_mismatches": 0,
+      "eos_restores": 0,
+      "width1_replays_full_accept": 0,
+      "width1_replays_reject": 0,
+      "width1_replays_other": 1,
+      "restores": 0,
+      "fallbacks": 0,
+      "overflow_fallbacks": 0,
+      "audit_cycles": 0,
+      "audit_row_mismatches": 0,
+      "audit_state_mismatches": 0,
+      "audit_restore_mismatches": 0,
+      "fallback_errors": []
+     }
+    },
+    "L7_S3": {
+     "spec_shape": [
+      1,
+      3
+     ],
+     "nonspec_shape": [
+      1,
+      3
+     ],
+     "shape_match": true,
+     "matched_tokens": 3,
+     "compared_tokens": 3,
+     "token_match_rate": 1.0,
+     "counters": {
+      "calls": 1,
+      "cycles": 2,
+      "proposed": 1,
+      "accepted": 0,
+      "new_tokens": 2,
+      "full_accepts": 0,
+      "rejects": 1,
+      "sequential_rechecks": 0,
+      "argmax_mismatches": 0,
+      "eos_restores": 0,
+      "width1_replays_full_accept": 0,
+      "width1_replays_reject": 1,
+      "width1_replays_other": 1,
+      "restores": 1,
+      "fallbacks": 0,
+      "overflow_fallbacks": 0,
+      "audit_cycles": 0,
+      "audit_row_mismatches": 0,
+      "audit_state_mismatches": 0,
+      "audit_restore_mismatches": 0,
+      "fallback_errors": []
+     }
+    },
+    "L16_S1": {
+     "spec_shape": [
+      1,
+      1
+     ],
+     "nonspec_shape": [
+      1,
+      1
+     ],
+     "shape_match": true,
+     "matched_tokens": 1,
+     "compared_tokens": 1,
+     "token_match_rate": 1.0,
+     "counters": {
+      "calls": 1,
+      "cycles": 0,
+      "proposed": 0,
+      "accepted": 0,
+      "new_tokens": 0,
+      "full_accepts": 0,
+      "rejects": 0,
+      "sequential_rechecks": 0,
+      "argmax_mismatches": 0,
+      "eos_restores": 0,
+      "width1_replays_full_accept": 0,
+      "width1_replays_reject": 0,
+      "width1_replays_other": 0,
+      "restores": 0,
+      "fallbacks": 0,
+      "overflow_fallbacks": 0,
+      "audit_cycles": 0,
+      "audit_row_mismatches": 0,
+      "audit_state_mismatches": 0,
+      "audit_restore_mismatches": 0,
+      "fallback_errors": []
+     }
+    }
+   }
+  },
+  "repeated_calls_same_model": {
+   "pass": true,
+   "identical": true
+  },
+  "injected_trial_failure": {
+   "pass": true,
+   "spec_shape": [
+    1,
+    64
+   ],
+   "nonspec_shape": [
+    1,
+    64
+   ],
+   "shape_match": true,
+   "matched_tokens": 64,
+   "compared_tokens": 64,
+   "token_match_rate": 1.0,
+   "counters": {
+    "calls": 1,
+    "cycles": 1,
+    "proposed": 1,
+    "accepted": 1,
+    "new_tokens": 63,
+    "full_accepts": 1,
+    "rejects": 0,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 0,
+    "width1_replays_other": 61,
+    "restores": 1,
+    "fallbacks": 1,
+    "overflow_fallbacks": 0,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "fallback_errors": [
+     "RuntimeError: injected failure"
+    ]
+   }
+  },
+  "injected_overflow_fallback": {
+   "pass": true,
+   "spec_shape": [
+    1,
+    64
+   ],
+   "nonspec_shape": [
+    1,
+    64
+   ],
+   "shape_match": true,
+   "matched_tokens": 64,
+   "compared_tokens": 64,
+   "token_match_rate": 1.0,
+   "counters": {
+    "calls": 1,
+    "cycles": 34,
+    "proposed": 34,
+    "accepted": 29,
+    "new_tokens": 63,
+    "full_accepts": 29,
+    "rejects": 5,
+    "sequential_rechecks": 0,
+    "argmax_mismatches": 0,
+    "eos_restores": 0,
+    "width1_replays_full_accept": 0,
+    "width1_replays_reject": 5,
+    "width1_replays_other": 0,
+    "restores": 5,
+    "fallbacks": 0,
+    "overflow_fallbacks": 1,
+    "audit_cycles": 0,
+    "audit_row_mismatches": 0,
+    "audit_state_mismatches": 0,
+    "audit_restore_mismatches": 0,
+    "fallback_errors": []
+   }
+  },
+  "return_logits_uses_existing_path": {
+   "pass": true
+  }
+ },
+ "profile": {
+  "condition": "holdout 4 prompts x 64 tokens, eos_token_id=None, 3 repeats after 1 warmup pass, QWEN_SPEC_ENABLE path with profile events",
+  "samples": {
+   "width2_trials": 402,
+   "full_accept_cycles": 351,
+   "restore_cycles": 51
+  },
+  "totals_ms": {
+   "draft": 1145.7952628135681,
+   "verify": 3700.3304948806763,
+   "decision_wait": 10.001183964312077,
+   "rollback": 266.16496086120605,
+   "synchronized_wall": 6725.627849002194
+  },
+  "draft_ms": 2.850236972173055,
+  "verify_ms": 9.204802226071333,
+  "rollback_ms": 5.2189208012001185,
+  "decision_wait_ms_per_restore_cycle": 0.19610164635906033,
+  "per_trial_mean_ms": {
+   "draft": 2.850236972173055,
+   "verify": 9.204802226071333
+  },
+  "per_restore_cycle_mean_ms": {
+   "rollback": 5.2189208012001185
+  },
+  "unattributed_wall_ms": 1603.3359464824316,
+  "unattributed_note": "synchronized wall minus summed intervals: prefill, MTP prefill, width-1 final cycles, host gaps between cycles (incl. the per-cycle trial_out readback sync) and result assembly",
+  "standalone_graph_ms": {
+   "width1_step": 4.783677368164063,
+   "width2_trial": 9.094573974609375,
+   "restore": 0.0504422378540039
+  },
+  "boundaries": "draft: cycle start -> after MTP + candidate argmax written to input2; verify: width-2 graph (fixed-side save + 2 rows + 2 head rows); decision_wait: after verify -> before restore (host readback/sync); rollback: restore graph + width-1 replays of the committed prefix",
+  "median_draft_ms": 2.61081600189209,
+  "median_verify_ms": 9.240576267242432
+ },
+ "decode_tok_s": {
+  "non_speculative": 149.99072201916036,
+  "speculative": 116.65096391295712,
+  "source": "official evaluate.py public.decode_tok_s, same session"
+ },
+ "phase_criteria": {
+  "boundary_13_cells_all_1.0": true,
+  "official_correct_both": true,
+  "speculative_strictly_faster": false
+ },
+ "phase_passed": false,
+ "bottleneck": {
+  "estimate": "width2_verify_rowwise_cost",
+  "reasoning": [
+   "The width-2 graph costs 9.095 ms standalone vs 4.784 ms for one width-1 step (ratio 1.90): every row re-runs the same-shape GEMV/conv/DeltaNet/SDPA/head kernels, so the weights are streamed twice and nothing is amortized across the two rows.",
+   "Per trial the measured mean is draft 2.850 ms + verify 9.205 ms; rejections add rollback 5.219 ms (restore + one width-1 replay).",
+   "With acceptance 0.8731 a trial yields 1.873 tokens for about 12.742 ms = 6.803 ms/token, above the 4.784 ms/token of the plain width-1 graph.",
+   "Even with zero draft cost the row-wise verify alone costs about width2/(1+rate) ms/token, = 4.855 ms/token, so the exact row-wise width-2 design cannot beat width 1 at this acceptance rate; the eager MTP draft (launch-bound one-layer module + full-vocab GEMV) is the second contributor."
+  ],
+  "expected_ms_per_token": 6.802512486746033,
+  "width1_ms_per_token": 4.783677368164063
+ },
+ "finished_utc": "2026-12-09T07:05:07Z"
+}

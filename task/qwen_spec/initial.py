@@ -457,6 +457,12 @@ class _StaticDecoder:
         self.cos, self.sin = backbone.rotary_emb(self.hidden_buf, self.arange_buf[None, :])
         self.history = None
         self.graph = None
+        self.graph_key = None
+        # 幅2検証のグラフと退避領域は投機経路が初めて要求したときに確保する。
+        self.graph2 = None
+        self.graph2_key = None
+        self.restore_graph = None
+        self.input2 = None
 
         self.layer_states = []
         for layer in self.backbone.layers:
@@ -542,7 +548,7 @@ class _StaticDecoder:
         core = mixer.norm(core.reshape(-1, mixer.head_v_dim), z.reshape(-1, mixer.head_v_dim))
         return mixer.out_proj(core.reshape(batch, seq_len, -1))
 
-    def _attention(self, attn, hidden, keys, values, cos, sin, mask):
+    def _attention(self, attn, hidden, keys, values, cos, sin, mask, pos):
         input_shape = hidden.shape[:-1]
         head_shape = (*input_shape, -1, attn.head_dim)
         query, gate = attn.q_proj(hidden).view(*input_shape, -1, attn.head_dim * 2).chunk(2, dim=-1)
@@ -551,8 +557,8 @@ class _StaticDecoder:
         key = attn.k_norm(attn.k_proj(hidden).view(head_shape)).transpose(1, 2)
         value = attn.v_proj(hidden).view(head_shape).transpose(1, 2)
         query, key = self._apply_rope(query, key, cos, sin)
-        keys.index_copy_(2, self.pos_buf, key.float())
-        values.index_copy_(2, self.pos_buf, value.float())
+        keys.index_copy_(2, pos, key.float())
+        values.index_copy_(2, pos, value.float())
 
         # 同じ KV ヘッドを参照するクエリを束ね、位置マスクを共有する。
         query = query.reshape(1, keys.shape[1], attn.num_key_value_groups, attn.head_dim)
@@ -564,66 +570,189 @@ class _StaticDecoder:
         output = output.to(hidden.dtype).reshape(*input_shape, -1).contiguous() * torch.sigmoid(gate)
         return attn.o_proj(output)
 
-    def step(self):
-        hidden = self.backbone.embed_tokens(self.head.token_input)
-        cos = self.cos.index_select(1, self.pos_buf)
-        sin = self.sin.index_select(1, self.pos_buf)
-        # 未来位置を -inf にし、同じマスクを全注意層で共有する。
-        mask = (self.arange_buf > self.pos_buf).view(1, 1, 1, _MAX_CONTEXT)
+    def _prepare_row(self, token, pos):
+        """1行分の埋め込み・RoPE・因果マスクを幅1と同じ [1,1] 形状で用意する。"""
+        hidden = self.backbone.embed_tokens(token)
+        cos = self.cos.index_select(1, pos)
+        sin = self.sin.index_select(1, pos)
+        # 未来位置を -inf にし、同じ行の全注意層で共有する。
+        mask = (self.arange_buf > pos).view(1, 1, 1, _MAX_CONTEXT)
         mask = torch.zeros_like(mask, dtype=torch.float32).masked_fill_(mask, float("-inf"))
+        return hidden, self.backbone.layers[0].input_layernorm(hidden), cos, sin, mask, pos
+
+    def _layer_row(self, index, row, out):
+        """1層・1行の処理。幅1 step と幅2試行の両方がこの関数だけを通る。"""
+        residual, hidden, cos, sin, mask, pos = row
         layers = self.backbone.layers
-        residual = hidden
-        hidden = layers[0].input_layernorm(hidden)
-        for index, (layer, state) in enumerate(zip(layers, self.layer_states)):
-            if layer.layer_type == "linear_attention":
-                update = self._gated_delta(layer.linear_attn, hidden, *state)
-            else:
-                update = self._attention(layer.self_attn, hidden, *state, cos, sin, mask)
-            rounded = torch.empty_like(residual)
-            post_norm = layer.post_attention_layernorm
-            _add_rms_norm[(1,)](
-                residual, update, post_norm.weight, rounded, hidden,
-                _HIDDEN, post_norm.eps, enable_fp_fusion=False,
-            )
+        layer, state = layers[index], self.layer_states[index]
+        if layer.layer_type == "linear_attention":
+            update = self._gated_delta(layer.linear_attn, hidden, *state)
+        else:
+            update = self._attention(layer.self_attn, hidden, *state, cos, sin, mask, pos)
+        rounded = torch.empty_like(residual)
+        post_norm = layer.post_attention_layernorm
+        _add_rms_norm[(1,)](
+            residual, update, post_norm.weight, rounded, hidden,
+            _HIDDEN, post_norm.eps, enable_fp_fusion=False,
+        )
 
-            update = layer.mlp(hidden)
-            next_index = index + 1
-            if next_index < len(layers):
-                norm = layers[next_index].input_layernorm
-                normalized = hidden
-            else:
-                norm = self.backbone.norm
-                normalized = self.hidden_buf
-            _add_rms_norm[(1,)](
-                rounded, update, norm.weight, residual, normalized,
-                _HIDDEN, norm.eps, enable_fp_fusion=False,
-            )
+        update = layer.mlp(hidden)
+        next_index = index + 1
+        if next_index < len(layers):
+            norm = layers[next_index].input_layernorm
+            normalized = hidden
+        else:
+            norm = self.backbone.norm
+            normalized = out
+        _add_rms_norm[(1,)](
+            rounded, update, norm.weight, residual, normalized,
+            _HIDDEN, norm.eps, enable_fp_fusion=False,
+        )
 
+    def _forward_rows(self, rows):
+        """rows = [(入力 [1,1], 絶対位置 [1], 最終 norm 出力 [1,1024]), ...] を1回のレイヤー走査で処理する。
+
+        各層の中で行を入力順に1行ずつ処理する。行 i+1 は同じ層で行 i が書き戻した BF16 の
+        conv/recurrent 状態と位置 L+i の KV を読み、それ以外の層の状態には触れない。
+        """
+        prepared = [self._prepare_row(token, pos) for token, pos, _ in rows]
+        for index in range(len(self.backbone.layers)):
+            for row, (_, _, out) in zip(prepared, rows, strict=True):
+                self._layer_row(index, row, out)
+
+    def step(self):
+        self._forward_rows([(self.head.token_input, self.pos_buf, self.hidden_buf)])
         self.head.launch(self.hidden_buf, self.history)
         self.pos_buf.add_(1)
 
-    def ensure_capacity(self, steps):
-        if self.graph is not None and steps <= self.history.numel():
-            return
+    # ---- 幅2検証（MTP 深さ1の [p, d]） ----
 
-        self.graph = None
-        self.history = self.head.output.new_empty((min(_MAX_CONTEXT, triton.next_power_of_2(steps)),))
-        current = torch.cuda.current_stream(self.device)
-        side = torch.cuda.Stream(device=self.device)
-        side.wait_stream(current)
-        with torch.cuda.stream(side), sdpa_kernel(SDPBackend.MATH):
-            _reset[(1,)](self.head.overflow, self.head.cursor)
-            self.head.output.zero_()
-            # ウォームアップの位置を範囲内に保ち、後続の prefill で全状態を上書きする。
-            for _ in range(3):
+    def _alloc_width2(self):
+        if self.input2 is not None:
+            return
+        like = self.head.output
+        self.input2 = like.new_zeros((1, 2))
+        # [p, d, 行0 argmax, 行1 argmax]。ホストは1サイクル1回だけこれを読む。
+        self.trial_out = like.new_zeros((4,))
+        self.hidden_row = torch.zeros_like(self.hidden_buf)
+        # 固定側状態表の退避領域（固定アドレス、事前確保）。
+        self.saved_layers = []
+        for layer, state in zip(self.backbone.layers, self.layer_states, strict=True):
+            if layer.layer_type == "linear_attention":
+                self.saved_layers.append((torch.empty_like(state[0]), torch.empty_like(state[1])))
+            else:
+                self.saved_layers.append(None)
+        self.saved_small = [
+            (self.pos_buf, torch.empty_like(self.pos_buf)),
+            (self.hidden_buf, torch.empty_like(self.hidden_buf)),
+            (self.head.hidden, torch.empty_like(self.head.hidden)),
+            (self.head.output, torch.empty_like(self.head.output)),
+            (self.head.cursor, torch.empty_like(self.head.cursor)),
+            (self.head.overflow, torch.empty_like(self.head.overflow)),
+        ]
+
+    def _save(self):
+        # 6層の追記専用 KV と履歴の未確定末尾は値を退避せず、論理位置とカーソルだけを戻す。
+        for state, saved in zip(self.layer_states, self.saved_layers, strict=True):
+            if saved is not None:
+                saved[0].copy_(state[0])
+                saved[1].copy_(state[1])
+        for live, saved in self.saved_small:
+            saved.copy_(live)
+
+    def restore(self):
+        for state, saved in zip(self.layer_states, self.saved_layers, strict=True):
+            if saved is not None:
+                state[0].copy_(saved[0])
+                state[1].copy_(saved[1])
+        # head.output への copy_ で共有ビュー token_input も同じアドレスのまま戻る。
+        for live, saved in self.saved_small:
+            live.copy_(saved)
+
+    def step2(self):
+        """固定 [1,2] 入力 [p, d] を1回のレイヤー走査で処理する幅2試行。
+
+        行0は p を位置 L、行1は d を位置 L+1 で処理し、各行は幅1 step と同じ _layer_row・
+        同じ [1,1] 形状・同じカーネルと型変換を使う。head も行ごとに既存の1行採点
+        （同点は最小 ID、overflow は累積最大）を行い、history へ逐次と同じ順に記録する。
+        """
+        self._save()
+        self.input2[:, :1].copy_(self.head.token_input)
+        self.trial_out[:2].copy_(self.input2[0])
+        pos1 = self.pos_buf + 1
+        self._forward_rows([
+            (self.input2[:, :1], self.pos_buf, self.hidden_row),
+            (self.input2[:, 1:], pos1, self.hidden_buf),
+        ])
+        self.head.launch(self.hidden_row, self.history)
+        self.trial_out[2:3].copy_(self.head.output)
+        self.head.launch(self.hidden_buf, self.history)
+        self.trial_out[3:4].copy_(self.head.output)
+        self.pos_buf.add_(2)
+
+    def width2_rowwise_equivalent(self):
+        """幅2試行の終状態が「p, d を幅1 graph で順に2回消費した状態」と演算・状態遷移で同値になる構造条件。
+
+        (1) 行ごとの演算は幅1 step と同じ _layer_row を同じ [1,1] 形状で呼ぶ（GEMV/conv/DeltaNet/
+            SDPA(MATH)/RMSNorm/MLP/head の形状・カーネル・型変換が同一）。
+        (2) 各層で行0→行1の順に処理し、行1は行0が書き戻した BF16 conv/recurrent と位置 L の KV を読む。
+            層 k の行1が読む値は逐次2回目の層 k が読む値と同一で、行0が層 k+1 以降で書く状態は読まない。
+        (3) 行0の SDPA は位置 L+1 をマスクで不可視にし、行1は位置 L+1 を自身で書いてから読む。
+        (4) 両グラフは同じデバイス・ストリーム・history・SDPA バックエンド(MATH)でキャプチャされている。
+        実行時の条件（行0の argmax が d に等しいこと、d が EOS でないこと、残枠と位置が範囲内であること）は
+        呼び出し側が判定する。
+        """
+        return (
+            self.graph2 is not None
+            and self.graph2_key == (self.graph_key, self.history.data_ptr(), self.history.numel())
+        )
+
+    def ensure_capacity(self, steps, width2=False):
+        if self.graph is None or steps > self.history.numel():
+            self.graph = None
+            self.graph2 = None
+            self.restore_graph = None
+            self.history = self.head.output.new_empty((min(_MAX_CONTEXT, triton.next_power_of_2(steps)),))
+            current = torch.cuda.current_stream(self.device)
+            side = torch.cuda.Stream(device=self.device)
+            side.wait_stream(current)
+            with torch.cuda.stream(side), sdpa_kernel(SDPBackend.MATH):
+                _reset[(1,)](self.head.overflow, self.head.cursor)
+                self.head.output.zero_()
+                # ウォームアップの位置を範囲内に保ち、後続の prefill で全状態を上書きする。
+                for _ in range(3):
+                    self.pos_buf.zero_()
+                    self.step()
                 self.pos_buf.zero_()
+            current.wait_stream(side)
+            graph = torch.cuda.CUDAGraph()
+            with sdpa_kernel(SDPBackend.MATH), torch.cuda.graph(graph, stream=side):
                 self.step()
-            self.pos_buf.zero_()
-        current.wait_stream(side)
-        graph = torch.cuda.CUDAGraph()
-        with sdpa_kernel(SDPBackend.MATH), torch.cuda.graph(graph, stream=side):
-            self.step()
-        self.graph = graph
+            self.graph = graph
+            self.graph_key = (self.device, current.cuda_stream, id(graph))
+        if width2 and not self.width2_rowwise_equivalent():
+            # 幅2グラフと退避領域は試行の外で確保・キャプチャし、その後に prefill を stage する。
+            self._alloc_width2()
+            current = torch.cuda.current_stream(self.device)
+            side = torch.cuda.Stream(device=self.device)
+            side.wait_stream(current)
+            with torch.cuda.stream(side), sdpa_kernel(SDPBackend.MATH):
+                _reset[(1,)](self.head.overflow, self.head.cursor)
+                self.head.output.zero_()
+                self.input2.zero_()
+                self.pos_buf.zero_()
+                self.step2()
+                self.restore()
+                self.pos_buf.zero_()
+            current.wait_stream(side)
+            graph2 = torch.cuda.CUDAGraph()
+            with sdpa_kernel(SDPBackend.MATH), torch.cuda.graph(graph2, stream=side):
+                self.step2()
+            restore_graph = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(restore_graph, stream=side):
+                self.restore()
+            self.graph2, self.restore_graph = graph2, restore_graph
+            self.graph2_key = (self.graph_key, self.history.data_ptr(), self.history.numel())
 
 
 def _static_for(model, head):
@@ -785,12 +914,54 @@ def _restore(cache, saved):
             raise RuntimeError("Restored attention cache length mismatch.")
 
 
-def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
-    """MTP 深さ1の投機デコード。
+# 検証用の切り替え。通常経路では既定値のまま使う（計測スクリプトだけが変更する）。
+#   audit: 照合モード。同一開始状態から幅2試行と幅1逐次を両方実行して行別 argmax と継続状態を検査し、
+#          逐次側の結果を採用する。
+#   inject_mismatch: 先頭から指定回数の「行0 argmax == d」の試行で、ホストが読む行0 argmax を別 ID に置き換える。
+#   inject_failure_cycle: 指定サイクルの幅2試行直後に例外を送出する。
+#   inject_overflow_cycle: 指定サイクルの試行後に overflow を上限超えにする。
+#   profile: CUDA Event で draft / verify / rollback 区間を記録する。
+_SPEC_OPTIONS = {
+    "audit": False, "inject_mismatch": 0, "inject_failure_cycle": None,
+    "inject_overflow_cycle": None, "profile": False,
+}
+_SPEC_PROFILE = []
 
-    幅2の暫定検証はターゲット自身の eager ``model.model`` を専用 DynamicCache 上で行い、
-    受理判定とコミットは非投機経路と同じ固定側の幅1ステップ（CUDA Graph）で確定する。
-    固定側には確定トークンしか入力しないため、確定列は非投機経路と同じ計算で得られる。
+
+def _audit_state(state, length):
+    """照合用に固定側の状態（18層の conv/recurrent、6層の有効 KV、位置・hidden・pending・履歴）を複製する。"""
+    tensors = []
+    for layer, live in zip(state.backbone.layers, state.layer_states, strict=True):
+        if layer.layer_type == "linear_attention":
+            tensors += [live[0].clone(), live[1].clone()]
+        else:
+            tensors += [live[0][:, :, :length].clone(), live[1][:, :, :length].clone()]
+    head = state.head
+    cursor = int(head.cursor.item())
+    tensors += [
+        state.pos_buf.clone(), state.hidden_buf.clone(), head.hidden.clone(), head.output.clone(),
+        head.token_input.clone(), head.cursor.clone(), head.overflow.clone(),
+        state.history[:cursor].clone(),
+    ]
+    return tensors
+
+
+def _same_state(left, right):
+    return len(left) == len(right) and all(
+        a.shape == b.shape and a.dtype == b.dtype and torch.equal(a.view(torch.uint8), b.view(torch.uint8))
+        for a, b in ((x.contiguous(), y.contiguous()) for x, y in zip(left, right))
+    )
+
+
+def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
+    """MTP 深さ1の投機デコード（固定側の幅2検証）。
+
+    1サイクル: MTP が d を固定入力 [p, d] の2列目へ書き、幅2グラフを1回再生する。
+    - 全受理（行0 argmax == d、d が EOS でない）: width2_rowwise_equivalent の構造条件により、
+      試行の終状態は p, d を幅1 graph で順に消費した状態と同値なので、そのままコミットし d と行1 argmax を出力する。
+    - 拒否: 開始状態へ復元し、p だけを既存幅1 graph で消費してその argmax を訂正トークンにする。
+      逐次結果が試行と食い違い、しかも d と一致した場合は d も幅1 graph で再生する（逐次救済）。
+    訂正または追加トークンは次サイクルの pending になる。
     """
     from transformers import DynamicCache
 
@@ -798,24 +969,28 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
     weight = model.lm_head.weight
     device = input_ids.device
     length = input_ids.shape[1]
-    stats = dict(calls=1, cycles=0, proposed=0, accepted=0, new_tokens=0,
-                 width2_disagreements=0, fallbacks=0, overflow_fallbacks=0, fallback_errors=[])
+    options = _SPEC_OPTIONS
+    stats = dict(
+        calls=1, cycles=0, proposed=0, accepted=0, new_tokens=0,
+        full_accepts=0, rejects=0, sequential_rechecks=0, argmax_mismatches=0,
+        eos_restores=0, width1_replays_full_accept=0, width1_replays_reject=0,
+        width1_replays_other=0, restores=0, fallbacks=0, overflow_fallbacks=0,
+        audit_cycles=0, audit_row_mismatches=0, audit_state_mismatches=0, audit_restore_mismatches=0,
+        fallback_errors=[], accepted_positions=[],
+    )
+    profile = [] if options["profile"] else None
 
     state = _static_for(model, head)
-    state.ensure_capacity(steps)
+    state.ensure_capacity(steps, width2=True)
     out = backbone(input_ids=input_ids, past_key_values=None, use_cache=True)
-    # 固定側へは copy_ で移すので、eager 試行用のキャッシュとはメモリを共有しない。
     state.stage_prefill(out, length)
-    cache = out.past_key_values
     hidden = out.last_hidden_state
     replay = state.graph.replay
     pending = int(state.head.output.item())
     outputs = [pending]
     done = eos_token_id is not None and pending == eos_token_id
-    # 固定側が消費済みのトークン数（次の入力位置）と、eager 試行側が消費済みの数。
     consumed = length
-    eager_consumed = length
-    # MTP KV は呼び出しごとに初期化し、shifted pair を位置1から prefill する。
+    # MTP KV は固定側と分離し、呼び出しごとに shifted pair を位置1から prefill する。
     mtp_cache = DynamicCache()
     if length > 1 and steps > 1 and not done:
         positions = torch.arange(1, length, device=device)[None, :]
@@ -824,11 +999,13 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
     pairs = [(hidden[:, -1:].clone(), pending)]
     del out, hidden
     speculate = True
+    injected = 0
 
-    def step():
+    def step(counter):
         # 固定側で pending を1トークン消費し、次の確定トークンと hidden を得る。
         nonlocal consumed, pending, done
         replay()
+        stats[counter] += 1
         consumed += 1
         pending = int(state.head.output.item())
         outputs.append(pending)
@@ -836,6 +1013,11 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
         if eos_token_id is not None and pending == eos_token_id:
             done = True
         return state.hidden_buf.clone()[:, None]
+
+    def event():
+        e = torch.cuda.Event(enable_timing=True)
+        e.record()
+        return e
 
     while not done and len(outputs) < steps:
         remaining = min(steps - len(outputs), _MAX_CONTEXT - (consumed + 1))
@@ -845,15 +1027,19 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
             # 残枠1（またはフォールバック中）は幅1で p だけを検証・消費する。
             if speculate:
                 stats["cycles"] += 1
-            pairs = [(step(), pending)]
+            pairs = [(step("width1_replays_other"), pending)]
             continue
         p = pending
-        eager_saved = _snapshot(cache)
+        if options["inject_overflow_cycle"] == stats["cycles"]:
+            # 検証用: 確定済みの採点が screening の上限を超えた状況を作る。
+            state.head.overflow.fill_(_CAP + 1)
         mtp_saved = _snapshot(mtp_cache)
-        committed = len(outputs)
+        audit_before = _audit_state(state, consumed) if options["audit"] else None
+        trial_started = False
+        marks = [event()] if profile is not None else None
         try:
-            if eager_consumed != consumed:
-                raise RuntimeError("The eager trial cache is out of alignment with the committed prefix.")
+            if not state.width2_rowwise_equivalent():
+                raise RuntimeError("Width-2 graph is not valid for the current history and stream.")
             pair_h = torch.cat([h for h, _ in pairs], dim=1)
             pair_t = torch.tensor([[t for _, t in pairs]], dtype=input_ids.dtype, device=device)
             first = mtp_cache.get_seq_length() + 1
@@ -861,55 +1047,120 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
                 raise RuntimeError("The target and shifted MTP histories are out of alignment.")
             pair_pos = torch.arange(first, first + len(pairs), device=device)[None, :]
             draft_h = mtp(backbone, pair_h, pair_t, pair_pos, mtp_cache)
-            d = int(F.linear(draft_h[0, -1:], weight).argmax(dim=-1).item())
-            # 幅2の暫定検証。明示位置と因果マスクで既存キャッシュに続け、各行を1行 head で採点する。
-            ids = torch.tensor([[p, d]], dtype=input_ids.dtype, device=device)
-            wide = backbone(
-                input_ids=ids, past_key_values=cache,
-                position_ids=torch.arange(consumed, consumed + 2, device=device)[None, :],
-                attention_mask=torch.ones((1, consumed + 2), dtype=torch.long, device=device),
-                use_cache=True,
-            ).last_hidden_state
-            if cache.get_seq_length() != consumed + 2:
-                raise RuntimeError("Unexpected eager cache length after the width-2 trial.")
-            provisional = [int(F.linear(wide[0, i:i + 1], weight).argmax(dim=-1).item()) for i in range(2)]
-            del wide
+            # 候補はデバイス上で固定入力の2列目へ書き、ホスト同期を挟まない。
+            state.input2[:, 1:].copy_(F.linear(draft_h[0, -1:], weight).argmax(dim=-1, keepdim=True))
+            del draft_h
+            if marks is not None:
+                marks.append(event())
+            trial_started = True
+            state.graph2.replay()
+            if marks is not None:
+                marks.append(event())
+            if options["inject_failure_cycle"] == stats["cycles"]:
+                raise RuntimeError("injected failure")
+            trial_p, d, a0, a1 = state.trial_out.tolist()
+            if trial_p != p:
+                raise RuntimeError("Width-2 trial read an unexpected pending token.")
         except Exception as exc:
             # 試行の途中状態を開始状態へ戻し、確定 prefix から非投機の幅1で続ける。
             torch.cuda.synchronize(device)
-            _restore(cache, eager_saved)
+            if trial_started:
+                state.restore_graph.replay()
+                stats["restores"] += 1
             _restore(mtp_cache, mtp_saved)
             stats["fallbacks"] += 1
             stats["fallback_errors"].append(f"{type(exc).__name__}: {exc}")
             speculate = False
             continue
-        # 幅1の検証で受理判定とコミットを確定する（幅2の結果は採用しない）。
         stats["cycles"] += 1
         stats["proposed"] += 1
-        h0 = step()
-        t0 = pending
-        stats["width2_disagreements"] += int(provisional[0] != t0)
-        if t0 != d:
-            # 拒否：p だけを消費した状態を保持する。eager 試行側も開始状態に戻して p だけ入力する。
-            pairs = [(h0, t0)]
-            _restore(cache, eager_saved)
-            backbone(input_ids=ids[:, :1], past_key_values=cache,
-                     position_ids=torch.full((1, 1), consumed - 1, device=device), use_cache=True)
-            eager_consumed = consumed
-            continue
-        stats["accepted"] += 1
-        # 受理：eager 試行側は p, d を消費済みで確定 prefix と揃う。
-        eager_consumed = consumed + 1
-        pairs = [(h0, d)]
-        if done or len(outputs) >= steps:
-            # 受理した候補が EOS、または枠を使い切った場合は追加の出力も状態更新もしない。
-            break
-        h1 = step()
-        stats["width2_disagreements"] += int(provisional[1] != pending)
-        pairs.append((h1, pending))
-        if len(outputs) - committed != 2:
-            raise RuntimeError("Unexpected commit count in an accepted cycle.")
+        if injected < options["inject_mismatch"] and a0 == d:
+            # 検証用: 試行の行0 argmax が逐次と食い違った状況を作る。
+            injected += 1
+            a0 = (d + 1) % _VOCAB
+        d_is_eos = eos_token_id is not None and d == eos_token_id
+        committed = len(outputs)
 
+        if options["audit"]:
+            # 照合モード: 試行の行別 argmax と終状態を、同一開始状態からの幅1逐次と比較し、逐次側を採用する。
+            stats["audit_cycles"] += 1
+            trial_after = _audit_state(state, consumed + 2) + [state.hidden_row.clone()]
+            state.restore_graph.replay()
+            stats["restores"] += 1
+            if not _same_state(audit_before, _audit_state(state, consumed)):
+                stats["audit_restore_mismatches"] += 1
+            if state.head.token_input.data_ptr() != state.head.output.data_ptr():
+                stats["audit_restore_mismatches"] += 1
+            h0 = step("width1_replays_other")
+            t0 = pending
+            stats["audit_row_mismatches"] += int(t0 != a0)
+            if t0 != d:
+                pairs = [(h0, t0)]
+                continue
+            stats["accepted"] += 1
+            stats["accepted_positions"].append(committed)
+            if done:
+                pairs = [(h0, d)]
+                break
+            row0_hidden = h0[:, 0].clone()
+            h1 = step("width1_replays_other")
+            stats["audit_row_mismatches"] += int(pending != a1)
+            sequential_after = _audit_state(state, consumed) + [row0_hidden]
+            stats["audit_state_mismatches"] += int(not _same_state(trial_after, sequential_after))
+            pairs = [(h0, d), (h1, pending)]
+            continue
+
+        if a0 == d and not d_is_eos:
+            # 全受理: 構造条件（width2_rowwise_equivalent）と実行時条件が揃うので、試行の終状態を直接コミットする。
+            stats["accepted"] += 1
+            stats["full_accepts"] += 1
+            stats["accepted_positions"].append(committed)
+            outputs += [d, a1]
+            stats["new_tokens"] += 2
+            consumed += 2
+            pending = a1
+            if eos_token_id is not None and a1 == eos_token_id:
+                done = True
+            pairs = [(state.hidden_row.clone()[:, None], d), (state.hidden_buf.clone()[:, None], a1)]
+            if marks is not None:
+                profile.append(("full_accept", marks))
+            continue
+
+        # 拒否、または受理候補が EOS: 開始状態へ戻し、p だけを既存幅1 graph で消費する。
+        # 試行で EOS 後の行を実行していても、その状態は復元で捨てる。
+        if marks is not None:
+            # ホストの判定待ち（同期）の後、復元の直前に境界を置く。
+            marks.append(event())
+        state.restore_graph.replay()
+        stats["restores"] += 1
+        rejected = a0 != d
+        counter = "width1_replays_reject" if rejected else "width1_replays_other"
+        stats["rejects" if rejected else "eos_restores"] += 1
+        h0 = step(counter)
+        t0 = pending
+        if t0 != a0:
+            stats["argmax_mismatches"] += 1
+        if t0 != d:
+            pairs = [(h0, t0)]
+        else:
+            # 逐次の判定を優先する。d が受理されたので、必要なら d も幅1 graph で再生する。
+            stats["accepted"] += 1
+            stats["accepted_positions"].append(committed)
+            pairs = [(h0, d)]
+            if not done:
+                stats["sequential_rechecks"] += 1
+                h1 = step("width1_replays_other")
+                pairs.append((h1, pending))
+        if marks is not None:
+            marks.append(event())
+            profile.append(("restore", marks))
+
+    if profile is not None:
+        torch.cuda.synchronize(device)
+        for kind, marks in profile:
+            # [draft, verify] または [draft, verify, 判定待ち, rollback]（ミリ秒）。
+            times = [a.elapsed_time(b) for a, b in zip(marks, marks[1:])]
+            _SPEC_PROFILE.append((kind, times))
     _SPEC_LAST_STATS.clear()
     _SPEC_LAST_STATS.update(stats)
     for key, value in stats.items():
@@ -920,7 +1171,8 @@ def _decode_spec(model, mtp, head, input_ids, steps, eos_token_id):
         _SPEC_LAST_STATS["overflow_fallbacks"] = 1
         return None
     generated = len(outputs)
-    if outputs != state.history[:generated].tolist():
+    # 確定履歴と停止状態はここで公開する。
+    if int(state.head.cursor.item()) != generated or outputs != state.history[:generated].tolist():
         raise RuntimeError("Committed tokens differ from the fixed-side history.")
     result = input_ids.new_empty((1, steps))
     result[0, :generated].copy_(state.history[:generated])
