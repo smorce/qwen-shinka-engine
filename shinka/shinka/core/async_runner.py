@@ -9,6 +9,7 @@ import contextlib
 import hashlib
 import logging
 import shutil
+import sqlite3
 import time
 import uuid
 import os
@@ -3992,6 +3993,167 @@ class ShinkaEvolveRunner:
 
         return "proposal_generation_failed"
 
+    def _read_patch_failure_attempts(
+        self, results_dir: Path
+    ) -> dict[tuple[int, int, int, int], tuple[float, str]]:
+        attempts = {}
+        for path in results_dir.glob(
+            f"{FOLDER_PREFIX}_*/attempts/novelty_*/resample_*/patch_*/metadata.json"
+        ):
+            try:
+                generation, _, novelty, resample, patch, _ = path.relative_to(
+                    results_dir
+                ).parts
+                attempt = (
+                    int(generation.removeprefix(f"{FOLDER_PREFIX}_")),
+                    int(novelty.removeprefix("novelty_")),
+                    int(resample.removeprefix("resample_")),
+                    int(patch.removeprefix("patch_")),
+                )
+                metadata = json.loads(path.read_text(encoding="utf-8"))
+                if not isinstance(metadata, dict) or metadata.get("success") is not False:
+                    continue
+                error = metadata.get("error_msg")
+                if not isinstance(error, str) or not error.strip():
+                    continue
+                failure_class = self._classify_failed_proposal(
+                    failure_stage=metadata.get("failure_stage", "patch"),
+                    failure_reason=error,
+                    meta_patch_data=metadata,
+                )
+                patch_classes = ("patch_apply_failed", "proposal_generation_failed")
+                if failure_class not in patch_classes or metadata.get(
+                    "failure_class", failure_class
+                ) not in patch_classes:
+                    continue
+                # 応答なしの試行と区別する。応答がある場合は分類外の適用エラーも拾う。
+                with path.with_name("llm_response.txt").open("rb") as response:
+                    if not response.read(1):
+                        continue
+                try:
+                    timestamp = datetime.fromisoformat(
+                        metadata.get("timestamp")
+                    ).timestamp()
+                except (TypeError, ValueError, OverflowError, OSError):
+                    timestamp = path.stat().st_mtime
+            except (OSError, ValueError):
+                continue
+            attempts[attempt] = (timestamp, error)
+        return attempts
+
+    def _stored_failure_reason(
+        self, metadata: dict, feedback: Any
+    ) -> tuple[str, bool]:
+        feedback = feedback.strip() if isinstance(feedback, str) else ""
+        stage = metadata.get("failure_stage")
+        failure_class = metadata.get("failure_class")
+        reason = metadata.get("failure_reason")
+        reason = reason.strip() if isinstance(reason, str) else ""
+        if metadata.get("endpoint_error") or failure_class == "llm_endpoint_error":
+            return "", False
+        if stage in ("novelty", "evaluation_submit") or failure_class == "novelty_rejected":
+            return "", False
+        if stage == "precheck" or failure_class == "precheck_rejected":
+            return reason, False
+
+        if (
+            stage
+            or failure_class
+            or reason
+            or metadata.get("node_kind") == "failed_proposal"
+            or metadata.get("failure_persisted")
+            or metadata.get("last_error_msg")
+            or metadata.get("error_attempt")
+            or metadata.get("downstream_eval_submitted") is False
+            or metadata.get("results_missing")
+            or metadata.get("safe_processing") is False
+        ):
+            last_error = metadata.get("last_error_msg")
+            last_error = last_error.strip() if isinstance(last_error, str) else ""
+            if not failure_class:
+                failure_class = self._classify_failed_proposal(
+                    failure_stage=stage or "patch",
+                    failure_reason=reason,
+                    meta_patch_data=metadata,
+                )
+            if failure_class == "patch_apply_failed":
+                return last_error or reason or feedback, True
+            return "", False
+
+        # 評価診断は既存の保存処理が標準エラーの末尾に追記する。
+        stderr = metadata.get("stderr_log")
+        if isinstance(stderr, str):
+            for diagnostic in reversed(stderr.splitlines()):
+                if diagnostic.startswith(
+                    (
+                        "Incorrect program: metrics.json ",
+                        "Incorrect seed: metrics.json ",
+                        "Program evaluation failed:",
+                        "Initial program evaluation failed (",
+                    )
+                ):
+                    if diagnostic not in feedback:
+                        feedback = f"{feedback}\n{diagnostic}".strip()
+                    break
+        return feedback, False
+
+    async def _with_recent_failures(self, patch_sys: str) -> str:
+        attempts = await asyncio.to_thread(
+            self._read_patch_failure_attempts, Path(self.results_dir)
+        )
+        failures = [
+            ((timestamp, *attempt, 0), error)
+            for attempt, (timestamp, error) in attempts.items()
+        ]
+
+        read_rows = getattr(
+            getattr(self, "async_db", None), "get_failure_feedback_rows_async", None
+        )
+        if read_rows is not None:
+            try:
+                rows = await read_rows()
+            except sqlite3.Error:
+                rows = []
+            for rowid, generation, timestamp, feedback, raw_metadata in rows:
+                try:
+                    generation = int(generation)
+                except (TypeError, ValueError, OverflowError):
+                    continue
+                try:
+                    timestamp = float(timestamp)
+                except (TypeError, ValueError, OverflowError):
+                    timestamp = -math.inf
+                if not math.isfinite(timestamp):
+                    timestamp = -math.inf
+                try:
+                    metadata = json.loads(raw_metadata)
+                except (TypeError, ValueError):
+                    metadata = {}
+                if not isinstance(metadata, dict):
+                    metadata = {}
+                if metadata.get("_is_island_copy") or metadata.get("_spawned_island"):
+                    continue
+                reason, patch_failure = self._stored_failure_reason(metadata, feedback)
+                if patch_failure:
+                    attempt_numbers = tuple(
+                        metadata.get(key)
+                        for key in ("novelty_attempt", "resample_attempt", "patch_attempt")
+                    )
+                    if all(type(number) is int for number in attempt_numbers) and (
+                        generation, *attempt_numbers
+                    ) in attempts:
+                        continue
+                if reason:
+                    failures.append(((timestamp, generation, 0, 0, 0, rowid), reason))
+
+        if not failures:
+            return patch_sys
+        # 見出しと区切りを含め、200 文字以内の理由を最大 5 件に収める。
+        lines = ["\n\n## Recent failures to avoid"]
+        for _, reason in sorted(failures, reverse=True)[:5]:
+            lines.append("- " + " ".join(reason.split())[:200].rstrip())
+        return patch_sys + "\n".join(lines)
+
     def _collect_failure_artifacts(
         self,
         *,
@@ -4298,6 +4460,7 @@ class ShinkaEvolveRunner:
                 incorrect_program=incorrect_program,
                 ancestor_inspirations=ancestor_inspirations,
             )
+            patch_sys = await self._with_recent_failures(patch_sys)
 
             patch_type = str(patch_type)
 
@@ -4559,6 +4722,7 @@ class ShinkaEvolveRunner:
 
             # Restore original task_sys_msg
             self.prompt_sampler.task_sys_msg = original_task_sys_msg
+            patch_sys = await self._with_recent_failures(patch_sys)
 
             # Convert numpy string to regular Python string
             patch_type = str(patch_type)
