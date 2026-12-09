@@ -441,14 +441,143 @@ def _add_rms_norm(residual, update, weight, rounded, normalized,
     tl.store(normalized + cols, (x * inv_rms * scale).to(normalized.dtype.element_ty))
 
 
+def _int8_enabled():
+    return os.environ.get("QWEN_BACKBONE_INT8", "0") == "1"
+
+
+@triton.jit
+def _int8_gemv(q, scale, x, y, N, K: tl.constexpr,
+               BLOCK_N: tl.constexpr, BLOCK_K: tl.constexpr):
+    rows = tl.program_id(0) * BLOCK_N + tl.arange(0, BLOCK_N)
+    valid = rows < N
+    s = tl.load(scale + rows, mask=valid, other=1.0)
+    acc = tl.zeros((BLOCK_N, BLOCK_K), tl.float32)
+    for start in tl.static_range(0, K, BLOCK_K):
+        cols = start + tl.arange(0, BLOCK_K)
+        cmask = cols < K
+        w = tl.load(q + rows[:, None] * K + cols[None, :],
+                    mask=valid[:, None] & cmask[None, :], other=0)
+        # 復元重みと同じく FP32 で code*scale を求めて BF16 に丸め、FP32 で積和する。
+        w = (w.to(tl.float32) * s[:, None]).to(tl.bfloat16).to(tl.float32)
+        h = tl.load(x + cols, mask=cmask, other=0.0).to(tl.float32)
+        acc += w * h[None, :]
+    tl.store(y + rows, tl.sum(acc, axis=1).to(tl.bfloat16), mask=valid)
+
+
+class _Int8Matrix:
+    """行ごと対称 INT8 のコードと FP32 scale（複数の線形層を行方向に連結できる）。"""
+
+    def __init__(self, codes, scales):
+        self.q = torch.cat(codes).contiguous()
+        self.scale = torch.cat(scales).contiguous()
+        self.n, self.k = self.q.shape
+        if self.k <= 1024 and self.n <= 64:
+            self.config = (4, 1024, 4)
+        elif self.k <= 1024:
+            self.config = (16, 256, 4)
+        else:
+            self.config = (4, 1024, 4)
+        self.grid = (triton.cdiv(self.n, self.config[0]),)
+
+    def __call__(self, x):
+        x = x.contiguous()
+        y = torch.empty((*x.shape[:-1], self.n), dtype=torch.bfloat16, device=x.device)
+        block_n, block_k, warps = self.config
+        _int8_gemv[self.grid](
+            self.q, self.scale, x, y, self.n, self.k, block_n, block_k, num_warps=warps,
+        )
+        return y
+
+
+_INT8_TARGETS = {
+    "linear_attn": ("in_proj_qkv", "in_proj_z", "in_proj_b", "in_proj_a", "out_proj"),
+    "self_attn": ("q_proj", "k_proj", "v_proj", "o_proj"),
+    "mlp": ("gate_proj", "up_proj", "down_proj"),
+}
+_INT8_GROUPS = {
+    "linear_attn": (("in", ("in_proj_qkv", "in_proj_z", "in_proj_b", "in_proj_a")),
+                    ("out", ("out_proj",))),
+    "self_attn": (("in", ("q_proj", "k_proj", "v_proj")), ("out", ("o_proj",))),
+    "mlp": (("in", ("gate_proj", "up_proj")), ("out", ("down_proj",))),
+}
+
+
+class _Int8Backbone:
+    """固定チェックポイントの対象線形重みを一度だけ INT8 にパックする。"""
+
+    def __init__(self, backbone):
+        self.restored = []  # (module, BF16 復元重み)
+        self.layers = []
+        for layer in backbone.layers:
+            packed = {}
+            for owner, names in _INT8_TARGETS.items():
+                module = getattr(layer, owner, None)
+                if module is None:
+                    continue
+                codes = {}
+                for name in names:
+                    linear = getattr(module, name)
+                    if linear.bias is not None:
+                        raise ValueError(f"Unexpected bias on {owner}.{name}")
+                    w = linear.weight.detach().float()
+                    amax = w.abs().amax(dim=1)
+                    scale = amax / 127
+                    scale = torch.where(amax > 0, scale, torch.ones_like(scale))
+                    q = torch.round(w / scale[:, None]).clamp_(-127, 127).to(torch.int8)
+                    restored = (q.float() * scale[:, None]).to(linear.weight.dtype)
+                    codes[name] = (q, scale)
+                    self.restored.append((linear, restored))
+                    del w
+                groups = {}
+                for group, members in _INT8_GROUPS[owner]:
+                    groups[group] = _Int8Matrix(
+                        [codes[m][0] for m in members], [codes[m][1] for m in members]
+                    )
+                    groups[group + "_split"] = tuple(codes[m][0].shape[0] for m in members)
+                packed[owner] = groups
+            self.layers.append(packed)
+        if len(self.layers) != 24:
+            raise ValueError("Expected 24 Qwen3.5-0.8B decoder layers")
+
+    def restore(self):
+        """元の Parameter を書き換えずに、復元 BF16 重みへ一時的に差し替える。"""
+        import contextlib
+
+        @contextlib.contextmanager
+        def swapped():
+            saved = []
+            try:
+                for module, restored in self.restored:
+                    saved.append((module, module._parameters["weight"]))
+                    module._parameters["weight"] = restored
+                yield
+            finally:
+                for module, original in saved:
+                    module._parameters["weight"] = original
+
+        return swapped()
+
+
+def _int8_for(model):
+    device = model.lm_head.weight.device
+    packs = model.__dict__.setdefault("_qwen_int8_backbone", {})
+    pack = packs.get(device)
+    if pack is None:
+        with torch.inference_mode():
+            pack = _Int8Backbone(model.model)
+        packs[device] = pack
+    return pack
+
+
 class _StaticDecoder:
     """eager prefill の状態を固定バッファに移し、1トークンずつ再生する。"""
 
-    def __init__(self, backbone, head):
+    def __init__(self, backbone, head, int8=None):
         from transformers.models.qwen3_5.modeling_qwen3_5 import apply_rotary_pos_emb
 
         self.backbone = backbone
         self.head = head
+        self.int8 = int8
         self.device = head.weight.device
         self._apply_rope = apply_rotary_pos_emb
         self.pos_buf = torch.zeros(1, device=self.device, dtype=torch.long)
@@ -501,12 +630,18 @@ class _StaticDecoder:
         self.head.launch(self.hidden_buf, self.history)
 
     @staticmethod
-    def _gated_delta(mixer, hidden, conv_state, recurrent_state, decay):
+    def _gated_delta(mixer, hidden, conv_state, recurrent_state, decay, pack=None):
         batch, seq_len, _ = hidden.shape
-        mixed_qkv = mixer.in_proj_qkv(hidden).transpose(1, 2)
-        z = mixer.in_proj_z(hidden).reshape(batch, seq_len, -1, mixer.head_v_dim)
-        b = mixer.in_proj_b(hidden)
-        a = mixer.in_proj_a(hidden)
+        if pack is None:
+            mixed_qkv = mixer.in_proj_qkv(hidden).transpose(1, 2)
+            z = mixer.in_proj_z(hidden).reshape(batch, seq_len, -1, mixer.head_v_dim)
+            b = mixer.in_proj_b(hidden)
+            a = mixer.in_proj_a(hidden)
+        else:
+            # 4つの入力投影を1回の融合 dequant＋GEMV で求め、出力を分割する。
+            mixed_qkv, z, b, a = pack["in"](hidden).split(pack["in_split"], dim=-1)
+            mixed_qkv = mixed_qkv.transpose(1, 2)
+            z = z.reshape(batch, seq_len, -1, mixer.head_v_dim)
 
         # 本環境では両関数とも Transformers の PyTorch フォールバックを指す。
         mixed_qkv = mixer.causal_conv1d_update(
@@ -540,16 +675,24 @@ class _StaticDecoder:
         )
         recurrent_state.copy_(updated)
         core = mixer.norm(core.reshape(-1, mixer.head_v_dim), z.reshape(-1, mixer.head_v_dim))
+        if pack is not None:
+            return pack["out"](core.reshape(batch, seq_len, -1))
         return mixer.out_proj(core.reshape(batch, seq_len, -1))
 
-    def _attention(self, attn, hidden, keys, values, cos, sin, mask):
+    def _attention(self, attn, hidden, keys, values, cos, sin, mask, pack=None):
         input_shape = hidden.shape[:-1]
         head_shape = (*input_shape, -1, attn.head_dim)
-        query, gate = attn.q_proj(hidden).view(*input_shape, -1, attn.head_dim * 2).chunk(2, dim=-1)
+        if pack is None:
+            projected_q = attn.q_proj(hidden)
+            projected_k = attn.k_proj(hidden)
+            projected_v = attn.v_proj(hidden)
+        else:
+            projected_q, projected_k, projected_v = pack["in"](hidden).split(pack["in_split"], dim=-1)
+        query, gate = projected_q.view(*input_shape, -1, attn.head_dim * 2).chunk(2, dim=-1)
         gate = gate.reshape(*input_shape, -1)
         query = attn.q_norm(query.view(head_shape)).transpose(1, 2)
-        key = attn.k_norm(attn.k_proj(hidden).view(head_shape)).transpose(1, 2)
-        value = attn.v_proj(hidden).view(head_shape).transpose(1, 2)
+        key = attn.k_norm(projected_k.view(head_shape)).transpose(1, 2)
+        value = projected_v.view(head_shape).transpose(1, 2)
         query, key = self._apply_rope(query, key, cos, sin)
         keys.index_copy_(2, self.pos_buf, key.float())
         values.index_copy_(2, self.pos_buf, value.float())
@@ -562,6 +705,8 @@ class _StaticDecoder:
             scale=attn.scaling,
         )
         output = output.to(hidden.dtype).reshape(*input_shape, -1).contiguous() * torch.sigmoid(gate)
+        if pack is not None:
+            return pack["out"](output)
         return attn.o_proj(output)
 
     def step(self):
@@ -575,10 +720,17 @@ class _StaticDecoder:
         residual = hidden
         hidden = layers[0].input_layernorm(hidden)
         for index, (layer, state) in enumerate(zip(layers, self.layer_states)):
+            packs = None if self.int8 is None else self.int8.layers[index]
             if layer.layer_type == "linear_attention":
-                update = self._gated_delta(layer.linear_attn, hidden, *state)
+                update = self._gated_delta(
+                    layer.linear_attn, hidden, *state,
+                    pack=None if packs is None else packs["linear_attn"],
+                )
             else:
-                update = self._attention(layer.self_attn, hidden, *state, cos, sin, mask)
+                update = self._attention(
+                    layer.self_attn, hidden, *state, cos, sin, mask,
+                    pack=None if packs is None else packs["self_attn"],
+                )
             rounded = torch.empty_like(residual)
             post_norm = layer.post_attention_layernorm
             _add_rms_norm[(1,)](
@@ -586,7 +738,12 @@ class _StaticDecoder:
                 _HIDDEN, post_norm.eps, enable_fp_fusion=False,
             )
 
-            update = layer.mlp(hidden)
+            if packs is None:
+                update = layer.mlp(hidden)
+            else:
+                mlp, pack = layer.mlp, packs["mlp"]
+                gate, up = pack["in"](hidden).split(pack["in_split"], dim=-1)
+                update = pack["out"](mlp.act_fn(gate) * up)
             next_index = index + 1
             if next_index < len(layers):
                 norm = layers[next_index].input_layernorm
@@ -626,34 +783,53 @@ class _StaticDecoder:
         self.graph = graph
 
 
-def _static_for(model, head):
+def _static_for(model, head, int8=None):
     stream = torch.cuda.current_stream(head.weight.device)
-    key = (stream.device, stream.cuda_stream)
+    key = (stream.device, stream.cuda_stream, "int8" if int8 is not None else "bf16")
     states = model.__dict__.setdefault("_qwen_backbone_static", {})
     state = states.get(key)
-    if state is None or state.head is not head:
-        state = _StaticDecoder(model.model, head)
+    if state is None or state.head is not head or state.int8 is not int8:
+        state = _StaticDecoder(model.model, head, int8)
         states[key] = state
     return state
 
 
-def _decode_static(state, input_ids, steps, eos_token_id):
+def _decode_static(state, input_ids, steps, eos_token_id, logits=None, weight=None):
     state.ensure_capacity(steps)
     out = state.backbone(input_ids=input_ids, past_key_values=None, use_cache=True)
     state.stage_prefill(out, input_ids.shape[1])
     del out
     replay = state.graph.replay
+    head = state.head
+    if logits is not None:
+        # 各ステップの hidden から既存 BF16 LM head の全語彙 logits を求める。
+        logits[:, 0, :] = F.linear(state.hidden_buf, weight).to(logits.dtype)
+    overflow = None
     if eos_token_id is None:
-        for _ in range(1, steps):
+        for step in range(1, steps):
             replay()
+            if logits is not None:
+                logits[:, step, :] = F.linear(state.hidden_buf, weight).to(logits.dtype)
         generated = steps
     else:
-        for generated in range(1, steps + 1):
-            if state.head.output.item() == eos_token_id or generated == steps:
+        generated = steps
+        for step in range(1, steps + 1):
+            if generated == steps and (head.output.item() == eos_token_id or step == steps):
+                generated = step
+                if logits is None or step == steps:
+                    break
+                # EOS 確定後の判定は確定時点の overflow だけで行う（両モード共通）。
+                overflow = head.overflow.clone()
+            if step == steps:
                 break
+            if generated < steps:
+                # eager と同じく、確定後は EOS を次の入力にして logits だけを埋める。
+                head.output.fill_(eos_token_id)
             replay()
+            if logits is not None:
+                logits[:, step, :] = F.linear(state.hidden_buf, weight).to(logits.dtype)
 
-    if state.head.overflow.item() > _CAP:
+    if (head.overflow if overflow is None else overflow).item() > _CAP:
         return None
 
     # 返却結果を静的履歴から切り離し、EOS 以降も eager と同じ固定幅で返す。
@@ -664,8 +840,7 @@ def _decode_static(state, input_ids, steps, eos_token_id):
     return result
 
 
-@torch.inference_mode()
-def decode_greedy(model, input_ids, max_new_tokens, eos_token_id=None, return_logits=False):
+def _decode_greedy(model, input_ids, max_new_tokens, eos_token_id, return_logits, int8):
     batch = input_ids.shape[0]
     if max_new_tokens <= 0 or batch == 0:
         return _decode(model, None, input_ids, max_new_tokens, eos_token_id, return_logits)
@@ -673,11 +848,20 @@ def decode_greedy(model, input_ids, max_new_tokens, eos_token_id=None, return_lo
         return _decode(model, None, input_ids, max_new_tokens, eos_token_id, return_logits)
     with torch.cuda.device(model.lm_head.weight.device):
         head = _head_for(model.lm_head.weight)
-        if batch == 1 and input_ids.ndim == 2 and input_ids.shape[1] > 0 and not return_logits:
-            state = _static_for(model, head)
-            result = _decode_static(state, input_ids, max_new_tokens, eos_token_id)
+        static = batch == 1 and input_ids.ndim == 2 and input_ids.shape[1] > 0
+        if static and (not return_logits or int8 is not None):
+            state = _static_for(model, head, int8)
+            logits = None
+            if return_logits:
+                logits = torch.empty(
+                    (1, max_new_tokens, model.config.vocab_size),
+                    dtype=model.dtype, device=input_ids.device,
+                )
+            result = _decode_static(
+                state, input_ids, max_new_tokens, eos_token_id, logits, model.lm_head.weight
+            )
             if result is not None:
-                return result
+                return (result, logits) if return_logits else result
             return _decode(model, None, input_ids, max_new_tokens, eos_token_id, return_logits)
         record = batch == 1 and eos_token_id is None and not return_logits
         if record:
@@ -691,4 +875,16 @@ def decode_greedy(model, input_ids, max_new_tokens, eos_token_id=None, return_lo
             # 呼び出し元が保持できるよう、再利用する履歴から独立したテンソルを返す。
             return head.history[:max_new_tokens].to(dtype=input_ids.dtype, copy=True)[None, :]
         return result
+
+
+@torch.inference_mode()
+def decode_greedy(model, input_ids, max_new_tokens, eos_token_id=None, return_logits=False):
+    if not _int8_enabled():
+        return _decode_greedy(model, input_ids, max_new_tokens, eos_token_id, return_logits, None)
+    # INT8: 融合グラフ以外（prefill・eager フォールバック）は同じコードと scale から
+    # 復元した BF16 重みで計算し、終了時に元の重みへ戻す。
+    with torch.cuda.device(model.lm_head.weight.device):
+        int8 = _int8_for(model)
+    with int8.restore():
+        return _decode_greedy(model, input_ids, max_new_tokens, eos_token_id, return_logits, int8)
 # EVOLVE-BLOCK-END
