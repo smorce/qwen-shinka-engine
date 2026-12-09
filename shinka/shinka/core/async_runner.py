@@ -4270,6 +4270,73 @@ class ShinkaEvolveRunner:
             lines.append("Specialisations to avoid: " + ", ".join(labels))
         return patch_sys + "\n".join(lines)
 
+    def _read_recent_successes(self, generation: int) -> list[tuple]:
+        db_path = getattr(getattr(getattr(self, "db", None), "config", None), "db_path", None)
+        if not db_path or not Path(db_path).is_file():
+            return []
+        # 読み取り専用の接続で、確定済みの行だけを1回の SELECT で読む。
+        return self._read_diversity_rows(
+            """SELECT child.id, child.generation, parent.combined_score,
+                      child.combined_score, child.metadata, child.code_diff
+               FROM programs AS child JOIN programs AS parent
+               ON parent.id = child.parent_id
+               WHERE child.correct = 1 AND child.generation > 0
+               AND child.generation < ?""",
+            (generation,),
+        )
+
+    async def _with_recent_successes(self, patch_sys: str, generation: int) -> str:
+        try:
+            rows = await asyncio.to_thread(self._read_recent_successes, int(generation))
+        except (sqlite3.Error, OSError, TypeError, ValueError, OverflowError):
+            return patch_sys
+        successes = []
+        for child_id, child_generation, parent_score, child_score, raw_metadata, diff in rows:
+            if type(child_generation) is not int or not isinstance(child_id, str):
+                continue
+            try:
+                parent_score = float(parent_score)
+                child_score = float(child_score)
+                metadata = json.loads(raw_metadata) if raw_metadata is not None else {}
+            except (TypeError, ValueError, OverflowError):
+                continue
+            if not isinstance(metadata, dict) or not all(
+                math.isfinite(score) for score in (parent_score, child_score)
+            ):
+                continue
+            delta = child_score - parent_score
+            if not (math.isfinite(delta) and delta > 0):
+                continue
+            if (
+                metadata.get("_is_island_copy")
+                or metadata.get("_spawned_island")
+                or metadata.get("diversity_rejected")
+            ):
+                continue
+            description = ""
+            text = metadata.get("patch_description")
+            if isinstance(text, str):
+                description = " ".join(
+                    line.strip().removeprefix("- ") for line in text.splitlines()
+                )
+                description = " ".join(description.split())
+            if not description and isinstance(diff, str):
+                for line in diff.splitlines():
+                    if line.startswith(("+", "-")) and not line.startswith(("+++", "---")):
+                        description = " ".join(line[1:].split()).removeprefix("- ")
+                        if description:
+                            break
+            if not description:
+                continue
+            prefix = f"- Gen {child_generation}: {parent_score!r} -> {child_score!r} | "
+            description = description[: 200 - len(prefix)].rstrip()
+            if description:
+                successes.append((-delta, -child_generation, child_id, prefix + description))
+        if not successes:
+            return patch_sys
+        lines = [line for *_, line in sorted(successes)[:5]]
+        return patch_sys + "\n\n## Recent successes to build on\n" + "\n".join(lines)
+
     def _collect_failure_artifacts(
         self,
         *,
@@ -4577,6 +4644,7 @@ class ShinkaEvolveRunner:
                 ancestor_inspirations=ancestor_inspirations,
             )
             patch_sys = await self._with_recent_failures(patch_sys)
+            patch_sys = await self._with_recent_successes(patch_sys, generation)
 
             patch_type = str(patch_type)
 
@@ -4840,6 +4908,7 @@ class ShinkaEvolveRunner:
             # Restore original task_sys_msg
             self.prompt_sampler.task_sys_msg = original_task_sys_msg
             patch_sys = await self._with_recent_failures(patch_sys)
+            patch_sys = await self._with_recent_successes(patch_sys, generation)
 
             # Convert numpy string to regular Python string
             patch_type = str(patch_type)
