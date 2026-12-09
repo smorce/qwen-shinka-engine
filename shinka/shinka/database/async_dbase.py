@@ -1165,6 +1165,15 @@ class AsyncProgramDatabase:
         except Exception:
             return []
 
+    async def get_failure_feedback_rows_async(self) -> List[tuple]:
+        """Read the persisted fields used to build mutation failure feedback."""
+        return await self._query_generation_rows_async(
+            f"""
+            SELECT rowid, generation, timestamp, text_feedback, metadata
+            FROM programs WHERE correct = 0 AND {_IS_ORIGINAL_PROGRAM_SQL}
+            """
+        )
+
     async def get_persisted_generation_origins_async(self) -> Dict[int, bool]:
         """Map each persisted generation ID to whether it has an original row."""
         _, origins = await self.get_generation_updates_async(0)
