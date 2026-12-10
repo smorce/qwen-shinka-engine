@@ -1,0 +1,143 @@
+[session 2026-12-10T10:44:07.825+09:00] backbone: launch /home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/bin/python -B task/final_bench/measure.py --engine backbone --output task/final_bench/raw/backbone.json --smi-log task/final_bench/raw/backbone.smi.log
+2026-12-10T10:44:07.860+09:00 OUT [measure 10:44:07] start engine=backbone contexts=[512, 4096, 32768] output=task/final_bench/raw/backbone.json smi_log=task/final_bench/raw/backbone.smi.log
+2026-12-10T10:44:10.068+09:00 ERR 
+2026-12-10T10:44:10.127+09:00 ERR Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+2026-12-10T10:44:10.127+09:00 ERR Loading weights: 100%|██████████| 320/320 [00:00<00:00, 5465.20it/s]
+2026-12-10T10:44:10.773+09:00 OUT [measure 10:44:10] engine=backbone module=/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_backbone/candidate_phase3.py model=Qwen3_5ForCausalLM int8=None contexts=[512, 4096, 32768]
+2026-12-10T10:44:10.776+09:00 OUT [measure 10:44:10] [512] context start (backbone): prompt ids 512
+2026-12-10T10:44:10.950+09:00 OUT [measure 10:44:10] [512] failed during warmup (warmups=0 trials=0): AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'
+2026-12-10T10:44:10.951+09:00 OUT Traceback (most recent call last):
+2026-12-10T10:44:10.951+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 572, in run_native_cell
+2026-12-10T10:44:10.951+09:00 OUT     rec = runner.one_run(input_ids, n)
+2026-12-10T10:44:10.951+09:00 OUT           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:44:10.951+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 544, in one_run
+2026-12-10T10:44:10.951+09:00 OUT     out = self.mod.decode_greedy(self.model, input_ids, C.MAX_NEW_TOKENS,
+2026-12-10T10:44:10.951+09:00 OUT           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:44:10.951+09:00 OUT   File "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+2026-12-10T10:44:10.951+09:00 OUT     return func(*args, **kwargs)
+2026-12-10T10:44:10.951+09:00 OUT            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:44:10.952+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_backbone/candidate_phase3.py", line 677, in decode_greedy
+2026-12-10T10:44:10.952+09:00 OUT     state = _static_for(model, head)
+2026-12-10T10:44:10.952+09:00 OUT             ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:44:10.952+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_backbone/candidate_phase3.py", line 635, in _static_for
+2026-12-10T10:44:10.952+09:00 OUT     state = _StaticDecoder(model.model, head)
+2026-12-10T10:44:10.952+09:00 OUT             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:44:10.952+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_backbone/candidate_phase3.py", line 463, in __init__
+2026-12-10T10:44:10.952+09:00 OUT     if layer.layer_type == "linear_attention":
+2026-12-10T10:44:10.952+09:00 OUT        ^^^^^^^^^^^^^^^^
+2026-12-10T10:44:10.952+09:00 OUT   File "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1940, in __getattr__
+2026-12-10T10:44:10.952+09:00 OUT     raise AttributeError(
+2026-12-10T10:44:10.952+09:00 OUT AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'
+2026-12-10T10:44:10.975+09:00 OUT [measure 10:44:10] [512] saved cell status=failed -> task/final_bench/raw/backbone.json
+2026-12-10T10:44:10.975+09:00 OUT [measure 10:44:10] measurement aborted: AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'
+2026-12-10T10:44:10.976+09:00 OUT Traceback (most recent call last):
+2026-12-10T10:44:10.976+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 715, in main
+2026-12-10T10:44:10.976+09:00 OUT     run_native(a.engine, store, contexts, a.smi_log)
+2026-12-10T10:44:10.976+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 689, in run_native
+2026-12-10T10:44:10.976+09:00 OUT     run_native_cell(engine, n, tok, runner, torch, smi_log, store)
+2026-12-10T10:44:10.976+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 572, in run_native_cell
+2026-12-10T10:44:10.976+09:00 OUT     rec = runner.one_run(input_ids, n)
+2026-12-10T10:44:10.976+09:00 OUT           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:44:10.976+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 544, in one_run
+2026-12-10T10:44:10.976+09:00 OUT     out = self.mod.decode_greedy(self.model, input_ids, C.MAX_NEW_TOKENS,
+2026-12-10T10:44:10.976+09:00 OUT           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:44:10.976+09:00 OUT   File "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+2026-12-10T10:44:10.976+09:00 OUT     return func(*args, **kwargs)
+2026-12-10T10:44:10.976+09:00 OUT            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:44:10.976+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_backbone/candidate_phase3.py", line 677, in decode_greedy
+2026-12-10T10:44:10.976+09:00 OUT     state = _static_for(model, head)
+2026-12-10T10:44:10.976+09:00 OUT             ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:44:10.976+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_backbone/candidate_phase3.py", line 635, in _static_for
+2026-12-10T10:44:10.976+09:00 OUT     state = _StaticDecoder(model.model, head)
+2026-12-10T10:44:10.976+09:00 OUT             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:44:10.976+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_backbone/candidate_phase3.py", line 463, in __init__
+2026-12-10T10:44:10.976+09:00 OUT     if layer.layer_type == "linear_attention":
+2026-12-10T10:44:10.976+09:00 OUT        ^^^^^^^^^^^^^^^^
+2026-12-10T10:44:10.977+09:00 OUT   File "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1940, in __getattr__
+2026-12-10T10:44:10.977+09:00 OUT     raise AttributeError(
+2026-12-10T10:44:10.977+09:00 OUT AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'
+[session 2026-12-10T10:44:11.832+09:00] backbone: child exited rc=1
+[session 2026-12-10T10:45:40.538+09:00] backbone: launch /home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/bin/python -B task/final_bench/measure.py --engine backbone --output task/final_bench/raw/backbone.json --smi-log task/final_bench/raw/backbone.smi.log --contexts 4096,32768
+2026-12-10T10:45:40.572+09:00 OUT [measure 10:45:40] start engine=backbone contexts=[4096, 32768] output=task/final_bench/raw/backbone.json smi_log=task/final_bench/raw/backbone.smi.log
+2026-12-10T10:45:42.777+09:00 ERR 
+2026-12-10T10:45:42.837+09:00 ERR Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+2026-12-10T10:45:42.837+09:00 ERR Loading weights: 100%|██████████| 320/320 [00:00<00:00, 5387.11it/s]
+2026-12-10T10:45:43.279+09:00 OUT [measure 10:45:43] engine=backbone module=/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_backbone/candidate_phase3.py model=Qwen3_5ForCausalLM int8=None contexts=[4096, 32768]
+2026-12-10T10:45:43.285+09:00 OUT [measure 10:45:43] [4096] context start (backbone): prompt ids 4096
+2026-12-10T10:45:43.431+09:00 OUT [measure 10:45:43] [4096] failed during warmup (warmups=0 trials=0): AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'
+2026-12-10T10:45:43.432+09:00 OUT Traceback (most recent call last):
+2026-12-10T10:45:43.432+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 572, in run_native_cell
+2026-12-10T10:45:43.432+09:00 OUT     rec = runner.one_run(input_ids, n)
+2026-12-10T10:45:43.432+09:00 OUT           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:45:43.432+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 544, in one_run
+2026-12-10T10:45:43.432+09:00 OUT     out = self.mod.decode_greedy(self.model, input_ids, C.MAX_NEW_TOKENS,
+2026-12-10T10:45:43.432+09:00 OUT           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:45:43.432+09:00 OUT   File "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+2026-12-10T10:45:43.432+09:00 OUT     return func(*args, **kwargs)
+2026-12-10T10:45:43.432+09:00 OUT            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:45:43.432+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_backbone/candidate_phase3.py", line 677, in decode_greedy
+2026-12-10T10:45:43.432+09:00 OUT     state = _static_for(model, head)
+2026-12-10T10:45:43.432+09:00 OUT             ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:45:43.432+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_backbone/candidate_phase3.py", line 635, in _static_for
+2026-12-10T10:45:43.432+09:00 OUT     state = _StaticDecoder(model.model, head)
+2026-12-10T10:45:43.432+09:00 OUT             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:45:43.432+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_backbone/candidate_phase3.py", line 463, in __init__
+2026-12-10T10:45:43.432+09:00 OUT     if layer.layer_type == "linear_attention":
+2026-12-10T10:45:43.432+09:00 OUT        ^^^^^^^^^^^^^^^^
+2026-12-10T10:45:43.432+09:00 OUT   File "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1940, in __getattr__
+2026-12-10T10:45:43.432+09:00 OUT     raise AttributeError(
+2026-12-10T10:45:43.432+09:00 OUT AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'
+2026-12-10T10:45:43.456+09:00 OUT [measure 10:45:43] [4096] saved cell status=failed -> task/final_bench/raw/backbone.json
+2026-12-10T10:45:43.456+09:00 OUT [measure 10:45:43] measurement aborted: AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'
+2026-12-10T10:45:43.457+09:00 OUT Traceback (most recent call last):
+2026-12-10T10:45:43.457+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 715, in main
+2026-12-10T10:45:43.457+09:00 OUT     run_native(a.engine, store, contexts, a.smi_log)
+2026-12-10T10:45:43.457+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 689, in run_native
+2026-12-10T10:45:43.457+09:00 OUT     run_native_cell(engine, n, tok, runner, torch, smi_log, store)
+2026-12-10T10:45:43.457+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 572, in run_native_cell
+2026-12-10T10:45:43.457+09:00 OUT     rec = runner.one_run(input_ids, n)
+2026-12-10T10:45:43.457+09:00 OUT           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:45:43.457+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 544, in one_run
+2026-12-10T10:45:43.457+09:00 OUT     out = self.mod.decode_greedy(self.model, input_ids, C.MAX_NEW_TOKENS,
+2026-12-10T10:45:43.457+09:00 OUT           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:45:43.457+09:00 OUT   File "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+2026-12-10T10:45:43.457+09:00 OUT     return func(*args, **kwargs)
+2026-12-10T10:45:43.457+09:00 OUT            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:45:43.457+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_backbone/candidate_phase3.py", line 677, in decode_greedy
+2026-12-10T10:45:43.457+09:00 OUT     state = _static_for(model, head)
+2026-12-10T10:45:43.457+09:00 OUT             ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:45:43.457+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_backbone/candidate_phase3.py", line 635, in _static_for
+2026-12-10T10:45:43.457+09:00 OUT     state = _StaticDecoder(model.model, head)
+2026-12-10T10:45:43.457+09:00 OUT             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T10:45:43.457+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_backbone/candidate_phase3.py", line 463, in __init__
+2026-12-10T10:45:43.457+09:00 OUT     if layer.layer_type == "linear_attention":
+2026-12-10T10:45:43.457+09:00 OUT        ^^^^^^^^^^^^^^^^
+2026-12-10T10:45:43.457+09:00 OUT   File "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1940, in __getattr__
+2026-12-10T10:45:43.457+09:00 OUT     raise AttributeError(
+2026-12-10T10:45:43.457+09:00 OUT AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'
+[session 2026-12-10T10:45:44.544+09:00] backbone: child exited rc=1
+[session 2026-12-10T10:46:09.070+09:00] backbone: launch /home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/bin/python -B task/final_bench/measure.py --engine backbone --output task/final_bench/raw/backbone.json --smi-log task/final_bench/raw/backbone.smi.log --contexts 32768
+2026-12-10T10:46:09.109+09:00 OUT [measure 10:46:09] start engine=backbone contexts=[32768] output=task/final_bench/raw/backbone.json smi_log=task/final_bench/raw/backbone.smi.log
+2026-12-10T10:46:11.417+09:00 ERR 
+2026-12-10T10:46:11.478+09:00 ERR Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+2026-12-10T10:46:11.478+09:00 ERR Loading weights: 100%|██████████| 320/320 [00:00<00:00, 5211.91it/s]
+2026-12-10T10:46:11.917+09:00 OUT [measure 10:46:11] engine=backbone module=/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_backbone/candidate_phase3.py model=Qwen3_5ForCausalLM int8=None contexts=[32768]
+2026-12-10T10:46:11.955+09:00 OUT [measure 10:46:11] [32768] context start (backbone): prompt ids 32768
+2026-12-10T10:46:11.959+09:00 ERR /home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/transformers/utils/output_capturing.py:362: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3_5TextModel.forward`. Use `cache` instead.
+2026-12-10T10:46:11.959+09:00 ERR   outputs = func(self, *args, **kwargs)
+2026-12-10T10:46:12.071+09:00 ERR [transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+2026-12-10T10:46:12.094+09:00 ERR [transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+2026-12-10T10:46:14.002+09:00 ERR [transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+2026-12-10T10:46:14.076+09:00 ERR [transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+2026-12-10T10:46:14.076+09:00 ERR [transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+2026-12-10T10:46:17.240+09:00 OUT [measure 10:46:17] [32768] warmup 0: path=eager_context_limit ttft_ms=2112.84 total_ms=5281.73 gen=128
+2026-12-10T10:46:22.286+09:00 OUT [measure 10:46:22] [32768] warmup 1: path=eager_context_limit ttft_ms=1906.76 total_ms=5046.53 gen=128
+2026-12-10T10:46:27.620+09:00 OUT [measure 10:46:27] [32768] trial 0: path=eager_context_limit ttft_ms=1926.13 total_ms=5333.14 prefill_tok_s=17012.3 decode_tok_s=37.28
+2026-12-10T10:46:32.770+09:00 OUT [measure 10:46:32] [32768] trial 1: path=eager_context_limit ttft_ms=1941.29 total_ms=5150.11 prefill_tok_s=16879.5 decode_tok_s=39.58
+2026-12-10T10:46:37.973+09:00 OUT [measure 10:46:37] [32768] trial 2: path=eager_context_limit ttft_ms=1938.70 total_ms=5202.62 prefill_tok_s=16902.1 decode_tok_s=38.91
+2026-12-10T10:46:43.353+09:00 OUT [measure 10:46:43] [32768] trial 3: path=eager_context_limit ttft_ms=2224.01 total_ms=5379.85 prefill_tok_s=14733.7 decode_tok_s=40.24
+2026-12-10T10:46:48.428+09:00 OUT [measure 10:46:48] [32768] trial 4: path=eager_context_limit ttft_ms=1934.43 total_ms=5074.89 prefill_tok_s=16939.4 decode_tok_s=40.44
+2026-12-10T10:46:48.475+09:00 OUT [measure 10:46:48] [32768] median ttft_ms=1938.70 decode_tok_s=39.58 paths=['eager_context_limit'] vram_peak_allocated_mib=5475.6 polls=26 with_other_apps=0
+2026-12-10T10:46:48.484+09:00 OUT [measure 10:46:48] [32768] saved cell status=ok -> task/final_bench/raw/backbone.json
+2026-12-10T10:46:48.554+09:00 OUT [measure 10:46:48] done engine=backbone rc=0
+[session 2026-12-10T10:46:50.083+09:00] backbone: child exited rc=0

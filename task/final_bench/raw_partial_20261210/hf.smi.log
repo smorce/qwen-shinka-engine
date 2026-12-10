@@ -1,0 +1,229 @@
+=== 2026-12-10T10:42:37+09:00 [session] before launch /usr/lib/wsl/lib/nvidia-smi (rc=0) ===
+Thu Dec 10 10:42:37 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+|  0%   35C    P0    55W / 450W |   1200MiB / 24564MiB |      2%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|  No running processes found                                                 |
++-----------------------------------------------------------------------------+
+=== 2026-12-10T10:42:37+09:00 [session] before launch /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory,gpu_uuid --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB], gpu_uuid
+=== 2026-12-10T10:42:37+09:00 [session] pre-launch wait /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory,gpu_uuid --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB], gpu_uuid
+=== 2026-12-10T10:42:50+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:42:51+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:42:52+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:42:53+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:42:54+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:42:55+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:42:56+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:42:57+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:42:58+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:42:59+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:00+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:01+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:02+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+1, /llama-server, [N/A]
+=== 2026-12-10T10:43:03+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:04+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:06+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:07+0900 [512] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:13+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:14+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:15+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:16+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:18+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:19+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:20+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:21+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:22+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:23+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:24+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:25+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:26+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:27+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:28+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:29+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:30+0900 [4096] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:41+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:42+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:43+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:44+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:45+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:46+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:47+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:48+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:49+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:50+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:51+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:52+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:53+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:54+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:55+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:56+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:57+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:43:59+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:44:00+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:44:01+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:44:02+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:44:03+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:44:04+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:44:05+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:44:06+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:44:06+0900 [32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+1567202, /python3.12, [N/A]
+=== 2026-12-10T10:44:07+09:00 [session] after child exit /usr/lib/wsl/lib/nvidia-smi (rc=0) ===
+Thu Dec 10 10:44:07 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+| 30%   41C    P3    71W / 450W |   1184MiB / 24564MiB |      2%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|  No running processes found                                                 |
++-----------------------------------------------------------------------------+
+=== 2026-12-10T10:44:07+09:00 [session] after child exit /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory,gpu_uuid --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB], gpu_uuid
