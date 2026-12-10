@@ -351,20 +351,49 @@ def parse_driver(csv_text) -> str | None:
     return None
 
 
-def engine_env(child: dict | None, child_err: str | None) -> dict:
+def preflight_versions(session_engine: dict | None) -> dict:
+    """session.json の engines[対象].environment（対象別プリフライト）から版数を取り出す。"""
+    envd = (session_engine or {}).get("environment")
+    if not isinstance(envd, dict):
+        return {}
+    pf = envd.get("preflight") if isinstance(envd.get("preflight"), dict) else {}
+    pv = pf.get("package_versions") if isinstance(pf.get("package_versions"), dict) else {}
+    pk = pf.get("packages") if isinstance(pf.get("packages"), dict) else {}
+    out = {"python": envd.get("python") or pf.get("python"),
+           "torch": envd.get("torch") or pf.get("torch") or pv.get("torch") or pk.get("torch"),
+           "torch_cuda": pf.get("torch_cuda"),
+           "transformers": envd.get("transformers") or pf.get("transformers") or pv.get("transformers")
+           or pk.get("transformers"),
+           "triton": pv.get("triton") or pk.get("triton"),
+           "executable": pf.get("executable") or envd.get("interpreter")}
+    return {k: v for k, v in out.items() if v is not None}
+
+
+def engine_env(child: dict | None, child_err: str | None, session_engine: dict | None = None) -> dict:
+    """子 JSON が記録した実行環境を優先し、欠けた版数を対象別プリフライトから補う。"""
     env = (child or {}).get("env") or {}
+    pre = preflight_versions(session_engine)
     out = {}
     src = {"python": env.get("python"), "torch": env.get("torch"), "torch_cuda": env.get("torch_cuda"),
            "transformers": env.get("transformers"), "triton": env.get("triton"), "gpu": env.get("gpu"),
            "driver": parse_driver(env.get("nvidia_smi_driver"))}
     for k, v in src.items():
-        if v is None:
-            why = child_err or f"not recorded in raw child env ({k})"
-            out[k] = {"value": None, "reason": why}
-        else:
+        if v is not None:
             out[k] = {"value": v}
+        elif pre.get(k) is not None:
+            out[k] = {"value": pre[k], "source": "session.json engines.environment (preflight)"}
+        else:
+            why = child_err or f"not recorded in raw child env ({k})"
+            pre_why = (((session_engine or {}).get("environment") or {}).get("unavailable_reasons") or {}).get(k) \
+                if isinstance((session_engine or {}).get("environment"), dict) else None
+            out[k] = {"value": None, "reason": why + (f"; preflight: {pre_why}" if pre_why else "")}
     out["platform"] = env.get("platform")
-    out["executable"] = env.get("executable")
+    out["executable"] = env.get("executable") or pre.get("executable")
+    envd = (session_engine or {}).get("environment")
+    if isinstance(envd, dict):
+        out["interpreter"] = envd.get("interpreter")
+        out["preflight_ok"] = envd.get("ok", not envd.get("problems"))
+        out["preflight_problems"] = envd.get("problems") or []
     return out
 
 
@@ -453,7 +482,7 @@ def build_doc(root) -> dict:
             "model_revision": (child or {}).get("model_revision"),
             "model_loaded_commit": (child or {}).get("model_loaded_commit"),
             "config": sanitize(cfg),
-            "env": engine_env(child, cerr),
+            "env": engine_env(child, cerr, se),
             "run": sanitize({k: se.get(k) for k in ("started_at", "finished_at", "returncode", "status",
                                                       "reason", "context_reasons", "pid") if k in se}),
             "child_sessions": sanitize((child or {}).get("sessions")),
@@ -665,7 +694,20 @@ def build_doc(root) -> dict:
         "inputs": inputs,
         "notes": notes,
     }
-    return sanitize(doc)
+    doc = sanitize(doc)
+    doc["status"] = artifact_status(doc, root)
+    return doc
+
+
+def artifact_status(doc: dict, root) -> str:
+    """成果物 JSON の status と Markdown の「状態」を同じ判定から生成する。9 セルがすべて有効で、
+    HF 一致率がすべて記録され、既存の検証（validate_artifact）で問題がないときだけ complete。"""
+    cells = doc.get("cells") or []
+    ok = (len(cells) == len(ENGINES) * len(CONTEXTS)
+          and all(c.get("status") == "ok" for c in cells)
+          and all((c.get("hf_match") or {}).get("rate") is not None for c in cells)
+          and not validate_artifact(doc, root, check_status=False))
+    return "complete" if ok else "incomplete"
 
 
 # ---------------------------------------------------------------------------------------------
@@ -690,6 +732,8 @@ def render_md(doc: dict) -> str:
         f"セッション `{s['session_id']}`／{s['started_at']} 〜 {s['finished_at']}／"
         f"GPU {hwv('gpu_name')}（{hwv('gpu_uuid')}, {hwv('gpu_memory_total_mib')} MiB）／"
         f"ドライバ {hwv('driver_version')}／CUDA（nvidia-smi）{hwv('cuda_version')}",
+        "",
+        f"状態 `{doc.get('status')}`",
         "",
         "| 対象 | 入力トークン | 経路／未測定理由 | TTFT 中央値 ms／IQR | decode 中央値 tok/s／IQR | "
         "prefill 中央値 tok/s | VRAM allocated／reserved MiB | HF 一致率 |",
@@ -732,9 +776,14 @@ def dump_json(doc: dict) -> str:
 # check: 成果物そのものの不変条件
 # ---------------------------------------------------------------------------------------------
 
-def validate_artifact(doc: dict, root) -> list[str]:
+def validate_artifact(doc: dict, root, check_status: bool = True) -> list[str]:
     L = Layout(root)
     errs = []
+    if check_status:
+        if doc.get("status") not in ("complete", "incomplete"):
+            errs.append(f"status must be 'complete' or 'incomplete' (got {doc.get('status')!r})")
+        elif doc.get("status") != artifact_status({k: v for k, v in doc.items() if k != "status"}, root):
+            errs.append(f"status {doc.get('status')!r} does not recompute")
     if find_nonfinite(doc):
         errs.append("non-finite numbers in FINAL_BENCH.json")
     cells = doc.get("cells")

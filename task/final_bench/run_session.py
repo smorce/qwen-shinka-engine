@@ -3,7 +3,15 @@
 
 使い方:
     python3 -B task/final_bench/run_session.py --python /path/to/.venv-hf/bin/python \
+        [--native-python /path/to/task/qwen/.venv/bin/python] \
         --gpu-uuid GPU-xxxx --deadline 2026-12-10T10:25 [--resume]
+
+- 対象ごとのインタープリタ（Session.interpreter_for）: hf は --python、backbone/final は --native-python
+  （省略時は既存呼び出しとの互換のため --python）。プリフライトと measure.py の起動は同じ振り分けを使う。
+  venv の bin/python はシンボリックリンクのまま渡し、実体のシステム Python に置き換えない。
+  --native-python を明示した場合、backbone/final のプリフライトで transformers 5.9.0・torch 2.7.1+cu118 を要求する。
+- プリフライトは対象単位（GPU の空きを確認してから CUDA を使う）。結果は raw/session.json の
+  engines[対象名].environment に残し、失敗した対象は理由を記録して次の対象へ進む。
 
 - 子は task/final_bench/measure.py --engine {hf,backbone,final} --output raw/E.json --smi-log raw/E.smi.log。
   同時に動く GPU 計測プロセスは常に 1 個（前の子の終了を待ってから次を起動）。
@@ -45,6 +53,65 @@ MODEL_REVISION = "2fc06364715b967f1860aea9cf38778875588b17"
 HF_TOKEN_VARS = ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HF_TOKEN_PATH", "HF_HUB_CACHE",
                  "HUGGINGFACE_HUB_CACHE", "TRANSFORMERS_CACHE", "HF_MODULES_CACHE", "HF_XET_CACHE")
 # measure.py の HF 側は子インタープリタの sys.prefix/hf-home を使う（ベースライン配下の .venv-hf は参照しない）。
+NATIVE_ENGINES = ("backbone", "final")
+# --native-python を明示したときに土台・最終で要求する版数（静的デコーダが前提とする組み合わせ）。
+NATIVE_REQUIRED = {"transformers": "5.9.0", "torch": "2.7.1+cu118"}
+
+# 対象単位のプリフライト。パッケージ版数は importlib.metadata で（torch 等の import・モデル読込より前に）記録し、
+# 取得できなかった項目は unavailable_reasons に理由を残す。各段階は独立に失敗を記録する。
+PREFLIGHT_CODE = r"""
+import json, os, sys
+res = {"python": sys.version, "executable": sys.executable, "prefix": sys.prefix, "unavailable_reasons": {}}
+try:
+    import importlib.metadata as md
+    res["packages"] = {d.metadata["Name"]: d.version for d in md.distributions()}
+except Exception as e:
+    res["packages"] = None
+    res["unavailable_reasons"]["packages"] = f"{type(e).__name__}: {e}"
+for name in ("torch", "transformers", "huggingface_hub", "triton"):
+    try:
+        res.setdefault("package_versions", {})[name] = md.version(name)
+    except Exception as e:
+        res.setdefault("package_versions", {})[name] = None
+        res["unavailable_reasons"][f"package_versions.{name}"] = f"{type(e).__name__}: {e}"
+res["revision_resolution"] = {}
+try:
+    from huggingface_hub import snapshot_download
+except Exception as e:
+    snapshot_download = None
+    res["unavailable_reasons"]["revision_resolution"] = f"huggingface_hub import failed: {type(e).__name__}: {e}"
+for label, home in (("sys.prefix/hf-home", os.path.join(sys.prefix, "hf-home")), ("hf_adapter_HF_HOME", os.path.join(sys.prefix, "hf-home"))):
+    if snapshot_download is None:
+        res["revision_resolution"][label] = {"hf_home": home, "ok": False, "error": "huggingface_hub unavailable"}
+        continue
+    os.environ["HF_HOME"] = home
+    try:
+        p = snapshot_download(sys.argv[2], revision=sys.argv[3], local_files_only=True, token=False,
+                              cache_dir=os.path.join(home, "hub"))
+        res["revision_resolution"][label] = {"hf_home": home, "realpath": os.path.realpath(home), "snapshot": p,
+            "ok": os.path.basename(p) == sys.argv[3], "token_file": os.path.exists(os.path.join(home, "token"))}
+    except Exception as e:
+        res["revision_resolution"][label] = {"hf_home": home, "ok": False, "error": f"{type(e).__name__}: {e}"}
+try:
+    import transformers
+    res["transformers"] = transformers.__version__
+except Exception as e:
+    res["transformers"] = None
+    res["unavailable_reasons"]["transformers"] = f"import failed: {type(e).__name__}: {e}"
+try:
+    import torch
+    res.update(torch=torch.__version__, torch_cuda=torch.version.cuda)
+    res.update(cuda_available=torch.cuda.is_available(), device_count=torch.cuda.device_count())
+    if torch.cuda.is_available():
+        pr = torch.cuda.get_device_properties(0)
+        res.update(device_name=pr.name, device_uuid="GPU-" + str(getattr(pr, "uuid", "")),
+                   device_total_mib=pr.total_memory / 2**20)
+except Exception as e:
+    for k in ("torch", "torch_cuda", "cuda_available", "device_count"):
+        res.setdefault(k, None)
+        res["unavailable_reasons"].setdefault(k, f"torch import/CUDA query failed: {type(e).__name__}: {e}")
+print("PREFLIGHT_JSON " + json.dumps(res))
+"""
 
 
 def now() -> str:
@@ -105,6 +172,7 @@ class Session:
         self.run = {"started_at": now(), "argv": sys.argv, "pid": os.getpid(), "deadline": self.deadline.isoformat(),
                     "resume": bool(args.resume), "source": self.source_info(), "events": []}
         self.doc["runs"].append(self.run)
+        self.prefixes: dict[str, str | None] = {}
         self.save()
 
     def save(self):
@@ -184,44 +252,29 @@ class Session:
         self.save()
 
     # --- 子の環境 --------------------------------------------------------------------------------
-    def child_env(self) -> dict:
+    def interpreter_for(self, engine: str) -> str:
+        """対象ごとのインタープリタ。hf は --python、土台・最終は --native-python（省略時は --python）。
+        シンボリックリンクは解決しない（venv の bin/python をそのまま使う）。"""
+        if engine in NATIVE_ENGINES and getattr(self.a, "native_python", None):
+            return self.a.native_python
+        return self.a.python
+
+    def child_env(self, prefix: str | None = None) -> dict:
         env = dict(os.environ)
         for k in HF_TOKEN_VARS + ("QWEN_BACKBONE_INT8", "LM_HEAD_ARTIFACTS_DIR", "PYTHONPATH"):
             env.pop(k, None)
         env.update({"HF_HUB_DISABLE_IMPLICIT_TOKEN": "1", "HF_HUB_OFFLINE": "1", "USE_HUB_KERNELS": "NO",
                     "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1", "TZ": "Asia/Tokyo",
                     "CUDA_VISIBLE_DEVICES": self.a.gpu_uuid, "TRANSFORMERS_OFFLINE": "1"})
-        env["HF_HOME"] = str(Path(self.prefix) / "hf-home") if getattr(self, "prefix", None) else env.get("HF_HOME", "")
+        env["HF_HOME"] = str(Path(prefix) / "hf-home") if prefix else env.get("HF_HOME", "")
         return env
 
-    def preflight(self) -> bool:
-        """使用インタープリタの版数と、固定リビジョンのオフライン解決（sys.prefix/hf-home と HF 側の固定 HF_HOME）。"""
-        code = r"""
-import json, os, sys, importlib.metadata as md
-res = {"python": sys.version, "executable": sys.executable, "prefix": sys.prefix}
-res["packages"] = {d.metadata["Name"]: d.version for d in md.distributions()}
-from huggingface_hub import snapshot_download
-res["revision_resolution"] = {}
-for label, home in (("sys.prefix/hf-home", os.path.join(sys.prefix, "hf-home")), ("hf_adapter_HF_HOME", os.path.join(sys.prefix, "hf-home"))):
-    os.environ["HF_HOME"] = home
-    try:
-        p = snapshot_download(sys.argv[2], revision=sys.argv[3], local_files_only=True, token=False,
-                              cache_dir=os.path.join(home, "hub"))
-        res["revision_resolution"][label] = {"hf_home": home, "realpath": os.path.realpath(home), "snapshot": p,
-            "ok": os.path.basename(p) == sys.argv[3], "token_file": os.path.exists(os.path.join(home, "token"))}
-    except Exception as e:
-        res["revision_resolution"][label] = {"hf_home": home, "ok": False, "error": f"{type(e).__name__}: {e}"}
-import torch, transformers
-res.update(torch=torch.__version__, torch_cuda=torch.version.cuda, transformers=transformers.__version__,
-           cuda_available=torch.cuda.is_available(), device_count=torch.cuda.device_count())
-if torch.cuda.is_available():
-    pr = torch.cuda.get_device_properties(0)
-    res.update(device_name=pr.name, device_uuid="GPU-" + str(getattr(pr, "uuid", "")),
-               device_total_mib=pr.total_memory / 2**20)
-print("PREFLIGHT_JSON " + json.dumps(res))
-"""
+    def preflight(self, e: str) -> bool:
+        """対象 e のインタープリタで版数と固定リビジョンのオフライン解決（sys.prefix/hf-home）を確かめ、
+        engines[e].environment に記録する。問題があれば False（理由は environment.problems）。"""
+        interp = self.interpreter_for(e)
         env = self.child_env()
-        r = run([self.a.python, "-B", "-c", code, "", MODEL_ID, MODEL_REVISION],
+        r = run([interp, "-B", "-c", PREFLIGHT_CODE, "", MODEL_ID, MODEL_REVISION],
                 timeout=300, env=env, cwd=str(ROOT))
         info = None
         for line in r["stdout"].splitlines():
@@ -231,7 +284,6 @@ print("PREFLIGHT_JSON " + json.dumps(res))
         if info is None:
             problems.append(f"preflight failed rc={r['returncode']}: {r['stderr'][-2000:]}")
         else:
-            self.prefix = info["prefix"]
             for k, v in info["revision_resolution"].items():
                 if not v.get("ok"):
                     problems.append(f"fixed revision not resolvable offline via {k}: {v}")
@@ -240,18 +292,36 @@ print("PREFLIGHT_JSON " + json.dumps(res))
             if info.get("device_count") != 1 or info.get("device_uuid") != self.a.gpu_uuid:
                 problems.append(f"CUDA sees {info.get('device_count')} device(s) uuid={info.get('device_uuid')}, "
                                 f"expected exactly {self.a.gpu_uuid}")
-        env_doc = {"interpreter": self.a.python, "preflight": info, "preflight_stderr": r["stderr"][-4000:],
-                   "preflight_returncode": r["returncode"], "problems": problems,
+            if e in NATIVE_ENGINES and getattr(self.a, "native_python", None):
+                for k, want in NATIVE_REQUIRED.items():
+                    got = info.get(k) or (info.get("package_versions") or {}).get(k)
+                    if got != want:
+                        problems.append(f"{k} {got!r} != required {want!r} for {e} (--native-python {interp})")
+        prefix = info["prefix"] if info is not None else None
+        env_doc = {"engine": e, "checked_at": now(), "interpreter": interp,
+                   "python": (info or {}).get("python"), "torch": (info or {}).get("torch"),
+                   "transformers": (info or {}).get("transformers"),
+                   "unavailable_reasons": {},
+                   "required": dict(NATIVE_REQUIRED) if e in NATIVE_ENGINES and getattr(self.a, "native_python", None)
+                   else {},
+                   "preflight": info, "preflight_stderr": r["stderr"][-4000:],
+                   "preflight_returncode": r["returncode"], "problems": problems, "ok": not problems,
                    "child_env": {k: env.get(k) for k in ("HF_HOME", "HF_HUB_OFFLINE", "USE_HUB_KERNELS",
                                                          "PYTHONDONTWRITEBYTECODE", "HF_HUB_DISABLE_IMPLICIT_TOKEN",
                                                          "TZ", "CUDA_VISIBLE_DEVICES", "TRANSFORMERS_OFFLINE")},
                    "token_vars_removed": list(HF_TOKEN_VARS),
                    "hf_adapter_HF_HOME": None, "hf_adapter_HF_HOME_realpath": None}
-        if info is not None:
-            env_doc["child_env"]["HF_HOME"] = str(Path(self.prefix) / "hf-home")
+        for k in ("python", "torch", "transformers"):
+            if env_doc[k] is None:
+                env_doc["unavailable_reasons"][k] = ((info or {}).get("unavailable_reasons") or {}).get(k) or (
+                    f"preflight produced no result (rc={r['returncode']})" if info is None else "not reported")
+        if prefix is not None:
+            env_doc["child_env"]["HF_HOME"] = str(Path(prefix) / "hf-home")
             env_doc["hf_adapter_HF_HOME"] = env_doc["child_env"]["HF_HOME"]
             env_doc["hf_adapter_HF_HOME_realpath"] = os.path.realpath(env_doc["hf_adapter_HF_HOME"])
-        self.run["environment"] = env_doc
+        self.prefixes[e] = prefix
+        self.run.setdefault("environments", {})[e] = env_doc
+        self.engine_entry(e)["environment"] = env_doc
         if not self.doc["environment"]:
             self.doc["environment"] = env_doc
         self.save()
@@ -291,7 +361,7 @@ print("PREFLIGHT_JSON " + json.dumps(res))
             time.sleep(self.a.wait_poll_s)
 
     def launch(self, e: str, contexts: list[int]) -> dict:
-        cmd = [self.a.python, "-B", str(MEASURE.relative_to(ROOT)), "--engine", e,
+        cmd = [self.interpreter_for(e), "-B", str(MEASURE.relative_to(ROOT)), "--engine", e,
                "--output", str((RAW / f"{e}.json").relative_to(ROOT)),
                "--smi-log", str((RAW / f"{e}.smi.log").relative_to(ROOT))]
         if contexts != list(CONTEXTS):
@@ -301,7 +371,7 @@ print("PREFLIGHT_JSON " + json.dumps(res))
         self.event(f"{e}: launch {' '.join(cmd)}", e)
         logf = open(RAW / f"{e}.log", "a", encoding="utf-8")
         lock = threading.Lock()
-        proc = subprocess.Popen(cmd, cwd=str(ROOT), env=self.child_env(), stdout=subprocess.PIPE,
+        proc = subprocess.Popen(cmd, cwd=str(ROOT), env=self.child_env(self.prefixes.get(e)), stdout=subprocess.PIPE,
                                 stderr=subprocess.PIPE, text=True, errors="replace", bufsize=1)
         att["pid"] = proc.pid
         self.save()
@@ -382,18 +452,27 @@ print("PREFLIGHT_JSON " + json.dumps(res))
         self.event(f"session start (resume={self.a.resume}) deadline={self.deadline.isoformat()}")
         self.hardware()
         self.smi_snapshot("session start")
-        env_ok = self.preflight()
         for e in self.a.engines.split(","):
             self.engine_entry(e)
             todo = self.pending_contexts(e)
             if not todo:
                 self.event(f"{e}: no pending contexts; skipped", e)
                 continue
-            if not env_ok:
-                why = f"environment failure before launch: {self.run['environment']['problems']}"
+            # CUDA を使うプリフライトの前に GPU の空きを確認する
+            self.smi_snapshot("before preflight", e)
+            free, why = self.wait_gpu_free(e)
+            if not free:
+                self.event(f"{e}: {why}", e)
+                self.classify(e, None, "not measured: " + why)
+                continue
+            self.event(f"{e}: preflight with {self.interpreter_for(e)}", e)
+            if not self.preflight(e):
+                why = (f"environment failure before launch ({self.interpreter_for(e)}): "
+                       f"{self.engine_entry(e)['environment']['problems']}")
                 self.event(f"{e}: {why}", e)
                 self.classify(e, None, why)
                 continue
+            # 計測子プロセスの起動直前にも空きを確認する
             self.smi_snapshot("before launch", e)
             free, why = self.wait_gpu_free(e)
             if not free:
@@ -412,7 +491,11 @@ print("PREFLIGHT_JSON " + json.dumps(res))
 
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="Run the same-day, same-GPU measurement session (HF -> backbone -> final).")
-    ap.add_argument("--python", required=True, help="interpreter used for every child (same env for all targets)")
+    ap.add_argument("--python", required=True, help="interpreter for the hf target (and for backbone/final when "
+                                                     "--native-python is omitted)")
+    ap.add_argument("--native-python", default=None,
+                    help="interpreter for backbone/final (default: --python); when given, their preflight requires "
+                         f"transformers {NATIVE_REQUIRED['transformers']} and torch {NATIVE_REQUIRED['torch']}")
     ap.add_argument("--gpu-uuid", required=True, help="GPU UUID (nvidia-smi -L), also set as CUDA_VISIBLE_DEVICES")
     ap.add_argument("--deadline", required=True, help="ISO time (Asia/Tokyo if no offset); stop launching/kill after")
     ap.add_argument("--engines", default=",".join(ENGINES), help="comma list, order kept (default hf,backbone,final)")
