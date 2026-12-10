@@ -1,0 +1,77 @@
+[session 2026-12-10T10:42:37.440+09:00] hf: launch /home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/bin/python -B task/final_bench/measure.py --engine hf --output task/final_bench/raw/hf.json --smi-log task/final_bench/raw/hf.smi.log
+2026-12-10T10:42:37.474+09:00 OUT [measure 10:42:37] start engine=hf contexts=[512, 4096, 32768] output=task/final_bench/raw/hf.json smi_log=task/final_bench/raw/hf.smi.log
+2026-12-10T10:42:37.510+09:00 OUT [measure 10:42:37] engine=hf contexts=[512, 4096, 32768] child results -> task/final_bench/raw/hf.json.baseline_result.tmp.json smi -> task/final_bench/raw/hf.smi.log
+2026-12-10T10:42:40.541+09:00 ERR 
+2026-12-10T10:42:40.783+09:00 ERR Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+2026-12-10T10:42:40.885+09:00 ERR Loading weights:   0%|          | 1/320 [00:00<01:16,  4.14it/s]
+2026-12-10T10:42:41.086+09:00 ERR Loading weights:  10%|▉         | 31/320 [00:00<00:02, 113.07it/s]
+2026-12-10T10:42:41.186+09:00 ERR Loading weights:  15%|█▌        | 49/320 [00:00<00:02, 101.10it/s]
+2026-12-10T10:42:41.307+09:00 ERR Loading weights:  35%|███▍      | 111/320 [00:00<00:00, 240.02it/s]
+2026-12-10T10:42:41.441+09:00 ERR Loading weights:  48%|████▊     | 152/320 [00:00<00:00, 271.01it/s]
+2026-12-10T10:42:41.583+09:00 ERR Loading weights:  60%|█████▉    | 191/320 [00:00<00:00, 278.01it/s]
+2026-12-10T10:42:41.708+09:00 ERR Loading weights:  72%|███████▎  | 232/320 [00:01<00:00, 281.61it/s]
+2026-12-10T10:42:41.846+09:00 ERR Loading weights:  85%|████████▌ | 273/320 [00:01<00:00, 295.04it/s]
+2026-12-10T10:42:41.849+09:00 ERR Loading weights:  96%|█████████▌| 307/320 [00:01<00:00, 279.97it/s]
+2026-12-10T10:42:41.849+09:00 ERR Loading weights: 100%|██████████| 320/320 [00:01<00:00, 244.67it/s]
+2026-12-10T10:42:41.880+09:00 OUT revision requested=2fc06364715b967f1860aea9cf38778875588b17 resolved_snapshot=/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/hf-home/hub/models--Qwen--Qwen3.5-0.8B/snapshots/2fc06364715b967f1860aea9cf38778875588b17
+2026-12-10T10:42:42.454+09:00 ERR [transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+2026-12-10T10:42:42.487+09:00 ERR [transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+2026-12-10T10:42:42.697+09:00 ERR [transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+2026-12-10T10:42:42.697+09:00 ERR [transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+2026-12-10T10:42:42.801+09:00 OUT linear attention trace: {"method": "sys.setprofile during an untimed 4-token generate (prefill + decode paths)", "called_functions": [{"qualname": "Qwen3_5GatedDeltaNet.forward", "file": "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 72}, {"qualname": "Qwen3_5RMSNormGated.forward", "file": "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 72}, {"qualname": "causal_conv1d_fn", "file": "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 18}, {"qualname": "causal_conv1d_forward", "file": "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 72}, {"qualname": "causal_conv1d_update", "file": "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 54}, {"qualname": "torch_chunk_gated_delta_rule", "file": "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 18}, {"qualname": "torch_chunk_gated_delta_rule.<locals>.<genexpr>", "file": "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 126}, {"qualname": "torch_recurrent_gated_delta_rule", "file": "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", "calls": 54}], "installed_packages": {"fla": false, "causal_conv1d": false, "kernels": true}}
+2026-12-10T10:42:42.802+09:00 OUT model=Qwen3_5ForCausalLM params=752393024 attn=sdpa
+2026-12-10T10:42:42.802+09:00 OUT eos_token_ids (stop disabled, still selectable): [248044, 248046]
+2026-12-10T10:42:43.708+09:00 OUT eos selectable check: {"prompt": "<|im_start|>user\nWhat is 2+2? Reply with just the number.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n", "max_new_tokens": 32, "generated_tokens": 32, "generated_ids": [19, 248046, 198, 248044, 248045, 74455, 198, 248068, 271, 248069, 271, 19, 248046, 198, 248044, 248045, 21134, 248046, 198, 248045, 74455, 198, 248068, 271, 248069, 271, 19, 248046, 198, 248044, 248045, 21134], "generated_text": "4<|im_end|>\n<|endoftext|><|im_start|>assistant\n<think>\n\n</think>\n\n4<|im_end|>\n<|endoftext|><|im_start|> Answer<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n4<|im_end|>\n<|endoftext|><|im_start|> Answer", "greedy_matches_raw_logit_argmax_all_steps": true, "greedy_matches_processed_score_argmax_all_steps": true, "eos_steps": [1, 3, 12, 14, 17, 27, 29], "eos_steps_where_eos_was_raw_logit_max": [1, 3, 12, 14, 17, 27, 29], "tokens_after_first_eos": 30}
+2026-12-10T10:42:43.709+09:00 OUT [measure 10:42:43] [512] context start (hf): prompt ids captured (512 tokens)
+2026-12-10T10:42:46.963+09:00 OUT [512] warmup 0: ttft_ms=64.68 total_ms=3250.72 gen=128
+2026-12-10T10:42:50.201+09:00 OUT [512] warmup 1: ttft_ms=56.59 total_ms=3238.12 gen=128
+2026-12-10T10:42:53.432+09:00 OUT [measure 10:42:53] [512] trial 0: path=hf_transformers output ids captured (128)
+2026-12-10T10:42:53.432+09:00 OUT [512] trial 0: ttft_ms=51.99 total_ms=3229.75 prefill_tok_s=9848.0 decode_tok_s=39.97
+2026-12-10T10:42:56.657+09:00 OUT [measure 10:42:56] [512] trial 1: path=hf_transformers output ids captured (128)
+2026-12-10T10:42:56.657+09:00 OUT [512] trial 1: ttft_ms=47.89 total_ms=3225.43 prefill_tok_s=10690.4 decode_tok_s=39.97
+2026-12-10T10:42:59.868+09:00 OUT [measure 10:42:59] [512] trial 2: path=hf_transformers output ids captured (128)
+2026-12-10T10:42:59.868+09:00 OUT [512] trial 2: ttft_ms=47.41 total_ms=3209.98 prefill_tok_s=10799.0 decode_tok_s=40.16
+2026-12-10T10:43:03.286+09:00 OUT [measure 10:43:03] [512] trial 3: path=hf_transformers output ids captured (128)
+2026-12-10T10:43:03.286+09:00 OUT [512] trial 3: ttft_ms=51.08 total_ms=3418.03 prefill_tok_s=10023.9 decode_tok_s=37.72
+2026-12-10T10:43:07.016+09:00 OUT [measure 10:43:07] [512] trial 4: path=hf_transformers output ids captured (128)
+2026-12-10T10:43:07.016+09:00 OUT [512] trial 4: ttft_ms=77.11 total_ms=3729.59 prefill_tok_s=6639.6 decode_tok_s=34.77
+2026-12-10T10:43:07.076+09:00 OUT [512] compute apps during trials: polls=17 unavailable=0 own_pid=1567202 listing_own_pid=17 with_other_apps=1 other=[{"time": "2026-12-10T10:43:02+0900", "rows": ["1, /llama-server, [N/A]"]}]
+2026-12-10T10:43:07.076+09:00 OUT [512] median ttft_ms=51.08 prefill_tok_s=10023.9 decode_tok_s=39.97 vram_peak_allocated_mib=1526.3
+2026-12-10T10:43:07.084+09:00 OUT [measure 10:43:07] [512] saved cell status=ok -> task/final_bench/raw/hf.json
+2026-12-10T10:43:07.084+09:00 OUT [measure 10:43:07] [4096] context start (hf): prompt ids captured (4096 tokens)
+2026-12-10T10:43:10.463+09:00 OUT [4096] warmup 0: ttft_ms=205.78 total_ms=3375.96 gen=128
+2026-12-10T10:43:13.835+09:00 OUT [4096] warmup 1: ttft_ms=207.73 total_ms=3372.28 gen=128
+2026-12-10T10:43:17.174+09:00 OUT [measure 10:43:17] [4096] trial 0: path=hf_transformers output ids captured (128)
+2026-12-10T10:43:17.174+09:00 OUT [4096] trial 0: ttft_ms=201.52 total_ms=3338.41 prefill_tok_s=20325.6 decode_tok_s=40.49
+2026-12-10T10:43:20.570+09:00 OUT [measure 10:43:20] [4096] trial 1: path=hf_transformers output ids captured (128)
+2026-12-10T10:43:20.570+09:00 OUT [4096] trial 1: ttft_ms=202.78 total_ms=3396.30 prefill_tok_s=20198.9 decode_tok_s=39.77
+2026-12-10T10:43:23.948+09:00 OUT [measure 10:43:23] [4096] trial 2: path=hf_transformers output ids captured (128)
+2026-12-10T10:43:23.948+09:00 OUT [4096] trial 2: ttft_ms=210.84 total_ms=3377.15 prefill_tok_s=19427.2 decode_tok_s=40.11
+2026-12-10T10:43:27.302+09:00 OUT [measure 10:43:27] [4096] trial 3: path=hf_transformers output ids captured (128)
+2026-12-10T10:43:27.302+09:00 OUT [4096] trial 3: ttft_ms=201.92 total_ms=3354.19 prefill_tok_s=20284.9 decode_tok_s=40.29
+2026-12-10T10:43:30.709+09:00 OUT [measure 10:43:30] [4096] trial 4: path=hf_transformers output ids captured (128)
+2026-12-10T10:43:30.709+09:00 OUT [4096] trial 4: ttft_ms=188.51 total_ms=3406.40 prefill_tok_s=21728.1 decode_tok_s=39.47
+2026-12-10T10:43:30.768+09:00 OUT [4096] compute apps during trials: polls=17 unavailable=0 own_pid=1567202 listing_own_pid=17 with_other_apps=0 other=[]
+2026-12-10T10:43:30.768+09:00 OUT [4096] median ttft_ms=201.92 prefill_tok_s=20284.9 decode_tok_s=40.11 vram_peak_allocated_mib=1961.6
+2026-12-10T10:43:30.813+09:00 OUT [measure 10:43:30] [4096] saved cell status=ok -> task/final_bench/raw/hf.json
+2026-12-10T10:43:30.813+09:00 OUT [measure 10:43:30] [32768] context start (hf): prompt ids captured (32768 tokens)
+2026-12-10T10:43:35.966+09:00 OUT [32768] warmup 0: ttft_ms=1975.87 total_ms=5145.56 gen=128
+2026-12-10T10:43:41.095+09:00 OUT [32768] warmup 1: ttft_ms=1902.83 total_ms=5129.23 gen=128
+2026-12-10T10:43:46.185+09:00 OUT [measure 10:43:46] [32768] trial 0: path=hf_transformers output ids captured (128)
+2026-12-10T10:43:46.185+09:00 OUT [32768] trial 0: ttft_ms=1905.14 total_ms=5089.18 prefill_tok_s=17199.8 decode_tok_s=39.89
+2026-12-10T10:43:51.374+09:00 OUT [measure 10:43:51] [32768] trial 1: path=hf_transformers output ids captured (128)
+2026-12-10T10:43:51.374+09:00 OUT [32768] trial 1: ttft_ms=1918.79 total_ms=5188.87 prefill_tok_s=17077.4 decode_tok_s=38.84
+2026-12-10T10:43:56.497+09:00 OUT [measure 10:43:56] [32768] trial 2: path=hf_transformers output ids captured (128)
+2026-12-10T10:43:56.497+09:00 OUT [32768] trial 2: ttft_ms=1912.89 total_ms=5122.74 prefill_tok_s=17130.1 decode_tok_s=39.57
+2026-12-10T10:44:01.696+09:00 OUT [measure 10:44:01] [32768] trial 3: path=hf_transformers output ids captured (128)
+2026-12-10T10:44:01.696+09:00 OUT [32768] trial 3: ttft_ms=1911.11 total_ms=5198.88 prefill_tok_s=17146.0 decode_tok_s=38.63
+2026-12-10T10:44:06.706+09:00 OUT [measure 10:44:06] [32768] trial 4: path=hf_transformers output ids captured (128)
+2026-12-10T10:44:06.706+09:00 OUT [32768] trial 4: ttft_ms=1889.56 total_ms=5010.07 prefill_tok_s=17341.6 decode_tok_s=40.70
+2026-12-10T10:44:06.758+09:00 OUT [32768] compute apps during trials: polls=26 unavailable=0 own_pid=1567202 listing_own_pid=26 with_other_apps=0 other=[]
+2026-12-10T10:44:06.758+09:00 OUT [32768] median ttft_ms=1911.11 prefill_tok_s=17146.0 decode_tok_s=39.57 vram_peak_allocated_mib=5453.0
+2026-12-10T10:44:06.791+09:00 OUT wrote task/final_bench/raw/hf.json.baseline_result.tmp.json
+2026-12-10T10:44:06.800+09:00 OUT [measure 10:44:06] [32768] saved cell status=ok -> task/final_bench/raw/hf.json
+2026-12-10T10:44:06.817+09:00 OUT [measure 10:44:06] done engine=hf rc=0
+[session 2026-12-10T10:44:07.456+09:00] hf: child exited rc=0
+[session 2026-12-10T10:45:40.307+09:00] hf: no pending contexts; skipped
+[session 2026-12-10T10:46:08.849+09:00] hf: no pending contexts; skipped
