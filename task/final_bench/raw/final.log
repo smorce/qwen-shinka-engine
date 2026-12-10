@@ -1,155 +1,40 @@
-[session 2026-12-10T10:44:12.223+09:00] final: launch /home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/bin/python -B task/final_bench/measure.py --engine final --output task/final_bench/raw/final.json --smi-log task/final_bench/raw/final.smi.log
-2026-12-10T10:44:12.258+09:00 OUT [measure 10:44:12] start engine=final contexts=[512, 4096, 32768] output=task/final_bench/raw/final.json smi_log=task/final_bench/raw/final.smi.log
-2026-12-10T10:44:14.480+09:00 ERR 
-2026-12-10T10:44:14.544+09:00 ERR Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
-2026-12-10T10:44:14.545+09:00 ERR Loading weights: 100%|██████████| 320/320 [00:00<00:00, 5003.07it/s]
-2026-12-10T10:44:14.988+09:00 OUT [measure 10:44:14] engine=final module=/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py model=Qwen3_5ForCausalLM int8=1 contexts=[512, 4096, 32768]
-2026-12-10T10:44:14.990+09:00 OUT [measure 10:44:14] [512] context start (final): prompt ids 512
-2026-12-10T10:44:15.208+09:00 OUT [measure 10:44:15] [512] failed during warmup (warmups=0 trials=0): AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'
-2026-12-10T10:44:15.209+09:00 OUT Traceback (most recent call last):
-2026-12-10T10:44:15.209+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 572, in run_native_cell
-2026-12-10T10:44:15.209+09:00 OUT     rec = runner.one_run(input_ids, n)
-2026-12-10T10:44:15.209+09:00 OUT           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:44:15.209+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 544, in one_run
-2026-12-10T10:44:15.209+09:00 OUT     out = self.mod.decode_greedy(self.model, input_ids, C.MAX_NEW_TOKENS,
-2026-12-10T10:44:15.209+09:00 OUT           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:44:15.209+09:00 OUT   File "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
-2026-12-10T10:44:15.209+09:00 OUT     return func(*args, **kwargs)
-2026-12-10T10:44:15.209+09:00 OUT            ^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:44:15.209+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py", line 1083, in decode_greedy
-2026-12-10T10:44:15.209+09:00 OUT     return _decode_greedy(model, input_ids, max_new_tokens, eos_token_id, return_logits, int8)
-2026-12-10T10:44:15.209+09:00 OUT            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:44:15.209+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py", line 1047, in _decode_greedy
-2026-12-10T10:44:15.209+09:00 OUT     state = _static_for(model, head, int8)
-2026-12-10T10:44:15.209+09:00 OUT             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:44:15.209+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py", line 903, in _static_for
-2026-12-10T10:44:15.209+09:00 OUT     state = _StaticDecoder(model.model, head, int8)
-2026-12-10T10:44:15.209+09:00 OUT             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:44:15.209+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py", line 680, in __init__
-2026-12-10T10:44:15.209+09:00 OUT     if layer.layer_type == "linear_attention":
-2026-12-10T10:44:15.209+09:00 OUT        ^^^^^^^^^^^^^^^^
-2026-12-10T10:44:15.209+09:00 OUT   File "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1940, in __getattr__
-2026-12-10T10:44:15.209+09:00 OUT     raise AttributeError(
-2026-12-10T10:44:15.209+09:00 OUT AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'
-2026-12-10T10:44:15.233+09:00 OUT [measure 10:44:15] [512] saved cell status=failed -> task/final_bench/raw/final.json
-2026-12-10T10:44:15.233+09:00 OUT [measure 10:44:15] measurement aborted: AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'
-2026-12-10T10:44:15.233+09:00 OUT Traceback (most recent call last):
-2026-12-10T10:44:15.234+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 715, in main
-2026-12-10T10:44:15.234+09:00 OUT     run_native(a.engine, store, contexts, a.smi_log)
-2026-12-10T10:44:15.234+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 689, in run_native
-2026-12-10T10:44:15.234+09:00 OUT     run_native_cell(engine, n, tok, runner, torch, smi_log, store)
-2026-12-10T10:44:15.234+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 572, in run_native_cell
-2026-12-10T10:44:15.234+09:00 OUT     rec = runner.one_run(input_ids, n)
-2026-12-10T10:44:15.234+09:00 OUT           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:44:15.234+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 544, in one_run
-2026-12-10T10:44:15.234+09:00 OUT     out = self.mod.decode_greedy(self.model, input_ids, C.MAX_NEW_TOKENS,
-2026-12-10T10:44:15.234+09:00 OUT           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:44:15.234+09:00 OUT   File "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
-2026-12-10T10:44:15.234+09:00 OUT     return func(*args, **kwargs)
-2026-12-10T10:44:15.234+09:00 OUT            ^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:44:15.234+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py", line 1083, in decode_greedy
-2026-12-10T10:44:15.234+09:00 OUT     return _decode_greedy(model, input_ids, max_new_tokens, eos_token_id, return_logits, int8)
-2026-12-10T10:44:15.234+09:00 OUT            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:44:15.234+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py", line 1047, in _decode_greedy
-2026-12-10T10:44:15.234+09:00 OUT     state = _static_for(model, head, int8)
-2026-12-10T10:44:15.234+09:00 OUT             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:44:15.234+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py", line 903, in _static_for
-2026-12-10T10:44:15.234+09:00 OUT     state = _StaticDecoder(model.model, head, int8)
-2026-12-10T10:44:15.234+09:00 OUT             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:44:15.234+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py", line 680, in __init__
-2026-12-10T10:44:15.234+09:00 OUT     if layer.layer_type == "linear_attention":
-2026-12-10T10:44:15.234+09:00 OUT        ^^^^^^^^^^^^^^^^
-2026-12-10T10:44:15.234+09:00 OUT   File "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1940, in __getattr__
-2026-12-10T10:44:15.234+09:00 OUT     raise AttributeError(
-2026-12-10T10:44:15.234+09:00 OUT AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'
-[session 2026-12-10T10:44:16.231+09:00] final: child exited rc=1
-[session 2026-12-10T10:45:44.928+09:00] final: launch /home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/bin/python -B task/final_bench/measure.py --engine final --output task/final_bench/raw/final.json --smi-log task/final_bench/raw/final.smi.log --contexts 4096,32768
-2026-12-10T10:45:44.962+09:00 OUT [measure 10:45:44] start engine=final contexts=[4096, 32768] output=task/final_bench/raw/final.json smi_log=task/final_bench/raw/final.smi.log
-2026-12-10T10:45:47.193+09:00 ERR 
-2026-12-10T10:45:47.255+09:00 ERR Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
-2026-12-10T10:45:47.255+09:00 ERR Loading weights: 100%|██████████| 320/320 [00:00<00:00, 5239.44it/s]
-2026-12-10T10:45:47.687+09:00 OUT [measure 10:45:47] engine=final module=/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py model=Qwen3_5ForCausalLM int8=1 contexts=[4096, 32768]
-2026-12-10T10:45:47.693+09:00 OUT [measure 10:45:47] [4096] context start (final): prompt ids 4096
-2026-12-10T10:45:47.895+09:00 OUT [measure 10:45:47] [4096] failed during warmup (warmups=0 trials=0): AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'
-2026-12-10T10:45:47.896+09:00 OUT Traceback (most recent call last):
-2026-12-10T10:45:47.896+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 572, in run_native_cell
-2026-12-10T10:45:47.896+09:00 OUT     rec = runner.one_run(input_ids, n)
-2026-12-10T10:45:47.896+09:00 OUT           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:45:47.896+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 544, in one_run
-2026-12-10T10:45:47.896+09:00 OUT     out = self.mod.decode_greedy(self.model, input_ids, C.MAX_NEW_TOKENS,
-2026-12-10T10:45:47.896+09:00 OUT           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:45:47.896+09:00 OUT   File "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
-2026-12-10T10:45:47.896+09:00 OUT     return func(*args, **kwargs)
-2026-12-10T10:45:47.896+09:00 OUT            ^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:45:47.896+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py", line 1083, in decode_greedy
-2026-12-10T10:45:47.896+09:00 OUT     return _decode_greedy(model, input_ids, max_new_tokens, eos_token_id, return_logits, int8)
-2026-12-10T10:45:47.896+09:00 OUT            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:45:47.896+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py", line 1047, in _decode_greedy
-2026-12-10T10:45:47.896+09:00 OUT     state = _static_for(model, head, int8)
-2026-12-10T10:45:47.896+09:00 OUT             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:45:47.896+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py", line 903, in _static_for
-2026-12-10T10:45:47.896+09:00 OUT     state = _StaticDecoder(model.model, head, int8)
-2026-12-10T10:45:47.896+09:00 OUT             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:45:47.896+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py", line 680, in __init__
-2026-12-10T10:45:47.896+09:00 OUT     if layer.layer_type == "linear_attention":
-2026-12-10T10:45:47.896+09:00 OUT        ^^^^^^^^^^^^^^^^
-2026-12-10T10:45:47.896+09:00 OUT   File "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1940, in __getattr__
-2026-12-10T10:45:47.896+09:00 OUT     raise AttributeError(
-2026-12-10T10:45:47.896+09:00 OUT AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'
-2026-12-10T10:45:47.920+09:00 OUT [measure 10:45:47] [4096] saved cell status=failed -> task/final_bench/raw/final.json
-2026-12-10T10:45:47.920+09:00 OUT [measure 10:45:47] measurement aborted: AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'
-2026-12-10T10:45:47.921+09:00 OUT Traceback (most recent call last):
-2026-12-10T10:45:47.921+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 715, in main
-2026-12-10T10:45:47.921+09:00 OUT     run_native(a.engine, store, contexts, a.smi_log)
-2026-12-10T10:45:47.921+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 689, in run_native
-2026-12-10T10:45:47.921+09:00 OUT     run_native_cell(engine, n, tok, runner, torch, smi_log, store)
-2026-12-10T10:45:47.921+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 572, in run_native_cell
-2026-12-10T10:45:47.921+09:00 OUT     rec = runner.one_run(input_ids, n)
-2026-12-10T10:45:47.921+09:00 OUT           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:45:47.921+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/final_bench/measure.py", line 544, in one_run
-2026-12-10T10:45:47.921+09:00 OUT     out = self.mod.decode_greedy(self.model, input_ids, C.MAX_NEW_TOKENS,
-2026-12-10T10:45:47.921+09:00 OUT           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:45:47.921+09:00 OUT   File "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
-2026-12-10T10:45:47.921+09:00 OUT     return func(*args, **kwargs)
-2026-12-10T10:45:47.921+09:00 OUT            ^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:45:47.921+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py", line 1083, in decode_greedy
-2026-12-10T10:45:47.921+09:00 OUT     return _decode_greedy(model, input_ids, max_new_tokens, eos_token_id, return_logits, int8)
-2026-12-10T10:45:47.921+09:00 OUT            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:45:47.921+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py", line 1047, in _decode_greedy
-2026-12-10T10:45:47.921+09:00 OUT     state = _static_for(model, head, int8)
-2026-12-10T10:45:47.921+09:00 OUT             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:45:47.921+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py", line 903, in _static_for
-2026-12-10T10:45:47.921+09:00 OUT     state = _StaticDecoder(model.model, head, int8)
-2026-12-10T10:45:47.921+09:00 OUT             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-2026-12-10T10:45:47.921+09:00 OUT   File "/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py", line 680, in __init__
-2026-12-10T10:45:47.921+09:00 OUT     if layer.layer_type == "linear_attention":
-2026-12-10T10:45:47.921+09:00 OUT        ^^^^^^^^^^^^^^^^
-2026-12-10T10:45:47.921+09:00 OUT   File "/home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1940, in __getattr__
-2026-12-10T10:45:47.921+09:00 OUT     raise AttributeError(
-2026-12-10T10:45:47.921+09:00 OUT AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'
-[session 2026-12-10T10:45:48.934+09:00] final: child exited rc=1
-[session 2026-12-10T10:46:50.505+09:00] final: launch /home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/bin/python -B task/final_bench/measure.py --engine final --output task/final_bench/raw/final.json --smi-log task/final_bench/raw/final.smi.log --contexts 32768
-2026-12-10T10:46:50.541+09:00 OUT [measure 10:46:50] start engine=final contexts=[32768] output=task/final_bench/raw/final.json smi_log=task/final_bench/raw/final.smi.log
-2026-12-10T10:46:52.875+09:00 ERR 
-2026-12-10T10:46:52.938+09:00 ERR Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
-2026-12-10T10:46:52.938+09:00 ERR Loading weights: 100%|██████████| 320/320 [00:00<00:00, 5071.31it/s]
-2026-12-10T10:46:53.595+09:00 OUT [measure 10:46:53] engine=final module=/home/smorce/agent-manager-local/swarm-worktrees/157886fdd169/T1/task/qwen_deltanet/initial.py model=Qwen3_5ForCausalLM int8=1 contexts=[32768]
-2026-12-10T10:46:53.634+09:00 OUT [measure 10:46:53] [32768] context start (final): prompt ids 32768
-2026-12-10T10:46:53.730+09:00 ERR /home/smorce/agent-manager-local/final-bench-env-aec82b94/.venv-hf/lib/python3.12/site-packages/transformers/utils/output_capturing.py:362: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3_5TextModel.forward`. Use `cache` instead.
-2026-12-10T10:46:53.730+09:00 ERR   outputs = func(self, *args, **kwargs)
-2026-12-10T10:46:53.846+09:00 ERR [transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
-2026-12-10T10:46:53.872+09:00 ERR [transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
-2026-12-10T10:46:55.740+09:00 ERR [transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
-2026-12-10T10:46:55.812+09:00 ERR [transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
-2026-12-10T10:46:55.813+09:00 ERR [transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
-2026-12-10T10:46:58.960+09:00 OUT [measure 10:46:58] [32768] warmup 0: path=eager_context_limit ttft_ms=2170.69 total_ms=5323.17 gen=128
-2026-12-10T10:47:04.061+09:00 OUT [measure 10:47:04] [32768] warmup 1: path=eager_context_limit ttft_ms=1964.22 total_ms=5101.54 gen=128
-2026-12-10T10:47:09.187+09:00 OUT [measure 10:47:09] [32768] trial 0: path=eager_context_limit ttft_ms=1990.26 total_ms=5125.14 prefill_tok_s=16464.1 decode_tok_s=40.51
-2026-12-10T10:47:14.229+09:00 OUT [measure 10:47:14] [32768] trial 1: path=eager_context_limit ttft_ms=1931.63 total_ms=5042.04 prefill_tok_s=16963.9 decode_tok_s=40.83
-2026-12-10T10:47:19.307+09:00 OUT [measure 10:47:19] [32768] trial 2: path=eager_context_limit ttft_ms=1982.25 total_ms=5077.39 prefill_tok_s=16530.7 decode_tok_s=41.03
-2026-12-10T10:47:24.319+09:00 OUT [measure 10:47:24] [32768] trial 3: path=eager_context_limit ttft_ms=1912.13 total_ms=5011.47 prefill_tok_s=17136.9 decode_tok_s=40.98
-2026-12-10T10:47:29.394+09:00 OUT [measure 10:47:29] [32768] trial 4: path=eager_context_limit ttft_ms=1919.97 total_ms=5075.35 prefill_tok_s=17066.9 decode_tok_s=40.25
-2026-12-10T10:47:29.436+09:00 OUT [measure 10:47:29] [32768] median ttft_ms=1931.63 decode_tok_s=40.83 paths=['eager_context_limit'] vram_peak_allocated_mib=6916.1 polls=26 with_other_apps=0
-2026-12-10T10:47:29.445+09:00 OUT [measure 10:47:29] [32768] saved cell status=ok -> task/final_bench/raw/final.json
-2026-12-10T10:47:29.486+09:00 OUT [measure 10:47:29] done engine=final rc=0
-[session 2026-12-10T10:47:30.516+09:00] final: child exited rc=0
+[session 2026-12-10T11:07:32.230+09:00] final: preflight with /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python
+[session 2026-12-10T11:07:33.794+09:00] final: launch /home/smorce/agent-manager-projects/qwen-shinka-engine/task/qwen/.venv/bin/python -B task/final_bench/measure.py --engine final --output task/final_bench/raw/final.json --smi-log task/final_bench/raw/final.smi.log
+2026-12-10T11:07:33.828+09:00 OUT [measure 11:07:33] start engine=final contexts=[512, 4096, 32768] output=task/final_bench/raw/final.json smi_log=task/final_bench/raw/final.smi.log
+2026-12-10T11:07:36.205+09:00 ERR [transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+2026-12-10T11:07:36.260+09:00 ERR 
+2026-12-10T11:07:36.323+09:00 ERR Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]
+2026-12-10T11:07:36.323+09:00 ERR Loading weights: 100%|██████████| 320/320 [00:00<00:00, 5104.29it/s]
+2026-12-10T11:07:38.433+09:00 OUT [measure 11:07:38] engine=final module=/home/smorce/agent-manager-local/swarm-worktrees/84d5e403e9c1/T3/task/qwen_deltanet/initial.py model=Qwen3_5ForCausalLM int8=1 contexts=[512, 4096, 32768]
+2026-12-10T11:07:38.437+09:00 OUT [measure 11:07:38] [512] context start (final): prompt ids 512
+2026-12-10T11:07:40.652+09:00 OUT [measure 11:07:40] [512] warmup 0: path=static_graph ttft_ms=1819.26 total_ms=2214.84 gen=128
+2026-12-10T11:07:41.103+09:00 OUT [measure 11:07:41] [512] warmup 1: path=static_graph ttft_ms=56.91 total_ms=450.64 gen=128
+2026-12-10T11:07:41.562+09:00 OUT [measure 11:07:41] [512] trial 0: path=static_graph ttft_ms=66.85 total_ms=458.41 prefill_tok_s=7658.6 decode_tok_s=324.35
+2026-12-10T11:07:42.013+09:00 OUT [measure 11:07:42] [512] trial 1: path=static_graph ttft_ms=57.79 total_ms=450.24 prefill_tok_s=8859.4 decode_tok_s=323.61
+2026-12-10T11:07:42.465+09:00 OUT [measure 11:07:42] [512] trial 2: path=static_graph ttft_ms=56.90 total_ms=452.16 prefill_tok_s=8998.1 decode_tok_s=321.31
+2026-12-10T11:07:42.920+09:00 OUT [measure 11:07:42] [512] trial 3: path=static_graph ttft_ms=57.98 total_ms=454.44 prefill_tok_s=8830.9 decode_tok_s=320.34
+2026-12-10T11:07:43.373+09:00 OUT [measure 11:07:43] [512] trial 4: path=static_graph ttft_ms=57.13 total_ms=453.22 prefill_tok_s=8962.0 decode_tok_s=320.64
+2026-12-10T11:07:43.429+09:00 OUT [measure 11:07:43] [512] median ttft_ms=57.79 decode_tok_s=321.31 paths=['static_graph'] vram_peak_allocated_mib=3430.7 polls=4 with_other_apps=0
+2026-12-10T11:07:43.432+09:00 OUT [measure 11:07:43] [512] saved cell status=ok -> task/final_bench/raw/final.json
+2026-12-10T11:07:43.437+09:00 OUT [measure 11:07:43] [4096] context start (final): prompt ids 4096
+2026-12-10T11:07:44.086+09:00 OUT [measure 11:07:44] [4096] warmup 0: path=static_graph ttft_ms=252.66 total_ms=646.81 gen=128
+2026-12-10T11:07:44.726+09:00 OUT [measure 11:07:44] [4096] warmup 1: path=static_graph ttft_ms=244.35 total_ms=639.86 gen=128
+2026-12-10T11:07:45.361+09:00 OUT [measure 11:07:45] [4096] trial 0: path=static_graph ttft_ms=240.91 total_ms=633.95 prefill_tok_s=17002.2 decode_tok_s=323.12
+2026-12-10T11:07:46.001+09:00 OUT [measure 11:07:45] [4096] trial 1: path=static_graph ttft_ms=246.43 total_ms=639.81 prefill_tok_s=16621.6 decode_tok_s=322.84
+2026-12-10T11:07:46.657+09:00 OUT [measure 11:07:46] [4096] trial 2: path=static_graph ttft_ms=264.35 total_ms=656.29 prefill_tok_s=15494.5 decode_tok_s=324.03
+2026-12-10T11:07:47.289+09:00 OUT [measure 11:07:47] [4096] trial 3: path=static_graph ttft_ms=238.34 total_ms=631.47 prefill_tok_s=17185.8 decode_tok_s=323.05
+2026-12-10T11:07:47.919+09:00 OUT [measure 11:07:47] [4096] trial 4: path=static_graph ttft_ms=238.95 total_ms=630.10 prefill_tok_s=17141.8 decode_tok_s=324.68
+2026-12-10T11:07:47.981+09:00 OUT [measure 11:07:47] [4096] median ttft_ms=240.91 decode_tok_s=323.12 paths=['static_graph'] vram_peak_allocated_mib=3810.6 polls=5 with_other_apps=0
+2026-12-10T11:07:47.984+09:00 OUT [measure 11:07:47] [4096] saved cell status=ok -> task/final_bench/raw/final.json
+2026-12-10T11:07:48.037+09:00 OUT [measure 11:07:48] [32768] context start (final): prompt ids 32768
+2026-12-10T11:07:53.843+09:00 OUT [measure 11:07:53] [32768] warmup 0: path=eager_context_limit ttft_ms=2881.56 total_ms=5798.43 gen=128
+2026-12-10T11:07:59.616+09:00 OUT [measure 11:07:59] [32768] warmup 1: path=eager_context_limit ttft_ms=2808.73 total_ms=5772.74 gen=128
+2026-12-10T11:08:05.464+09:00 OUT [measure 11:08:05] [32768] trial 0: path=eager_context_limit ttft_ms=2850.08 total_ms=5847.67 prefill_tok_s=11497.2 decode_tok_s=42.37
+2026-12-10T11:08:11.146+09:00 OUT [measure 11:08:11] [32768] trial 1: path=eager_context_limit ttft_ms=2770.71 total_ms=5681.89 prefill_tok_s=11826.6 decode_tok_s=43.62
+2026-12-10T11:08:16.974+09:00 OUT [measure 11:08:16] [32768] trial 2: path=eager_context_limit ttft_ms=2803.35 total_ms=5828.13 prefill_tok_s=11688.9 decode_tok_s=41.99
+2026-12-10T11:08:22.842+09:00 OUT [measure 11:08:22] [32768] trial 3: path=eager_context_limit ttft_ms=2846.49 total_ms=5867.76 prefill_tok_s=11511.7 decode_tok_s=42.04
+2026-12-10T11:08:28.625+09:00 OUT [measure 11:08:28] [32768] trial 4: path=eager_context_limit ttft_ms=2829.13 total_ms=5783.20 prefill_tok_s=11582.4 decode_tok_s=42.99
+2026-12-10T11:08:28.686+09:00 OUT [measure 11:08:28] [32768] median ttft_ms=2829.13 decode_tok_s=42.37 paths=['eager_context_limit'] vram_peak_allocated_mib=6848.9 polls=29 with_other_apps=0
+2026-12-10T11:08:28.695+09:00 OUT [measure 11:08:28] [32768] saved cell status=ok -> task/final_bench/raw/final.json
+2026-12-10T11:08:28.746+09:00 OUT [measure 11:08:28] done engine=final rc=0
+[session 2026-12-10T11:08:29.807+09:00] final: child exited rc=0

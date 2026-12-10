@@ -1,18 +1,20 @@
 # FINAL_BENCH: HF・土台・最終の比較（同日・同一GPU）
 
-セッション `20261210-104235-771c41ed`／2026-12-10T10:42:35+09:00 〜 2026-12-10T10:47:30+09:00／GPU NVIDIA GeForce RTX 4090（GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae, 24564 MiB）／ドライバ 528.24／CUDA（nvidia-smi）12.0
+セッション `20261210-110449-bb662f69`／2026-12-10T11:04:49+09:00 〜 2026-12-10T11:08:30+09:00／GPU NVIDIA GeForce RTX 4090（GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae, 24564 MiB）／ドライバ 528.24／CUDA（nvidia-smi）12.0
+
+状態 `complete`
 
 | 対象 | 入力トークン | 経路／未測定理由 | TTFT 中央値 ms／IQR | decode 中央値 tok/s／IQR | prefill 中央値 tok/s | VRAM allocated／reserved MiB | HF 一致率 |
 |---|---:|---|---:|---:|---:|---:|---:|
-| HF transformers | 512 | 未測定・失敗: interference: other compute processes detected by nvidia-smi during trials (1 polls)（[生ログ](raw/hf.log)） | — | — | — | — | — |
-| HF transformers | 4,096 | hf_transformers | 201.92／1.26 | 40.1／0.5 | 20,285 | 1,961.6／2,058.0 | 1.0000 |
-| HF transformers | 32,768 | hf_transformers | 1,911.11／7.75 | 39.6／1.0 | 17,146 | 5,453.0／6,074.0 | 1.0000 |
-| 土台 (backbone) | 512 | 未測定・失敗: AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'（[生ログ](raw/backbone.log)） | — | — | — | — | — |
-| 土台 (backbone) | 4,096 | 未測定・失敗: AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'（[生ログ](raw/backbone.log)） | — | — | — | — | — |
-| 土台 (backbone) | 32,768 | eagerフォールバック時の実測 (eager_context_limit) | 1,938.70／6.86 | 39.6／1.3 | 16,902 | 5,475.6／6,138.0 | 1.0000 |
-| 最終 (final) | 512 | 未測定・失敗: AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'（[生ログ](raw/final.log)） | — | — | — | — | — |
-| 最終 (final) | 4,096 | 未測定・失敗: AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'（[生ログ](raw/final.log)） | — | — | — | — | — |
-| 最終 (final) | 32,768 | eagerフォールバック時の実測 (eager_context_limit) | 1,931.63／62.28 | 40.8／0.5 | 16,964 | 6,916.1／7,740.0 | 0.4609 |
+| HF transformers | 512 | hf_transformers | 50.17／2.68 | 38.8／0.3 | 10,205 | 1,526.3／1,548.0 | 1.0000 |
+| HF transformers | 4,096 | hf_transformers | 207.78／6.23 | 37.5／1.2 | 19,713 | 1,961.6／2,058.0 | 1.0000 |
+| HF transformers | 32,768 | hf_transformers | 1,925.16／26.77 | 38.5／0.2 | 17,021 | 5,453.0／6,074.0 | 1.0000 |
+| 土台 (backbone) | 512 | static_graph | 129.86／4.22 | 210.6／0.7 | 3,943 | 1,992.1／2,110.0 | 0.0859 |
+| 土台 (backbone) | 4,096 | static_graph | 311.15／12.10 | 210.6／1.3 | 13,164 | 2,372.2／2,544.0 | 1.0000 |
+| 土台 (backbone) | 32,768 | eagerフォールバック時の実測 (eager_context_limit) | 2,819.13／16.64 | 42.8／1.0 | 11,623 | 5,409.3／7,066.0 | 0.8672 |
+| 最終 (final) | 512 | static_graph | 57.79／0.85 | 321.3／3.0 | 8,859 | 3,430.7／3,722.0 | 0.0547 |
+| 最終 (final) | 4,096 | static_graph | 240.91／7.48 | 323.1／1.0 | 17,002 | 3,810.6／4,150.0 | 0.5078 |
+| 最終 (final) | 32,768 | eagerフォールバック時の実測 (eager_context_limit) | 2,829.13／43.14 | 42.4／1.0 | 11,582 | 6,848.9／8,666.0 | 0.8672 |
 
 注:
 - vLLM は再実行していない。2026-12-04 の task/baseline/vllm/reference/results.json を参考記録として引用する（同日・同一セッションの計測ではない）。
@@ -24,4 +26,4 @@
 - 干渉（他 compute プロセス検出・対象の重複実行）のあるセルは失敗扱いとし、数値は evidence に残す。
 - 未測定・失敗セルの数値は 0 で埋めず null とする。
 - 参照: vLLM 参考記録 `task/baseline/vllm/reference/results.json`（2026-12-04）、全試行と要約値は `FINAL_BENCH.json`、原データは `raw/`。
-- nvidia-smi 可視性: own_pid_not_listed, unknown, visible（詳細は各セルの smi_visibility）。
+- nvidia-smi 可視性: visible（詳細は各セルの smi_visibility）。
