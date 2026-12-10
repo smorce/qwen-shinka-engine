@@ -1,7 +1,7 @@
 # qwen-shinka-engine
 
 Qwen/Qwen3.5-0.8B 専用推論プログラム（カーネル／デコード手順）を SakanaAI/ShinkaEvolve で進化させるプロジェクト。
-開発は 自作のエージェント管理ツールのスウォーム、実行はこのPC（WSL2 / RTX 4090）単体。
+開発は自作のエージェント管理ツールのスウォーム、実行はこのPC（WSL2 / RTX 4090）単体。
 
 ## 絶対条件
 - 従量課金ゼロ：変異は Claude Code Pro / Codex Plus / Antigravity Free のサブスクのみ。Gemini API 不使用。評価はローカル実行のみ。
