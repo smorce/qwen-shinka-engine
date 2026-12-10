@@ -44,7 +44,7 @@ MODEL_ID = "Qwen/Qwen3.5-0.8B"
 MODEL_REVISION = "2fc06364715b967f1860aea9cf38778875588b17"
 HF_TOKEN_VARS = ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HF_TOKEN_PATH", "HF_HUB_CACHE",
                  "HUGGINGFACE_HUB_CACHE", "TRANSFORMERS_CACHE", "HF_MODULES_CACHE", "HF_XET_CACHE")
-HF_ADAPTER_HF_HOME = ROOT / "task" / "baseline" / ".venv-hf" / "hf-home"  # measure.py の HF 側の固定値
+# measure.py の HF 側は子インタープリタの sys.prefix/hf-home を使う（ベースライン配下の .venv-hf は参照しない）。
 
 
 def now() -> str:
@@ -202,7 +202,7 @@ res = {"python": sys.version, "executable": sys.executable, "prefix": sys.prefix
 res["packages"] = {d.metadata["Name"]: d.version for d in md.distributions()}
 from huggingface_hub import snapshot_download
 res["revision_resolution"] = {}
-for label, home in (("sys.prefix/hf-home", os.path.join(sys.prefix, "hf-home")), ("hf_adapter_HF_HOME", sys.argv[1])):
+for label, home in (("sys.prefix/hf-home", os.path.join(sys.prefix, "hf-home")), ("hf_adapter_HF_HOME", os.path.join(sys.prefix, "hf-home"))):
     os.environ["HF_HOME"] = home
     try:
         p = snapshot_download(sys.argv[2], revision=sys.argv[3], local_files_only=True, token=False,
@@ -221,7 +221,7 @@ if torch.cuda.is_available():
 print("PREFLIGHT_JSON " + json.dumps(res))
 """
         env = self.child_env()
-        r = run([self.a.python, "-B", "-c", code, str(HF_ADAPTER_HF_HOME), MODEL_ID, MODEL_REVISION],
+        r = run([self.a.python, "-B", "-c", code, "", MODEL_ID, MODEL_REVISION],
                 timeout=300, env=env, cwd=str(ROOT))
         info = None
         for line in r["stdout"].splitlines():
@@ -246,10 +246,11 @@ print("PREFLIGHT_JSON " + json.dumps(res))
                                                          "PYTHONDONTWRITEBYTECODE", "HF_HUB_DISABLE_IMPLICIT_TOKEN",
                                                          "TZ", "CUDA_VISIBLE_DEVICES", "TRANSFORMERS_OFFLINE")},
                    "token_vars_removed": list(HF_TOKEN_VARS),
-                   "hf_adapter_HF_HOME": str(HF_ADAPTER_HF_HOME),
-                   "hf_adapter_HF_HOME_realpath": os.path.realpath(HF_ADAPTER_HF_HOME)}
+                   "hf_adapter_HF_HOME": None, "hf_adapter_HF_HOME_realpath": None}
         if info is not None:
             env_doc["child_env"]["HF_HOME"] = str(Path(self.prefix) / "hf-home")
+            env_doc["hf_adapter_HF_HOME"] = env_doc["child_env"]["HF_HOME"]
+            env_doc["hf_adapter_HF_HOME_realpath"] = os.path.realpath(env_doc["hf_adapter_HF_HOME"])
         self.run["environment"] = env_doc
         if not self.doc["environment"]:
             self.doc["environment"] = env_doc

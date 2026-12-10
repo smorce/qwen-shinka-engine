@@ -1,0 +1,1 @@
+[session 2026-12-10T10:28:00.668+09:00] backbone: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)

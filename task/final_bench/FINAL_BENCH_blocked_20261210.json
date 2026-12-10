@@ -1,0 +1,534 @@
+{
+  "schema": "final_bench_report/v1",
+  "session": {
+    "session_id": "20261210-094227-0f0c66f8",
+    "started_at": "2026-12-10T09:42:27+09:00",
+    "finished_at": "2026-12-10T10:28:01+09:00",
+    "date": "2026-12-10",
+    "hardware": {
+      "gpu_name": {
+        "value": "NVIDIA GeForce RTX 4090"
+      },
+      "gpu_uuid": {
+        "value": "GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae"
+      },
+      "gpu_memory_total_mib": {
+        "value": 24564
+      },
+      "driver_version": {
+        "value": "528.24"
+      },
+      "cuda_version": {
+        "value": "12.0"
+      }
+    }
+  },
+  "conditions": {
+    "model": "Qwen/Qwen3.5-0.8B",
+    "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "dtype": "bfloat16",
+    "batch_size": 1,
+    "do_sample": false,
+    "greedy": true,
+    "max_new_tokens": 128,
+    "ignore_eos": true,
+    "warmup": 2,
+    "trials": 5,
+    "contexts": [
+      512,
+      4096,
+      32768
+    ],
+    "engine_order": [
+      "hf",
+      "backbone",
+      "final"
+    ],
+    "prompt": "task/baseline/common.py build_prompt + task/baseline/prompts.json",
+    "quartiles": "statistics.quantiles(n=4, method='inclusive')",
+    "decode_tok_s": "127 / ((total_ms - ttft_ms) / 1000)",
+    "prefill_tok_s": "prompt_tokens / (ttft_ms / 1000)"
+  },
+  "engines": [
+    {
+      "engine": "hf",
+      "label": "HF transformers",
+      "code_path": "task/baseline/bench_hf.py",
+      "source_sha256": null,
+      "git_commit": null,
+      "model": null,
+      "model_revision": null,
+      "model_loaded_commit": null,
+      "config": {},
+      "env": {
+        "python": {
+          "value": null,
+          "reason": "missing file hf.json"
+        },
+        "torch": {
+          "value": null,
+          "reason": "missing file hf.json"
+        },
+        "torch_cuda": {
+          "value": null,
+          "reason": "missing file hf.json"
+        },
+        "transformers": {
+          "value": null,
+          "reason": "missing file hf.json"
+        },
+        "triton": {
+          "value": null,
+          "reason": "missing file hf.json"
+        },
+        "gpu": {
+          "value": null,
+          "reason": "missing file hf.json"
+        },
+        "driver": {
+          "value": null,
+          "reason": "missing file hf.json"
+        },
+        "platform": null,
+        "executable": null
+      },
+      "run": {
+        "status": "not_measured",
+        "reason": "512: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T09:42:32+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed); 4096: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T09:42:32+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed); 32768: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T09:42:32+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+        "context_reasons": {
+          "512": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T09:42:32+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+          "4096": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T09:42:32+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+          "32768": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T09:42:32+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)"
+        }
+      },
+      "child_sessions": null,
+      "superseded_cells_count": 0,
+      "raw": {
+        "json": "task/final_bench/raw/hf.json",
+        "log": "task/final_bench/raw/hf.log",
+        "smi_log": "task/final_bench/raw/hf.smi.log",
+        "json_error": "missing file hf.json",
+        "log_nonempty": true,
+        "smi_log_nonempty": true
+      }
+    },
+    {
+      "engine": "backbone",
+      "label": "土台 (backbone)",
+      "code_path": null,
+      "source_sha256": null,
+      "git_commit": null,
+      "model": null,
+      "model_revision": null,
+      "model_loaded_commit": null,
+      "config": {},
+      "env": {
+        "python": {
+          "value": null,
+          "reason": "missing file backbone.json"
+        },
+        "torch": {
+          "value": null,
+          "reason": "missing file backbone.json"
+        },
+        "torch_cuda": {
+          "value": null,
+          "reason": "missing file backbone.json"
+        },
+        "transformers": {
+          "value": null,
+          "reason": "missing file backbone.json"
+        },
+        "triton": {
+          "value": null,
+          "reason": "missing file backbone.json"
+        },
+        "gpu": {
+          "value": null,
+          "reason": "missing file backbone.json"
+        },
+        "driver": {
+          "value": null,
+          "reason": "missing file backbone.json"
+        },
+        "platform": null,
+        "executable": null
+      },
+      "run": {
+        "status": "not_measured",
+        "reason": "512: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed); 4096: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed); 32768: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+        "context_reasons": {
+          "512": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+          "4096": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+          "32768": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)"
+        }
+      },
+      "child_sessions": null,
+      "superseded_cells_count": 0,
+      "raw": {
+        "json": "task/final_bench/raw/backbone.json",
+        "log": "task/final_bench/raw/backbone.log",
+        "smi_log": "task/final_bench/raw/backbone.smi.log",
+        "json_error": "missing file backbone.json",
+        "log_nonempty": true,
+        "smi_log_nonempty": true
+      }
+    },
+    {
+      "engine": "final",
+      "label": "最終 (final)",
+      "code_path": null,
+      "source_sha256": null,
+      "git_commit": null,
+      "model": null,
+      "model_revision": null,
+      "model_loaded_commit": null,
+      "config": {},
+      "env": {
+        "python": {
+          "value": null,
+          "reason": "missing file final.json"
+        },
+        "torch": {
+          "value": null,
+          "reason": "missing file final.json"
+        },
+        "torch_cuda": {
+          "value": null,
+          "reason": "missing file final.json"
+        },
+        "transformers": {
+          "value": null,
+          "reason": "missing file final.json"
+        },
+        "triton": {
+          "value": null,
+          "reason": "missing file final.json"
+        },
+        "gpu": {
+          "value": null,
+          "reason": "missing file final.json"
+        },
+        "driver": {
+          "value": null,
+          "reason": "missing file final.json"
+        },
+        "platform": null,
+        "executable": null
+      },
+      "run": {
+        "status": "not_measured",
+        "reason": "512: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed); 4096: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed); 32768: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+        "context_reasons": {
+          "512": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+          "4096": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+          "32768": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)"
+        }
+      },
+      "child_sessions": null,
+      "superseded_cells_count": 0,
+      "raw": {
+        "json": "task/final_bench/raw/final.json",
+        "log": "task/final_bench/raw/final.log",
+        "smi_log": "task/final_bench/raw/final.smi.log",
+        "json_error": "missing file final.json",
+        "log_nonempty": true,
+        "smi_log_nonempty": true
+      }
+    }
+  ],
+  "cells": [
+    {
+      "engine": "hf",
+      "context": 512,
+      "status": "failed",
+      "reason": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T09:42:32+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+      "source": "session.json",
+      "log": "task/final_bench/raw/hf.log",
+      "path": null,
+      "path_label": "",
+      "trials": [],
+      "summary": null,
+      "vram_peak_allocated_mib": null,
+      "vram_peak_reserved_mib": null,
+      "smi_visibility": {
+        "status": "unknown",
+        "note": "gpu_poll_summary missing"
+      },
+      "smi_log": "task/final_bench/raw/hf.smi.log",
+      "output_identity": null,
+      "hf_match": {
+        "status": "not_applicable",
+        "rate": null,
+        "reason": "cell is not a valid measurement"
+      }
+    },
+    {
+      "engine": "hf",
+      "context": 4096,
+      "status": "failed",
+      "reason": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T09:42:32+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+      "source": "session.json",
+      "log": "task/final_bench/raw/hf.log",
+      "path": null,
+      "path_label": "",
+      "trials": [],
+      "summary": null,
+      "vram_peak_allocated_mib": null,
+      "vram_peak_reserved_mib": null,
+      "smi_visibility": {
+        "status": "unknown",
+        "note": "gpu_poll_summary missing"
+      },
+      "smi_log": "task/final_bench/raw/hf.smi.log",
+      "output_identity": null,
+      "hf_match": {
+        "status": "not_applicable",
+        "rate": null,
+        "reason": "cell is not a valid measurement"
+      }
+    },
+    {
+      "engine": "hf",
+      "context": 32768,
+      "status": "failed",
+      "reason": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T09:42:32+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+      "source": "session.json",
+      "log": "task/final_bench/raw/hf.log",
+      "path": null,
+      "path_label": "",
+      "trials": [],
+      "summary": null,
+      "vram_peak_allocated_mib": null,
+      "vram_peak_reserved_mib": null,
+      "smi_visibility": {
+        "status": "unknown",
+        "note": "gpu_poll_summary missing"
+      },
+      "smi_log": "task/final_bench/raw/hf.smi.log",
+      "output_identity": null,
+      "hf_match": {
+        "status": "not_applicable",
+        "rate": null,
+        "reason": "cell is not a valid measurement"
+      }
+    },
+    {
+      "engine": "backbone",
+      "context": 512,
+      "status": "failed",
+      "reason": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+      "source": "session.json",
+      "log": "task/final_bench/raw/backbone.log",
+      "path": null,
+      "path_label": "",
+      "trials": [],
+      "summary": null,
+      "vram_peak_allocated_mib": null,
+      "vram_peak_reserved_mib": null,
+      "smi_visibility": {
+        "status": "unknown",
+        "note": "gpu_poll_summary missing"
+      },
+      "smi_log": "task/final_bench/raw/backbone.smi.log",
+      "output_identity": null,
+      "hf_match": {
+        "status": "not_applicable",
+        "rate": null,
+        "reason": "cell is not a valid measurement"
+      }
+    },
+    {
+      "engine": "backbone",
+      "context": 4096,
+      "status": "failed",
+      "reason": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+      "source": "session.json",
+      "log": "task/final_bench/raw/backbone.log",
+      "path": null,
+      "path_label": "",
+      "trials": [],
+      "summary": null,
+      "vram_peak_allocated_mib": null,
+      "vram_peak_reserved_mib": null,
+      "smi_visibility": {
+        "status": "unknown",
+        "note": "gpu_poll_summary missing"
+      },
+      "smi_log": "task/final_bench/raw/backbone.smi.log",
+      "output_identity": null,
+      "hf_match": {
+        "status": "not_applicable",
+        "rate": null,
+        "reason": "cell is not a valid measurement"
+      }
+    },
+    {
+      "engine": "backbone",
+      "context": 32768,
+      "status": "failed",
+      "reason": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+      "source": "session.json",
+      "log": "task/final_bench/raw/backbone.log",
+      "path": null,
+      "path_label": "",
+      "trials": [],
+      "summary": null,
+      "vram_peak_allocated_mib": null,
+      "vram_peak_reserved_mib": null,
+      "smi_visibility": {
+        "status": "unknown",
+        "note": "gpu_poll_summary missing"
+      },
+      "smi_log": "task/final_bench/raw/backbone.smi.log",
+      "output_identity": null,
+      "hf_match": {
+        "status": "not_applicable",
+        "rate": null,
+        "reason": "cell is not a valid measurement"
+      }
+    },
+    {
+      "engine": "final",
+      "context": 512,
+      "status": "failed",
+      "reason": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+      "source": "session.json",
+      "log": "task/final_bench/raw/final.log",
+      "path": null,
+      "path_label": "",
+      "trials": [],
+      "summary": null,
+      "vram_peak_allocated_mib": null,
+      "vram_peak_reserved_mib": null,
+      "smi_visibility": {
+        "status": "unknown",
+        "note": "gpu_poll_summary missing"
+      },
+      "smi_log": "task/final_bench/raw/final.smi.log",
+      "output_identity": null,
+      "hf_match": {
+        "status": "not_applicable",
+        "rate": null,
+        "reason": "cell is not a valid measurement"
+      }
+    },
+    {
+      "engine": "final",
+      "context": 4096,
+      "status": "failed",
+      "reason": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+      "source": "session.json",
+      "log": "task/final_bench/raw/final.log",
+      "path": null,
+      "path_label": "",
+      "trials": [],
+      "summary": null,
+      "vram_peak_allocated_mib": null,
+      "vram_peak_reserved_mib": null,
+      "smi_visibility": {
+        "status": "unknown",
+        "note": "gpu_poll_summary missing"
+      },
+      "smi_log": "task/final_bench/raw/final.smi.log",
+      "output_identity": null,
+      "hf_match": {
+        "status": "not_applicable",
+        "rate": null,
+        "reason": "cell is not a valid measurement"
+      }
+    },
+    {
+      "engine": "final",
+      "context": 32768,
+      "status": "failed",
+      "reason": "not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the session deadline 2026-12-10T10:28:00+09:00 (not killed)",
+      "source": "session.json",
+      "log": "task/final_bench/raw/final.log",
+      "path": null,
+      "path_label": "",
+      "trials": [],
+      "summary": null,
+      "vram_peak_allocated_mib": null,
+      "vram_peak_reserved_mib": null,
+      "smi_visibility": {
+        "status": "unknown",
+        "note": "gpu_poll_summary missing"
+      },
+      "smi_log": "task/final_bench/raw/final.smi.log",
+      "output_identity": null,
+      "hf_match": {
+        "status": "not_applicable",
+        "rate": null,
+        "reason": "cell is not a valid measurement"
+      }
+    }
+  ],
+  "checks": {
+    "dates": {
+      "session.started_at": "2026-12-10",
+      "session.finished_at": "2026-12-10"
+    },
+    "distinct_dates": [
+      "2026-12-10"
+    ],
+    "engine_gpus": {
+      "hf": null,
+      "backbone": null,
+      "final": null
+    },
+    "engine_drivers": {
+      "hf": null,
+      "backbone": null,
+      "final": null
+    },
+    "engine_overlaps": [],
+    "problems": []
+  },
+  "vllm_reference": {
+    "path": "task/baseline/vllm/reference/results.json",
+    "date": "2026-12-04",
+    "rerun": false,
+    "sha256": "5545d2e3b26c64ac5964d8cbc11c6e2293b08dc1c3ae59116b25502de9ebac6a",
+    "engine": "vllm",
+    "reference_values": {
+      "512": {
+        "ttft_ms": 29.426352004520595,
+        "decode_tok_s": 408.3928290189388,
+        "prefill_tok_s": 17399.370466354256
+      },
+      "4096": {
+        "ttft_ms": 57.63441103044897,
+        "decode_tok_s": 392.448255964287,
+        "prefill_tok_s": 71068.65372209725
+      },
+      "32768": {
+        "ttft_ms": 596.2607780238613,
+        "decode_tok_s": 342.91784946108066,
+        "prefill_tok_s": 54955.8200165376
+      }
+    }
+  },
+  "inputs": {
+    "task/final_bench/raw/session.json": "fcc3c2bae57a6fb5f857f164ebb0097f7a5f356ff8f6baaa29f9c16663486923",
+    "task/final_bench/raw/hf.json": null,
+    "task/final_bench/raw/hf.log": "7bd923f4add622669fee6663396a319b43d44dded47be7899eec0ac4958309e8",
+    "task/final_bench/raw/hf.smi.log": "3c54563cd8a2859a077eaa71e723bd9b7ee7e9044ccc7087d1640a7459a0ee71",
+    "task/final_bench/raw/backbone.json": null,
+    "task/final_bench/raw/backbone.log": "ceebe2dc849036c83dad22b913da9650db15e63670dcc00152828862740e6c14",
+    "task/final_bench/raw/backbone.smi.log": "faf79ae11e99f5c8620965467f72e5f93867362cbe040467540653c402b23ff7",
+    "task/final_bench/raw/final.json": null,
+    "task/final_bench/raw/final.log": "5f3e49946f5455e6cf887b8de761ce3ea2e60953fbba8d6b0e27ddd5da9280d7",
+    "task/final_bench/raw/final.smi.log": "1a315458e377aa16ded2f945415a69ce05b329bd937aa327f2cea9b8d2879d93"
+  },
+  "notes": [
+    "vLLM は再実行していない。2026-12-04 の task/baseline/vllm/reference/results.json を参考記録として引用する（同日・同一セッションの計測ではない）。",
+    "値は丸めずに保存する（表でのみ丸める）。要約は common.summarize（inclusive 四分位）で全 5 試行から求める。",
+    "decode tok/s = 127 / ((total_ms − ttft_ms) / 1000)、prefill tok/s = 入力長 / (ttft_ms / 1000)。",
+    "VRAM は torch.cuda.max_memory_allocated / max_memory_reserved の計測区間ピーク（MiB）。",
+    "HF 一致率は同一文脈・同一試行番号の 128 個の出力 ID を位置ごとに比較した値。HF 自身は 1.0。",
+    "32768 で eager 経路のセルは「eagerフォールバック時の実測」。",
+    "干渉（他 compute プロセス検出・対象の重複実行）のあるセルは失敗扱いとし、数値は evidence に残す。",
+    "未測定・失敗セルの数値は 0 で埋めず null とする。"
+  ]
+}

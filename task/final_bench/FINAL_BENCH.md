@@ -1,18 +1,18 @@
 # FINAL_BENCH: HF・土台・最終の比較（同日・同一GPU）
 
-セッション `20261210-094227-0f0c66f8`／2026-12-10T09:42:27+09:00 〜 2026-12-10T10:28:01+09:00／GPU NVIDIA GeForce RTX 4090（GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae, 24564 MiB）／ドライバ 528.24／CUDA（nvidia-smi）12.0
+セッション `20261210-104235-771c41ed`／2026-12-10T10:42:35+09:00 〜 2026-12-10T10:47:30+09:00／GPU NVIDIA GeForce RTX 4090（GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae, 24564 MiB）／ドライバ 528.24／CUDA（nvidia-smi）12.0
 
 | 対象 | 入力トークン | 経路／未測定理由 | TTFT 中央値 ms／IQR | decode 中央値 tok/s／IQR | prefill 中央値 tok/s | VRAM allocated／reserved MiB | HF 一致率 |
 |---|---:|---|---:|---:|---:|---:|---:|
-| HF transformers | 512 | 未測定・失敗: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T09:42:32+09:00 until the se…（全文は JSON）（[生ログ](raw/hf.log)） | — | — | — | — | — |
-| HF transformers | 4,096 | 未測定・失敗: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T09:42:32+09:00 until the se…（全文は JSON）（[生ログ](raw/hf.log)） | — | — | — | — | — |
-| HF transformers | 32,768 | 未測定・失敗: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T09:42:32+09:00 until the se…（全文は JSON）（[生ログ](raw/hf.log)） | — | — | — | — | — |
-| 土台 (backbone) | 512 | 未測定・失敗: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the se…（全文は JSON）（[生ログ](raw/backbone.log)） | — | — | — | — | — |
-| 土台 (backbone) | 4,096 | 未測定・失敗: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the se…（全文は JSON）（[生ログ](raw/backbone.log)） | — | — | — | — | — |
-| 土台 (backbone) | 32,768 | 未測定・失敗: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the se…（全文は JSON）（[生ログ](raw/backbone.log)） | — | — | — | — | — |
-| 最終 (final) | 512 | 未測定・失敗: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the se…（全文は JSON）（[生ログ](raw/final.log)） | — | — | — | — | — |
-| 最終 (final) | 4,096 | 未測定・失敗: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the se…（全文は JSON）（[生ログ](raw/final.log)） | — | — | — | — | — |
-| 最終 (final) | 32,768 | 未測定・失敗: not measured: external interference: other compute processes ['1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae'] on GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae before launch; waited from 2026-12-10T10:28:00+09:00 until the se…（全文は JSON）（[生ログ](raw/final.log)） | — | — | — | — | — |
+| HF transformers | 512 | 未測定・失敗: interference: other compute processes detected by nvidia-smi during trials (1 polls)（[生ログ](raw/hf.log)） | — | — | — | — | — |
+| HF transformers | 4,096 | hf_transformers | 201.92／1.26 | 40.1／0.5 | 20,285 | 1,961.6／2,058.0 | 1.0000 |
+| HF transformers | 32,768 | hf_transformers | 1,911.11／7.75 | 39.6／1.0 | 17,146 | 5,453.0／6,074.0 | 1.0000 |
+| 土台 (backbone) | 512 | 未測定・失敗: AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'（[生ログ](raw/backbone.log)） | — | — | — | — | — |
+| 土台 (backbone) | 4,096 | 未測定・失敗: AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'（[生ログ](raw/backbone.log)） | — | — | — | — | — |
+| 土台 (backbone) | 32,768 | eagerフォールバック時の実測 (eager_context_limit) | 1,938.70／6.86 | 39.6／1.3 | 16,902 | 5,475.6／6,138.0 | 1.0000 |
+| 最終 (final) | 512 | 未測定・失敗: AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'（[生ログ](raw/final.log)） | — | — | — | — | — |
+| 最終 (final) | 4,096 | 未測定・失敗: AttributeError: 'Qwen3_5DecoderLayer' object has no attribute 'layer_type'（[生ログ](raw/final.log)） | — | — | — | — | — |
+| 最終 (final) | 32,768 | eagerフォールバック時の実測 (eager_context_limit) | 1,931.63／62.28 | 40.8／0.5 | 16,964 | 6,916.1／7,740.0 | 0.4609 |
 
 注:
 - vLLM は再実行していない。2026-12-04 の task/baseline/vllm/reference/results.json を参考記録として引用する（同日・同一セッションの計測ではない）。
@@ -24,4 +24,4 @@
 - 干渉（他 compute プロセス検出・対象の重複実行）のあるセルは失敗扱いとし、数値は evidence に残す。
 - 未測定・失敗セルの数値は 0 で埋めず null とする。
 - 参照: vLLM 参考記録 `task/baseline/vllm/reference/results.json`（2026-12-04）、全試行と要約値は `FINAL_BENCH.json`、原データは `raw/`。
-- nvidia-smi 可視性: unknown（詳細は各セルの smi_visibility）。
+- nvidia-smi 可視性: own_pid_not_listed, unknown, visible（詳細は各セルの smi_visibility）。

@@ -35,7 +35,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE_DIR = ROOT / "task" / "baseline"
 HF_BENCH_PATH = BASELINE_DIR / "bench_hf.py"
-HF_HOME = BASELINE_DIR / ".venv-hf" / "hf-home"
+# HF 用キャッシュは子インタープリタの sys.prefix/hf-home（run_session.py の child_env と同じ）。
+# ベースライン配下にリンクやキャッシュを作らない。
+HF_HOME = Path(sys.prefix) / "hf-home"
 ENGINE_PATHS = {
     "backbone": ROOT / "task" / "qwen_backbone" / "candidate_phase3.py",
     "final": ROOT / "task" / "qwen_deltanet" / "initial.py",
