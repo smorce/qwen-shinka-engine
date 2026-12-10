@@ -1,5 +1,5 @@
-=== 2026-12-10T10:28:00+09:00 [session] before launch /usr/lib/wsl/lib/nvidia-smi (rc=0) ===
-Thu Dec 10 10:28:00 2026       
+=== 2026-12-10T10:44:07+09:00 [session] before launch /usr/lib/wsl/lib/nvidia-smi (rc=0) ===
+Thu Dec 10 10:44:07 2026       
 +-----------------------------------------------------------------------------+
 | NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
 |-------------------------------+----------------------+----------------------+
@@ -8,7 +8,7 @@ Thu Dec 10 10:28:00 2026
 |                               |                      |               MIG M. |
 |===============================+======================+======================|
 |   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
-|  0%   35C    P8    15W / 450W |   1178MiB / 24564MiB |     11%      Default |
+| 30%   41C    P3    60W / 450W |   1184MiB / 24564MiB |      2%      Default |
 |                               |                      |                  N/A |
 +-------------------------------+----------------------+----------------------+
                                                                                
@@ -17,11 +17,180 @@ Thu Dec 10 10:28:00 2026
 |  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
 |        ID   ID                                                   Usage      |
 |=============================================================================|
-|    0   N/A  N/A         1      C   /llama-server                   N/A      |
+|  No running processes found                                                 |
 +-----------------------------------------------------------------------------+
-=== 2026-12-10T10:28:00+09:00 [session] before launch /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory,gpu_uuid --format=csv (rc=0) ===
+=== 2026-12-10T10:44:07+09:00 [session] before launch /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory,gpu_uuid --format=csv (rc=0) ===
 pid, process_name, used_gpu_memory [MiB], gpu_uuid
-1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae
-=== 2026-12-10T10:28:00+09:00 [session] pre-launch wait /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory,gpu_uuid --format=csv (rc=0) ===
+=== 2026-12-10T10:44:07+09:00 [session] pre-launch wait /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory,gpu_uuid --format=csv (rc=0) ===
 pid, process_name, used_gpu_memory [MiB], gpu_uuid
-1, /llama-server, [N/A], GPU-b0424bf3-be16-c45e-9bfb-de8d6094b8ae
+=== 2026-12-10T10:44:11+09:00 [session] after child exit /usr/lib/wsl/lib/nvidia-smi (rc=0) ===
+Thu Dec 10 10:44:11 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+| 30%   40C    P0    69W / 450W |   1184MiB / 24564MiB |      1%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|  No running processes found                                                 |
++-----------------------------------------------------------------------------+
+=== 2026-12-10T10:44:11+09:00 [session] after child exit /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory,gpu_uuid --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB], gpu_uuid
+=== 2026-12-10T10:45:40+09:00 [session] before launch /usr/lib/wsl/lib/nvidia-smi (rc=0) ===
+Thu Dec 10 10:45:40 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+|  0%   37C    P8    15W / 450W |   1185MiB / 24564MiB |     10%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|  No running processes found                                                 |
++-----------------------------------------------------------------------------+
+=== 2026-12-10T10:45:40+09:00 [session] before launch /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory,gpu_uuid --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB], gpu_uuid
+=== 2026-12-10T10:45:40+09:00 [session] pre-launch wait /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory,gpu_uuid --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB], gpu_uuid
+=== 2026-12-10T10:45:44+09:00 [session] after child exit /usr/lib/wsl/lib/nvidia-smi (rc=0) ===
+Thu Dec 10 10:45:44 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+|  0%   38C    P0    69W / 450W |   1185MiB / 24564MiB |      1%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|  No running processes found                                                 |
++-----------------------------------------------------------------------------+
+=== 2026-12-10T10:45:44+09:00 [session] after child exit /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory,gpu_uuid --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB], gpu_uuid
+=== 2026-12-10T10:46:09+09:00 [session] before launch /usr/lib/wsl/lib/nvidia-smi (rc=0) ===
+Thu Dec 10 10:46:08 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+|  0%   37C    P5    38W / 450W |   1184MiB / 24564MiB |      5%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|  No running processes found                                                 |
++-----------------------------------------------------------------------------+
+=== 2026-12-10T10:46:09+09:00 [session] before launch /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory,gpu_uuid --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB], gpu_uuid
+=== 2026-12-10T10:46:09+09:00 [session] pre-launch wait /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory,gpu_uuid --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB], gpu_uuid
+=== 2026-12-10T10:46:22+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:23+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:24+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:25+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:26+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:27+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:28+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:29+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:30+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:31+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:32+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:33+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:34+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:36+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:37+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:38+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:39+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:40+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:41+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:42+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:43+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:44+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:45+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:46+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:47+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:48+0900 [backbone][32768] during trials /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB]
+=== 2026-12-10T10:46:50+09:00 [session] after child exit /usr/lib/wsl/lib/nvidia-smi (rc=0) ===
+Thu Dec 10 10:46:50 2026       
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 525.85.05    Driver Version: 528.24       CUDA Version: 12.0     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA GeForce ...  On   | 00000000:01:00.0  On |                  Off |
+| 30%   41C    P3    43W / 450W |   1183MiB / 24564MiB |      3%      Default |
+|                               |                      |                  N/A |
++-------------------------------+----------------------+----------------------+
+                                                                               
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
+|  No running processes found                                                 |
++-----------------------------------------------------------------------------+
+=== 2026-12-10T10:46:50+09:00 [session] after child exit /usr/lib/wsl/lib/nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory,gpu_uuid --format=csv (rc=0) ===
+pid, process_name, used_gpu_memory [MiB], gpu_uuid

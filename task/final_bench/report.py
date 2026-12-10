@@ -482,19 +482,25 @@ def build_doc(root) -> dict:
                 errs.append(f"config.{k}={cfg.get(k)!r} != {v!r}")
         cond_errs[e] = errs
 
-    # 対象の重複実行（実行区間の重なり）
+    # 対象の重複実行（実行区間の重なり）。--resume で同じ対象の起動が複数回あると、対象単位の
+    # started_at〜finished_at は他の対象の起動をまたいでしまうため、子の起動（attempt）単位で比較する。
     intervals = []
     for e in ENGINES:
         se = eng_map.get(e) or {}
-        s, f = se.get("started_at"), se.get("finished_at")
-        if isinstance(s, str) and isinstance(f, str):
-            intervals.append((e, s, f))
+        spans = [(a.get("started_at"), a.get("finished_at")) for a in se.get("attempts") or []]
+        if not spans:
+            spans = [(se.get("started_at"), se.get("finished_at"))]
+        for s, f in spans:
+            if isinstance(s, str) and isinstance(f, str):
+                intervals.append((e, s, f))
     overlaps = []
     for i in range(len(intervals)):
         for j in range(i + 1, len(intervals)):
             a, b = intervals[i], intervals[j]
-            if a[1] < b[2] and b[1] < a[2]:
-                overlaps.append([a[0], b[0]])
+            if a[0] != b[0] and a[1] < b[2] and b[1] < a[2]:
+                pair = sorted([a[0], b[0]], key=ENGINES.index)
+                if pair not in overlaps:
+                    overlaps.append(pair)
     overlapped = {x for pair in overlaps for x in pair}
 
     # セル
